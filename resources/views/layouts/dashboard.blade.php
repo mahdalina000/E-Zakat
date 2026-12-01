@@ -396,6 +396,7 @@ body:not(.dark-mode) header.sticky::before{
         const btn = document.getElementById('themeToggleDash');
         // Fungsi global: terapkan tema + sinkronkan IKON navbar & RADIO kartu tema.
         window.EZApplyTheme = function(dark){
+            document.documentElement.classList.toggle('dark', !!dark);
             document.body.classList.toggle('dark-mode', !!dark);
             document.querySelectorAll('#themeIconDash, #themeIcon').forEach(function(ic){
                 ic.className = dark ? 'fa-solid fa-sun text-earth' : 'fa-solid fa-moon';

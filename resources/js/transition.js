@@ -12,23 +12,28 @@
     const isNav = sessionStorage.getItem('zy_nav') === '1';
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasTurbo = !!(window.Turbo);
-
-    // ---- 1. Progress bar ----
-    let progressEl = null;
-    function ensureProgress() {
-        if (progressEl) return progressEl;
-        progressEl = document.createElement('div');
-        progressEl.id = 'zy-progress';
-        document.body.appendChild(progressEl);
-        return progressEl;
-    }
+    // Elemen konten yang disembunyikan selama preview skeleton (Dashboard).
+    // Dimulihkan saat skeleton dihapus agar tidak macet.
+    let hiddenContent = null;
 
     // ---- 2. Deteksi konten utama (robust untuk semua layout) ----
     function markContent() {
+        // Autentikasi (login/register): animasikan HANYA kontainer kartu
+        // (.neu-container) di atas background — background/latar ilustrasi
+        // tetap statis sehingga tidak pernah menjadi layar putih polos.
+        if (document.body.classList.contains('zy-auth-page')) {
+            const card = document.querySelector('.neu-container');
+            if (card) {
+                card.setAttribute('data-page-transition', '');
+                return card;
+            }
+        }
+
         const candidates = [
             document.querySelector('main'),
             document.querySelector('[role="main"]'),
             document.querySelector('.anim-dashboard'),   // dashboard
+            document.querySelector('.zy-page-wrap'),      // konten publik (wrapper layout)
             document.querySelector('.max-w-7xl'),         // halaman publik
         ];
         for (const el of candidates) {
@@ -48,6 +53,181 @@
     // (maju: slide dari kanan; kembali: slide dari kiri).
     function markNav(dir) {
         sessionStorage.setItem('zy_dir', dir);
+    }
+
+    // ---- Skeleton preview (shimmer) di area konten utama ----
+    function removeSkeleton() {
+        var s = document.getElementById('zy-skeleton');
+        if (s) s.remove();
+        // Pulihkan konten yang tadi disembunyikan saat preview.
+        if (hiddenContent) {
+            hiddenContent.style.opacity = '';
+            hiddenContent.removeAttribute('data-zy-hidden');
+            hiddenContent = null;
+        }
+    }
+    // Deteksi varian template skeleton berdasarkan rute tujuan (href / pathname)
+    function detectVariant(path) {
+        if (!path) return 'generic';
+        var p = String(path).toLowerCase();
+        if (p === '/' || p.indexOf('beranda') > -1) return 'home';
+        if (p.indexOf('kalkulator') > -1 || p.indexOf('calculator') > -1) return 'calculator';
+        if (p.indexOf('lokasi') > -1 || p.indexOf('locations') > -1) return 'lokasi';
+        if (p.indexOf('panduan') > -1) return 'panduan';
+        if (p.indexOf('/admin') > -1 || p.indexOf('/super') > -1 || p.indexOf('dashboard') > -1) return 'dashboard';
+        if (p.indexOf('profil') > -1 || p.indexOf('profile') > -1) return 'profil';
+        if (p.indexOf('pengaturan') > -1 || p.indexOf('settings') > -1) return 'settings';
+        if (p.indexOf('tabel') > -1 || p.indexOf('table') > -1 ||
+            p.indexOf('history') > -1 || p.indexOf('histories') > -1 ||
+            p.indexOf('warga') > -1 || p.indexOf('users') > -1 ||
+            p.indexOf('request') > -1 || p.indexOf('activity') > -1 ||
+            p.indexOf('feedback') > -1) return 'table';
+        return 'generic';
+    }
+
+    // Baris teks dalam kartu skeleton
+    function linesHtml(n) {
+        n = n || 2;
+        var widths = [68, 84, 72, 78, 62, 90];
+        var out = '';
+        for (var k = 0; k < n; k++) {
+            var w = widths[k % widths.length];
+            if (k === n - 1 && n > 1) w = Math.floor(w * 0.6);
+            out += '<div class="zy-skeleton-line" style="width:' + w + '%;margin-top:' + (k === 0 ? 0 : 10) + 'px"></div>';
+        }
+        return out;
+    }
+
+    function buildSkeleton(variant, rect, isDashboard) {
+        var sk = document.createElement('div');
+        sk.id = 'zy-skeleton';
+        if (isDashboard) sk.classList.add('zy-skel-dash');
+
+        var card = 'zy-skeleton-card zy-skel-fill zy-shimmer' + (isDashboard ? ' zy-skel-dash-card' : '');
+        var fill = 'zy-skel-fill zy-shimmer' + (isDashboard ? ' zy-skel-dash-card' : '');
+        var html = '';
+        var i;
+
+        switch (variant) {
+            case 'home':
+                html += '<div class="zy-skel-hero ' + fill + '"></div>';
+                html += '<div class="zy-skel-grid">';
+                for (i = 0; i < 3; i++) html += '<div class="' + card + '">' + linesHtml() + '</div>';
+                html += '</div>';
+                break;
+            case 'calculator':
+                html += '<div class="zy-skel-head ' + fill + '"></div>';
+                html += '<div class="zy-skel-tabs">';
+                for (i = 0; i < 6; i++) html += '<div class="zy-skel-tab ' + fill + '"></div>';
+                html += '</div>';
+                html += '<div class="zy-skel-cols">';
+                html += '<div class="' + card + '">' + linesHtml(2) + '</div>';
+                html += '<div class="' + card + '">' + linesHtml(3) + '</div>';
+                html += '</div>';
+                break;
+            case 'lokasi':
+                html += '<div class="zy-skel-bar ' + fill + '"></div>';
+                html += '<div class="zy-skel-grid">';
+                for (i = 0; i < 4; i++) html += '<div class="' + card + '">' + linesHtml() + '</div>';
+                html += '</div>';
+                break;
+            case 'panduan':
+                html += '<div class="zy-skel-card ' + fill + ' zy-skel-guide-header"></div>';
+                for (i = 0; i < 7; i++) {
+                    html += '<div class="zy-skel-card ' + fill + ' zy-skel-guide-row"></div>';
+                }
+                break;
+            case 'dashboard':
+                html += '<div class="zy-skel-stats">';
+                for (i = 0; i < 4; i++) html += '<div class="zy-skel-stat ' + fill + '"></div>';
+                html += '</div>';
+                html += '<div class="zy-skel-cols">';
+                html += '<div class="zy-skel-chart ' + fill + '"></div>';
+                html += '<div class="' + card + '">' + linesHtml(3) + '</div>';
+                html += '</div>';
+                break;
+            case 'profil':
+                html += '<div class="zy-skel-card ' + fill + ' zy-skel-profile">';
+                html += '<div class="zy-skel-avatar ' + fill + '"></div>';
+                html += '<div style="flex:1;min-width:0">' + linesHtml(3) + '</div>';
+                html += '</div>';
+                // Kartu besar "Data Diri": baris judul + grid 3x3 field + 1 lebar penuh
+                html += '<div class="zy-skel-card ' + fill + ' zy-skel-profile-form">';
+                html += '<div class="zy-skeleton-line" style="width:38%;height:20px;margin-bottom:4px"></div>';
+                html += '<div class="zy-skel-profile-grid">';
+                for (i = 0; i < 9; i++) html += '<div class="zy-skel-profile-field ' + fill + '"></div>';
+                html += '</div>';
+                html += '<div class="zy-skel-profile-field ' + fill + ' zy-skel-profile-full"></div>';
+                html += '</div>';
+                break;
+            case 'settings':
+                html += '<div class="zy-skel-head ' + fill + '"></div>';
+                html += '<div class="zy-skel-choice4">';
+                for (i = 0; i < 4; i++) html += '<div class="zy-skeleton-card ' + fill + '">' + linesHtml(1) + '</div>';
+                html += '</div>';
+                html += '<div class="zy-skel-choice2">';
+                for (i = 0; i < 2; i++) html += '<div class="zy-skeleton-card ' + fill + '">' + linesHtml(2) + '</div>';
+                html += '</div>';
+                break;
+            case 'table':
+                html += '<div class="zy-skel-table">';
+                for (i = 0; i < 7; i++) {
+                    html += '<div class="zy-skel-table-row ' + fill + '">';
+                    html += '<div class="zy-skeleton-line" style="width:28%;margin-top:14px"></div>';
+                    html += '</div>';
+                }
+                html += '</div>';
+                break;
+            default:
+                var rows = Math.max(3, Math.min(6, Math.round(rect.height / 210)));
+                for (i = 0; i < rows; i++) html += '<div class="' + card + '">' + linesHtml() + '</div>';
+        }
+        sk.innerHTML = '<div class="zy-skel-container' + (isDashboard ? ' zy-skel-dash-container' : '') + '">' + html + '</div>';
+        return sk;
+    }
+    // Pilih elemen konten utama (jangan pernah body agar navbar/sidebar
+    // dan ornamen lampion di luar konten tidak tertutup skeleton).
+    function pickSkeletonTarget() {
+        var q = ['main', '[role="main"]', '.anim-dashboard', '.zy-page-wrap', '.max-w-7xl'];
+        for (var i = 0; i < q.length; i++) {
+            var el = document.querySelector(q[i]);
+            if (el && el !== document.body) return el;
+        }
+        return null;
+    }
+    function showSkeleton(variant) {
+        try {
+            removeSkeleton();
+            var sidebar = document.querySelector('#sidebar, aside.sidebar, [data-sidebar]');
+            var target = pickSkeletonTarget();
+            var sk = buildSkeleton(variant || detectVariant(location.pathname), target ? target.getBoundingClientRect() : null, !!sidebar);
+
+            if (sidebar) {
+                // LAYOUT DASHBOARD: mulai tepat di bawah topbar hijau atas
+                // (h 64px) & di samping kanan sidebar kiri.
+                var sw = sidebar.getBoundingClientRect().width || 260;
+                sk.style.top = '64px';
+                sk.style.left = sw + 'px';
+                // Sembunyikan konten lama selama preview agar tidak tembus/bertumpuk
+                if (target && !target.getAttribute('data-zy-hidden')) {
+                    hiddenContent = target;
+                    target.setAttribute('data-zy-hidden', '1');
+                    target.style.opacity = '0';
+                }
+            } else {
+                // PUBLIK: mulai di bawah navbar hijau (72px)
+                sk.style.top = '72px';
+                sk.style.left = '0px';
+            }
+            sk.style.right = '0px';
+            sk.style.bottom = '0px';
+
+            document.body.appendChild(sk);
+            return sk;
+        } catch (e) {
+            console.error('[Transition] skeleton error:', e);
+            return null;
+        }
     }
 
     if (!hasTurbo) {
@@ -76,18 +256,15 @@
             sessionStorage.setItem('zy_nav', '1');
             document.body.classList.add('zy-nav-out');
 
-            // Progress bar langsung tampil
-            const bar = ensureProgress();
-            bar.style.opacity = '1';
-            setTimeout(() => { bar.style.width = '70%'; }, 20);
+            // Preview skeleton di area konten (sebelum pindah halaman)
+            if (!prefersReduced) showSkeleton(detectVariant(href));
 
-            // Tahan navigasi hingga animasi keluar selesai, lalu lanjut.
+            // Tahan navigasi hingga animasi keluar selesai (340ms), lalu lanjut.
             // (tanpa ini, halaman langsung unload sehingga exit tak terlihat)
             e.preventDefault();
             setTimeout(() => {
-                bar.style.width = '100%';
                 window.location.href = href;
-            }, 360);
+            }, 380);
         }, false);
     } else {
         // Turbo: tandai arah maju saat Turbo mulai navigate
@@ -126,6 +303,17 @@
         sessionStorage.setItem('zy_nav', '1');
     });
 
+    // Keamanan saat tombol Back/maju (bfcache / pageshow): pulihkan state
+    // agar header & konten tampil penuh (tidak macet dalam keadaan keluar).
+    window.addEventListener('pageshow', function () {
+        document.body.classList.remove('zy-nav-out');
+        removeSkeleton();
+        const pageEl = document.querySelector('[data-page-transition]');
+        if (pageEl) pageEl.classList.add('zy-visible');
+        const headerEl = document.querySelector('.zy-header');
+        if (headerEl) headerEl.classList.add('zy-visible');
+    });
+
     // ---- 4. Saat halaman baru siap ----
     // Dengan Turbo, pemicunya adalah turbo:load / turbo:render (bukan
     // DOMContentLoaded). Tanpa Turbo, tetap DOMContentLoaded.
@@ -133,13 +321,24 @@
         // Bungkus seluruhnya dengan try/catch: error apa pun di sini TIDAK
         // boleh membuat Turbo jatuh ke fallback full-load (refresh ganda).
         try {
-            const bar = document.getElementById('zy-progress');
-
             // Smooth scroll
             document.documentElement.classList.add('zy-smooth-scroll');
 
             // Mark konten utama
             markContent();
+
+            // Header/navbar hijau: masuk meluncur dari atas
+            // (opacity:0 + translateY(-24px) → 1 & 0), dipicu via requestAnimationFrame (280ms).
+            const headerEl = document.querySelector('.zy-header');
+            if (headerEl) {
+                if (prefersReduced) {
+                    headerEl.classList.add('zy-visible');
+                } else {
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        headerEl.classList.add('zy-visible');
+                    }));
+                }
+            }
 
             // Pasang arah navigasi agar animasi slide masuk sesuai arah
             if (sessionStorage.getItem('zy_nav') === '1') {
@@ -156,15 +355,26 @@
                 // Release overflow:hidden dari halaman sebelumnya (mis. welcome)
                 document.body.style.overflow = '';
 
-                document.body.classList.add('zy-nav-in');
+                // Bersihkan state keluar dari halaman sebelumnya (aman utk tombol Back)
+                document.body.classList.remove('zy-nav-out');
 
-                // Fade out progress bar SETELAH konten masuk (cepat)
-                if (bar) {
-                    bar.style.width = '100%';
-                    setTimeout(() => {
-                        bar.style.opacity = '0';
-                        setTimeout(() => { bar.style.width = '0%'; }, 200);
-                    }, 120);
+                // Animasi MASUK: dari kondisi awal (opacity:0 + translateY(8px))
+                // fade-in lembut ke tampil penuh, dipicu via requestAnimationFrame (280ms).
+                const pageEl = document.querySelector('[data-page-transition]');
+                const incomingFromNav = sessionStorage.getItem('zy_nav') === '1';
+                let skel = null;
+                if (pageEl && incomingFromNav) {
+                    skel = showSkeleton(detectVariant(location.pathname));
+                }
+                if (pageEl) {
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        pageEl.classList.add('zy-visible');
+                    }));
+                }
+                // Transisi lembut dari skeleton preview → konten asli (fade 300ms)
+                if (skel) {
+                    setTimeout(function () { skel.classList.add('zy-skel-done'); }, 160);
+                    setTimeout(function () { if (skel.parentNode) skel.remove(); }, 320);
                 }
 
                 // Bersihkan flag

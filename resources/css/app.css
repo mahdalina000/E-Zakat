@@ -585,9 +585,12 @@ body.dark-mode::before  {
     content: none !important;
 }
 
-/* Cegah kedip putih saat ganti halaman: background stabil di <html> */
-html  { background-color: #e7ebe4; }
-html:has(body.dark-mode)  { background-color: #121816; }
+/* Cegah kedip putih saat ganti halaman: kunci background solid di <html>
+   sesuai tema aktif — cream lembut (light) & hijau tua #14261C (dark).
+   Ini memastikan lapisan dasar tidak pernah tampil putih polos. */
+html  { background-color: #F0EBDF; }
+html:has(body.dark-mode)  { background-color: #14261C; }
+html.dark-mode  { background-color: #14261C; }
 
 /* Lampion/lentera statis — tanpa animasi (sesuai permintaan user) */
 .zy-lantern-left, .zy-lantern-right  { animation: none !important; }
@@ -666,6 +669,78 @@ body.dark-mode .sc-rose .sc-label { color:#fda4af; }
 body.dark-mode .stat-solid { background:linear-gradient(135deg,#1d5b37,#143f28); }
 
 .stat-solid .sc-num.text-gold { color:#e8c547; }
+
+/* Daftar poin kewenangan role (dashboard admin) — kontras terjamin.
+   Dikunci ke TEMA APLIKASI (body.dark-mode), BUKAN media OS, agar
+   Light selalu hijau tua gelap & Dark selalu krem terang. */
+.kewenangan-list { color:#14261C !important; }
+.kewenangan-list::marker { color:#14261C !important; }
+body.dark-mode .kewenangan-list { color:#F5DEB3 !important; }
+body.dark-mode .kewenangan-list::marker { color:#F5DEB3 !important; }
+
+/* Judul kotak kewenangan role — ikut tema (bukan OS) supaya tidak
+   "nabrak" di Light (hindari mewarisi text-white pada bg terang). */
+.kewenangan-title { color:#14261C !important; }
+body.dark-mode .kewenangan-title { color:#F5DEB3 !important; }
+
+/* ---- MODAL EXPORT CATATAN (dashboard admin) — mendukung Light & Dark ---- */
+.ez-modal-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(14,30,22,.5);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+}
+/* Pastikan overlay benar-benar hilang saat ditutup (menang atas display:flex). */
+.ez-modal-overlay.hidden { display: none !important; }
+.ez-modal-card {
+    background: #fffdf8; border: 1px solid #e6dcbf;
+    border-radius: 20px; max-width: 28rem; width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 24px 60px -20px rgba(18,60,32,.35);
+}
+.ez-modal-title { color: #14261c; }
+.ez-modal-sub { color: #52664f; }
+.ez-modal-close { background: #eef0e6; color: #14261c; }
+.ez-modal-close:hover { background: #e2e6d6; }
+.ez-modal-check {
+    background: #f6f2e6; border: 1px solid #e6dcbf;
+    border-radius: 12px; padding: .65rem .9rem;
+    cursor: pointer; transition: background .15s, border-color .15s;
+}
+.ez-modal-check:hover { background: #efe9d8; }
+.ez-modal-options .ez-cb,
+.ez-cb { width: 17px; height: 17px; accent-color: #246c42; flex: none; cursor: pointer; }
+.ez-btn-primary {
+    background: #246c42; color: #fff; font-weight: 700;
+    font-size: .85rem; padding: .55rem 1.1rem;
+    border-radius: 9999px; transition: filter .15s; cursor: pointer;
+}
+.ez-btn-primary:hover { filter: brightness(1.08); }
+.ez-btn-secondary {
+    background: #e8e0c8; color: #14261c;
+    font-size: .8rem; font-weight: 600; padding: .55rem 1rem;
+    border-radius: 9999px; cursor: pointer; transition: background .15s;
+}
+.ez-btn-secondary:hover { background: #ddd3b4; }
+.ez-btn-ghost {
+    background: transparent; border: 1px solid #cfc6a8; color: #14261c;
+    font-size: .8rem; font-weight: 600; padding: .55rem 1rem;
+    border-radius: 9999px; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.ez-btn-ghost:hover { background: #f2ecdc; }
+body.dark-mode .ez-modal-card { background: #14261c; border-color: rgba(245,222,179,.16); }
+body.dark-mode .ez-modal-title { color: #F5DEB3; }
+body.dark-mode .ez-modal-sub { color: rgba(245,222,179,.6); }
+body.dark-mode .ez-modal-close { background: rgba(245,222,179,.12); color: #F5DEB3; }
+body.dark-mode .ez-modal-close:hover { background: rgba(245,222,179,.2); }
+body.dark-mode .ez-modal-check { background: rgba(245,222,179,.06); border-color: rgba(245,222,179,.14); }
+body.dark-mode .ez-modal-check:hover { background: rgba(245,222,179,.12); }
+body.dark-mode .ez-cb { accent-color: #F5DEB3; }
+body.dark-mode .ez-btn-primary { background: #2f8a56; }
+body.dark-mode .ez-btn-secondary { background: rgba(245,222,179,.16); color: #F5DEB3; }
+body.dark-mode .ez-btn-secondary:hover { background: rgba(245,222,179,.24); }
+body.dark-mode .ez-btn-ghost { border-color: rgba(245,222,179,.25); color: #F5DEB3; }
+body.dark-mode .ez-btn-ghost:hover { background: rgba(245,222,179,.1); }
 
 
 /* ---- DARK: override gradien global (kartu/permukaan yang pakai gradien terang) ---- */
@@ -1113,12 +1188,12 @@ body.dark-mode .anim-dashboard table td  { color: rgba(245, 222, 179, .85) !impo
    ORNAMEN LENTERA — layer belakang + redup (jangan menabrak)
    ============================================================ */
 .zy-lantern, .zy-lantern-right, .zy-lantern-left  {
-    z-index: -10 !important;
-    opacity: .20 !important;
+    z-index: 5;   /* di belakang konten (zy-page-wrap z-10) agar tidak menabrak */
+    opacity: .85;
 }
 body.dark-mode .zy-lantern,
 body.dark-mode .zy-lantern-right,
-body.dark-mode .zy-lantern-left  { opacity: .14 !important; }
+body.dark-mode .zy-lantern-left  { opacity: .9; }
 
 
 /* ============================================================
@@ -1515,9 +1590,13 @@ body.dark-mode .user-stats .stat-card.sc-olive  {
     border: 1px solid rgba(52, 211, 153, .40) !important;
 }
 body.dark-mode .user-stats .stat-card.sc-gold  {
-    background: linear-gradient(160deg, #3d3218, #2a2210) !important;
-    border: 1px solid rgba(232, 197, 71, .50) !important;
+    background: linear-gradient(160deg, #f6e9c2, #eed9a6) !important;
+    border: 1px solid rgba(196, 158, 66, .75) !important;
 }
+body.dark-mode .user-stats .stat-card.sc-gold .sc-label,
+body.dark-mode .user-stats .stat-card.sc-gold .sc-num,
+body.dark-mode .user-stats .stat-card.sc-gold .sc-sub { color:#5a4213 !important; }
+body.dark-mode .user-stats .stat-card.sc-gold .sc-icon { background:#d9bc5e !important; color:#5a4213 !important; }
 body.dark-mode .user-stats .stat-card.sc-emerald  {
     background: linear-gradient(160deg, #0f4d40, #0a352b) !important;
     border: 1px solid rgba(45, 212, 191, .42) !important;

@@ -282,7 +282,14 @@ class AdminBaznasController extends Controller
         abort_unless($u->isAdmin(), 403);
 
         $jenis = $request->get('jenis');
-        $kategori = $request->get('kategori');
+        $kategori = $request->input('kategori');
+        // Normalkan ke array (form modal mengirim beberapa kategori).
+        if (is_string($kategori)) {
+            $kategori = [$kategori];
+        }
+        $kategori = is_array($kategori)
+            ? array_values(array_filter($kategori))
+            : [];
         $userIds = [];
 
         return Excel::download(

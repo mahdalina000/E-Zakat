@@ -37,7 +37,7 @@
 
     </script>
 </head>
-<body class="bg-cream min-h-screen flex flex-col">
+<body class="bg-cream min-h-screen flex flex-col zy-auth-page">
 
 
     <!-- BACKGROUND AESTHETIC — SAMA DENGAN WELCOME (gambar blur + glow + grid) -->
@@ -50,7 +50,7 @@
         <div class="absolute inset-0 bg-[radial-gradient(#3A8C44_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.08]"></div>
     </div>
 
-<header class="bg-olive text-white shadow-sm relative z-10 anim-smooth delay-1">
+<header class="bg-olive text-white shadow-sm relative z-10">
     <div class="w-full px-4 sm:px-6 lg:px-8 h-[60px] flex items-center justify-between">
       {{-- Logo E-Zakat --}}
         <a href="{{ url('/') }}" class="flex items-center gap-3 group">

@@ -155,7 +155,7 @@ body.dark-mode header .rounded-full.bg-cream { background-color:#0d2417 !importa
         </div>
     </div>
 
-    <header class="w-full px-4 sm:px-6 lg:px-8 pt-4 shrink-0 relative z-20 anim-smooth delay-1">
+    <header class="w-full px-4 sm:px-6 lg:px-8 pt-4 shrink-0 sticky top-0 z-50 zy-header">
         <div class="bg-olive text-white rounded-full px-6 h-[56px] flex items-center justify-between shadow-lg border border-white/10 hover-smooth">
             <!-- LOGO BRANDING -->
             <a href="{{ url('/') }}" class="flex items-center gap-3 group">
@@ -202,8 +202,8 @@ body.dark-mode header .rounded-full.bg-cream { background-color:#0d2417 !importa
         </div>
     </header>
 
-    <!-- CONTENT WRAPPER -->
-    <div class="relative z-10 flex-1 flex flex-col justify-center">
+    <!-- CONTENT WRAPPER (target transisi: hanya isi di bawah navbar, header tetap statis) -->
+    <div class="relative z-10 flex-1 flex flex-col justify-center zy-page-wrap">
     
         @yield('content')
     </div>

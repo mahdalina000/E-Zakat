@@ -1,35 +1,319 @@
 /* ============================================================
    E-Zakat — Smooth Page Transition (SPA-feel)
-   Dipakai oleh layouts/app.blade.php, welcome, guest, dashboard
+   Berlaku di seluruh aplikasi (Publik + navbar hijau, User,
+   Admin, Super Admin). HANYA konten utama ([data-page-transition]
+   = <main> / .zy-page-wrap / .anim-dashboard) dan navbar hijau
+   atas (Publik) yang beranimasi.
+   Masuk : 300ms (fade halus setelah skeleton preview) cubic-bezier(.16,1,.3,1)
+   Keluar: 340ms  cubic-bezier(.4,0,.2,1)
    ============================================================ */
 
-/* 1. CONTAINER KONTEN — wrapper transisi (durasi pendek biar cepet) */
+/* 1. KONTEN UTAMA — kondisi awal tersembunyi (anti-kedip) + siap fade-in */
 [data-page-transition] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 300ms cubic-bezier(.16, 1, .3, 1),
+                transform 300ms cubic-bezier(.16, 1, .3, 1);
     will-change: opacity, transform;
 }
-/* Saat navigasi keluar: konten lama naik + blur halus (mulus & terlihat) */
-body.zy-nav-out [data-page-transition] {
-    animation: zyPageOut .32s cubic-bezier(.22,.61,.36,1) both;
-}
-@keyframes zyPageOut {
-    from { opacity: 1; transform: translateY(0); }
-    to   { opacity: 0; transform: translateY(-16px); }
-}
-/* Saat masuk: konten baru naik dari bawah + fade (smooth, pelan — konsisten dgn halaman lain) */
-body.zy-nav-in [data-page-transition] {
-    animation: zyPageIn 1.25s cubic-bezier(.22,.61,.36,1) both;
-}
-@keyframes zyPageIn {
-    from { opacity: 0.55; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
+[data-page-transition].zy-visible {
+    opacity: 1;
+    transform: translateY(0);
 }
 
-/* 2. SCROLL REVEAL — HANYA untuk konten di bawah viewport (lazy-load).
-   Konten di atas layar tampil langsung, tidak di-reveal. */
+/* 2. KELUAR HALAMAN — memudar lembut 340ms */
+body.zy-nav-out [data-page-transition] {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 340ms cubic-bezier(.4, 0, .2, 1),
+                transform 340ms cubic-bezier(.4, 0, .2, 1);
+}
+
+/* 3. HEADER/NAVBAR HIJAU (Publik) — masuk turun pelan, keluar naik pelan */
+.zy-header {
+    opacity: 0;
+    transform: translateY(-16px);
+    transition: opacity 500ms cubic-bezier(.16, 1, .3, 1),
+                transform 500ms cubic-bezier(.16, 1, .3, 1);
+    will-change: opacity, transform;
+}
+.zy-header.zy-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+body.zy-nav-out .zy-header {
+    opacity: 0;
+    transform: translateY(-16px);
+    transition: opacity 340ms cubic-bezier(.4, 0, .2, 1),
+                transform 340ms cubic-bezier(.4, 0, .2, 1);
+}
+
+/* 4. SKELETON PREVIEW — kerangka kartu rounded-2xl + shimmer lembut.
+   Menempati HANYA area konten utama (navbar/sidebar tetap tampil).
+   Light & Dark Mode. */
+#zy-skeleton {
+    position: fixed;
+    z-index: 30;              /* di bawah navbar (z-50) & lampion (z-35) */
+    box-sizing: border-box;
+    pointer-events: none;
+    overflow-y: auto;
+    background: transparent;   /* transparan — tidak menutupi navbar/lampion */
+    animation: zySkelFade 160ms ease-out;
+}
+/* Wrapper kontainer PUBLIK — lebar penuh sampai ujung kiri & kanan
+   (w-full max-w-none px-4 sm:px-6 lg:px-8 py-6) */
+.zy-skel-container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: calc(100vh - 72px);
+}
+@media (min-width: 640px) {
+    .zy-skel-container { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+@media (min-width: 1024px) {
+    .zy-skel-container { padding-left: 2rem; padding-right: 2rem; }
+}
+/* Latar blok skeleton (Light & Dark) — transparan lembut + blur */
+.zy-skel-fill {
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(20, 38, 28, 0.10);
+}
+body.dark-mode .zy-skel-fill {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.10);
+}
+
+/* ============================================================
+   SKELETON KHUSUS LAYOUT DASHBOARD (User / Admin / Super Admin)
+   Tutup konten lama dengan latar solid dasar halaman + kartu rapi.
+   ============================================================ */
+.zy-skel-dash {
+    z-index: 20;           /* di bawah topbar (z-30) & sidebar (z-50) */
+}
+/* Latar 100% solid — pakai !important agar menang atas #zy-skeleton(ID) */
+#zy-skeleton.zy-skel-dash {
+    background: #F4F1EA !important;   /* Light: dasar halaman dashboard */
+}
+body.dark-mode #zy-skeleton.zy-skel-dash {
+    background: #0F1F17 !important;   /* Dark: dasar halaman dashboard */
+}
+.zy-skel-dash-container {
+    padding-top: 1.25rem;
+    height: 100%;            /* mengisi penuh sampai batas bawah layar */
+    max-width: 80rem;       /* Dashboard tetap max-w (tidak berubah) */
+    margin: 0 auto;
+}
+.zy-skel-dash-card {
+    background: rgba(255, 255, 255, 0.80);
+    border: 1px solid rgba(194, 194, 128, 0.40);
+}
+body.dark-mode .zy-skel-dash-card {
+    background: #163022;
+    border-color: rgba(255, 255, 255, 0.10);
+}
+
+/* Kilau shimmer lembut — dipakai semua blok skeleton */
+.zy-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+.zy-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(20, 38, 28, 0.10) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: zyShimmer 1.5s infinite;
+}
+body.dark-mode .zy-shimmer::after {
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.15) 50%, transparent 80%);
+}
+
+/* Kartu dasar skeleton */
+.zy-skeleton-card {
+    border-radius: 1rem;        /* rounded-2xl */
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(20, 38, 28, 0.06);
+    min-height: 76px;
+    position: relative;
+    overflow: hidden;
+}
+.zy-skeleton-line {
+    height: 12px;
+    border-radius: 9999px;
+    background: #e7e1d2;
+}
+body.dark-mode .zy-skeleton-line {
+    background: #294435;
+}
+
+/* Variasi struktur skeleton per rute */
+.zy-skel-hero {
+    height: 280px;
+    border-radius: 1rem;
+}
+.zy-skel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+.zy-skel-head {
+    height: 108px;
+    width: 100%;
+    border-radius: 0.75rem;
+    margin-bottom: 4px;
+}
+.zy-skel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.zy-skel-tab {
+    width: 92px;
+    height: 34px;
+    border-radius: 9999px;
+}
+.zy-skel-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+}
+.zy-skel-bar {
+    height: 56px;
+    border-radius: 9999px;
+}
+.zy-skel-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 4px;
+}
+.zy-skel-stat {
+    height: 112px;
+    border-radius: 1rem;
+}
+.zy-skel-chart {
+    height: 320px;
+    border-radius: 1rem;
+}
+.zy-skel-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.zy-skel-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+/* Kartu besar "Data Diri" (profil) — flex:1 agar memenuhi layar */
+.zy-skel-profile-form {
+    flex: 1;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.zy-skel-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    flex: 1;
+}
+.zy-skel-profile-field {
+    min-height: 56px;
+    border-radius: 0.75rem;
+}
+.zy-skel-profile-full {
+    width: 100%;
+    min-height: 120px;
+}
+.zy-skel-choice4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+.zy-skel-choice2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+.zy-skel-table {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.zy-skel-table-row {
+    height: 48px;
+    border-radius: 0.5rem;
+}
+
+/* Proporsi kartu agar menyatu dengan konten asli halaman tujuan */
+.zy-skeleton-card {
+    min-height: 110px;
+}
+.zy-skel-grid .zy-skeleton-card {
+    min-height: 190px;
+}
+.zy-skel-cols .zy-skeleton-card {
+    min-height: 340px;
+}
+.zy-skel-profile {
+    min-height: 170px;
+}
+.zy-skel-choice4 .zy-skeleton-card,
+.zy-skel-choice2 .zy-skeleton-card {
+    min-height: 124px;
+}
+
+/* Template Panduan: 1 kartu header + baris kartu vertikal penuh */
+.zy-skel-guide-header {
+    height: 120px;
+    border-radius: 1rem;
+}
+.zy-skel-guide-row {
+    width: 100%;
+    min-height: 84px;
+    border-radius: 1rem;
+}
+
+/* Memanjangkan bagian bawah penuh sampai tepi bawah layar (tanpa ruang kosong) */
+.zy-skel-grid,
+.zy-skel-cols,
+.zy-skel-table,
+.zy-skel-choice4,
+.zy-skel-choice2,
+.zy-skel-guide-row {
+    flex: 1;
+}
+@keyframes zyShimmer {
+    100% { transform: translateX(100%); }
+}
+@keyframes zySkelFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+#zy-skeleton.zy-skel-done {
+    transition: opacity 140ms ease;
+    opacity: 0;
+}
+
+/* 5. SCROLL REVEAL — HANYA konten di bawah viewport (lazy-load). */
 .zy-reveal {
     opacity: 0;
     transform: translateY(18px);
-    transition: opacity .35s cubic-bezier(.16,1,.3,1), transform .35s cubic-bezier(.16,1,.3,1);
+    transition: opacity .35s cubic-bezier(.16, 1, .3, 1),
+                transform .35s cubic-bezier(.16, 1, .3, 1);
     transition-delay: var(--zy-delay, 0ms);
     will-change: opacity, transform;
 }
@@ -38,27 +322,20 @@ body.zy-nav-in [data-page-transition] {
     transform: translateY(0);
 }
 
-/* 3. PROGRESS BAR (tipis, di atas) */
-#zy-progress {
-    position: fixed;
-    top: 0; left: 0;
-    height: 3px;
-    width: 0;
-    background: linear-gradient(90deg, #F2C94C, #4B8B3B);
-    z-index: 99999;
-    opacity: 0;
-    transition: width .35s ease, opacity .25s ease;
-}
-
-/* 4. HALAMAN DI-SCROLL — smooth */
+/* 6. HALAMAN DI-SCROLL — smooth */
 html.zy-smooth-scroll { scroll-behavior: smooth; }
 
-/* 5. PREFS: hormati user yang mengurangi gerak */
+/* 8. PREFS: hormati user yang mengurangi gerak */
 @media (prefers-reduced-motion: reduce) {
-    [data-page-transition], .zy-reveal {
+    [data-page-transition], .zy-header, .zy-reveal {
         opacity: 1 !important;
         transform: none !important;
         transition: none !important;
         animation: none !important;
     }
+    #zy-skeleton, #zy-skeleton * {
+        animation: none !important;
+        transition: none !important;
+    }
+    #zy-skeleton { display: none !important; }
 }

@@ -62,10 +62,10 @@
         <div class="absolute right-6 bottom-2 text-white/10 text-3xl pointer-events-none"><i class="fa-solid fa-wheat-awn"></i></div>
         <div class="relative z-10 flex items-center justify-between">
             <div class="sc-icon"><i class="fa-solid fa-wheat-awn"></i></div>
-            <span class="sc-label">{{ __('HARGA') }}</span>
+            <span class="sc-label" style="color:#ffffff">{{ __('HARGA') }}</span>
         </div>
-        <div class="sc-num text-gold">Rp {{ number_format($beras,0,',','.') }}</div>
-        <div class="sc-sub">{{ __('Beras Banjar /kg') }}</div>
+        <div class="sc-num" style="color:#F5DEB3">Rp {{ number_format($beras,0,',','.') }}</div>
+        <div class="sc-sub" style="color:#ffffff">{{ __('Beras Banjar /kg') }}</div>
     </div>
 </div>
 

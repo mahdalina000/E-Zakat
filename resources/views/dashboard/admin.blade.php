@@ -42,10 +42,10 @@ body:not(.dark-mode) .overflow-y-auto::-webkit-scrollbar-thumb{ background:rgba(
         <div class="absolute right-6 bottom-2 text-white/10 text-3xl pointer-events-none"><i class="fa-solid fa-wheat-awn"></i></div>
         <div class="relative z-10 flex items-center justify-between">
             <div class="sc-icon"><i class="fa-solid fa-wheat-awn"></i></div>
-            <span class="sc-label">{{ __('HARGA') }}</span>
+            <span class="sc-label !text-white">{{ __('HARGA') }}</span>
         </div>
-        <div class="sc-num text-gold">Rp {{ number_format($beras->price ?? 16000,0,',','.') }}</div>
-        <div class="sc-sub">{{ __('Beras Banjar /kg') }}</div>
+        <div class="sc-num !text-[#F5DEB3]">Rp {{ number_format($beras->price ?? 16000,0,',','.') }}</div>
+        <div class="sc-sub !text-white">{{ __('Beras Banjar /kg') }}</div>
     </div>
 </div>
 
@@ -56,10 +56,10 @@ body:not(.dark-mode) .overflow-y-auto::-webkit-scrollbar-thumb{ background:rgba(
         <div class="w-11 h-11 mx-auto bg-gradient-to-br from-gold to-earth text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
         <div class="text-xs font-bold text-oliveDark mt-2">{{ __('Kelola Warga Zakat') }}</div>
     </a>
-    <a href="{{ route('admin.export') }}" class="group bg-gradient-to-br from-white to-cream2 border border-emerald-500/30 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm">
+    <button type="button" onclick="openExportModal()" class="group bg-gradient-to-br from-white to-cream2 border border-emerald-500/30 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm cursor-pointer w-full">
         <div class="w-11 h-11 mx-auto bg-emerald-500 text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-file-excel"></i></div>
         <div class="text-xs font-bold text-oliveDark mt-2">{{ __('Export Catatan') }}</div>
-    </a>
+    </button>
     <a href="{{ route('admin.locations.create') }}" class="group bg-gradient-to-br from-olive/10 via-white to-cream2 border border-olive/15 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm">
         <div class="w-11 h-11 mx-auto bg-gradient-to-br from-olive to-olive2 text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-map-location-dot"></i></div>
         <div class="text-xs font-bold text-oliveDark mt-2">{{ __('Tambah Lokasi') }}</div>
@@ -102,8 +102,8 @@ body:not(.dark-mode) .overflow-y-auto::-webkit-scrollbar-thumb{ background:rgba(
         </div>
 
         <div class="bg-olive rounded-[20px] p-5 text-white">
-            <div class="font-bold text-sm"><i class="fa-solid fa-circle-info mr-2"></i> {{ __('Kewenangan Role Anda') }}</div>
-            <ul class="text-xs text-cream/80 mt-3 space-y-1.5 list-disc list-inside">
+            <div class="font-bold text-sm kewenangan-title"><i class="fa-solid fa-circle-info mr-2"></i> {{ __('Kewenangan Role Anda') }}</div>
+            <ul class="text-xs kewenangan-list font-medium mt-3 space-y-1.5 list-disc list-inside">
                 @if(auth()->user()->isAdminBaznas())
                     <li>{{ __('Kelola seluruh lokasi penyaluran') }}</li>
                     <li>{{ __('Perbarui harga Beras Banjar') }}</li>
@@ -117,4 +117,75 @@ body:not(.dark-mode) .overflow-y-auto::-webkit-scrollbar-thumb{ background:rgba(
         </div>
     </div>
 </div>
+
+{{-- MODAL EXPORT CATATAN (filter kategori/status warga) --}}
+<div id="exportModal" class="ez-modal-overlay hidden">
+    <div class="ez-modal-card">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2 font-bold text-lg ez-modal-title">
+                <span class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-emerald-500 text-white text-sm"><i class="fa-solid fa-file-excel"></i></span>
+                {{ __('Export Catatan') }}
+            </div>
+            <button type="button" onclick="closeExportModal()" class="w-8 h-8 rounded-full ez-modal-close" aria-label="{{ __('Tutup') }}"><i class="fa-solid fa-xmark text-sm"></i></button>
+        </div>
+        <p class="text-sm ez-modal-sub mb-4">{{ __('Pilih kategori/status warga yang ingin diekspor.') }}</p>
+
+        <form method="GET" action="{{ route('admin.export') }}">
+            <div class="space-y-2.5">
+                <label class="flex items-center gap-3 ez-modal-check">
+                    <input type="checkbox" id="exportAll" class="ez-cb" onchange="toggleExportAll(this)">
+                    <span class="text-sm font-semibold">{{ __('Semuanya (semua warga)') }}</span>
+                </label>
+                <label class="flex items-center gap-3 ez-modal-check">
+                    <input type="checkbox" name="kategori[]" value="pemberi" class="ez-cb ez-cat">
+                    <span class="text-sm">{{ __('Mampu / Pemberi (Muzakki)') }}</span>
+                </label>
+                <label class="flex items-center gap-3 ez-modal-check">
+                    <input type="checkbox" name="kategori[]" value="fakir" class="ez-cb ez-cat">
+                    <span class="text-sm">{{ __('Fakir') }}</span>
+                </label>
+                <label class="flex items-center gap-3 ez-modal-check">
+                    <input type="checkbox" name="kategori[]" value="miskin" class="ez-cb ez-cat">
+                    <span class="text-sm">{{ __('Miskin') }}</span>
+                </label>
+                <label class="flex items-center gap-3 ez-modal-check">
+                    <input type="checkbox" name="kategori[]" value="gharimin" class="ez-cb ez-cat">
+                    <span class="text-sm">{{ __('Gharimin') }}</span>
+                </label>
+                <label class="flex items-center gap-3 ez-modal-check">
+                    <input type="checkbox" name="kategori[]" value="mustahik_lain" class="ez-cb ez-cat">
+                    <span class="text-sm">{{ __('Golongan Mustahik Lainnya') }}</span>
+                </label>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button type="button" onclick="closeExportModal()" class="ez-btn-ghost">{{ __('Batal') }}</button>
+                <button type="submit" class="ez-btn-primary"><i class="fa-solid fa-download mr-2"></i>{{ __('Export') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    window.openExportModal = function () {
+        document.getElementById('exportModal').classList.remove('hidden');
+    };
+    window.closeExportModal = function () {
+        document.getElementById('exportModal').classList.add('hidden');
+    };
+    window.toggleExportAll = function (cb) {
+        document.querySelectorAll('.ez-cat').forEach(function (c) {
+            c.checked = false;
+            c.disabled = cb.checked;
+        });
+    };
+    // Tutup saat klik di luar kartu
+    document.addEventListener('click', function (e) {
+        var ov = document.getElementById('exportModal');
+        if (!ov) return;
+        if (e.target === ov) ov.classList.add('hidden');
+    });
+})();
+</script>
 @endsection
