@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\HolidayBanner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class HolidayBannerAdminController extends Controller
@@ -21,6 +22,7 @@ class HolidayBannerAdminController extends Controller
         $this->authorizeAdmin();
         $data = $this->validated($request);
         HolidayBanner::create($data);
+        Cache::forget('beranda_banners');
         return back()->with('success', __('Banner hari raya berhasil ditambahkan.'));
     }
 
@@ -29,6 +31,7 @@ class HolidayBannerAdminController extends Controller
         $this->authorizeAdmin();
         $data = $this->validated($request);
         $banner->update($data);
+        Cache::forget('beranda_banners');
         return back()->with('success', __('Banner hari raya berhasil diperbarui.'));
     }
 
@@ -36,6 +39,7 @@ class HolidayBannerAdminController extends Controller
     {
         $this->authorizeAdmin();
         $banner->update(['is_active' => !$banner->is_active]);
+        Cache::forget('beranda_banners');
         return back()->with('success', __('Status banner diperbarui.'));
     }
 
@@ -43,6 +47,7 @@ class HolidayBannerAdminController extends Controller
     {
         $this->authorizeAdmin();
         $banner->delete();
+        Cache::forget('beranda_banners');
         return back()->with('success', __('Banner hari raya dihapus.'));
     }
 

@@ -27,6 +27,10 @@ class BerasPrice extends Model
 
     public static function currentPrice(): int
     {
-        return self::current()?->price ?? 16000;
+        return \Illuminate\Support\Facades\Cache::remember(
+            'beras_price_value',
+            600, // 10 menit
+            fn () => self::current()?->price ?? 16000
+        );
     }
 }

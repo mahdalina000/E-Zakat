@@ -18,9 +18,10 @@ use Illuminate\Support\Facades\Route;
 | Publik
 |--------------------------------------------------------------------------
 */
-Route::get('/', fn () => view('welcome'))->name('welcome');
+Route::get('/', fn () => view('welcome'))->name('welcome')->middleware('throttle:web');
 Route::get('/beranda', function () {
-    $holidayBanners = \App\Models\HolidayBanner::where('is_active', true)
+    $holidayBanners = \Illuminate\Support\Facades\Cache::remember('beranda_banners', 900, function () {
+        return \App\Models\HolidayBanner::where('is_active', true)
         ->orderBy('event_date')->get()
         ->map(fn ($b) => [
             'key' => $b->key,
@@ -35,11 +36,13 @@ Route::get('/beranda', function () {
             'title' => $b->title,
             'text' => $b->text,
         ])->values();
+    });
     return view('beranda', compact('holidayBanners'));
 })->name('beranda');
-Route::get('/kalkulator', fn () => view('kalkulator', ['hargaBeras' => \App\Models\BerasPrice::currentPrice()]))->name('kalkulator');
+Route::get('/kalkulator', fn () => view('kalkulator', ['hargaBeras' => \App\Models\BerasPrice::currentPrice()]))->name('kalkulator')->middleware('throttle:web');
 Route::get('/direktori', function () {
-    $locations = \App\Models\Location::where('is_active', true)
+    [$locations, $spots] = \Illuminate\Support\Facades\Cache::remember('direktori_data', 600, function () {
+        $locations = \App\Models\Location::where('is_active', true)
         ->where('type', '!=', 'warga')
         ->orderBy('type')->orderBy('name')->get();
     $spots = $locations->map(fn ($l) => [
@@ -76,9 +79,11 @@ Route::get('/direktori', function () {
         ])->values();
 
     $spots = $spots->concat($wargaVerified);
+    return [$locations, $spots];
+    });
     return view('direktori', ['locations' => $locations, 'spots' => $spots]);
-})->name('direktori');
-Route::get('/panduan', fn () => view('panduan'))->name('panduan');
+})->middleware('throttle:web')->name('direktori');
+Route::get('/panduan', fn () => view('panduan'))->name('panduan')->middleware('throttle:web');
 
 /*
 |--------------------------------------------------------------------------
@@ -122,7 +127,7 @@ Route::post('/settings/notifications', [\App\Http\Controllers\SettingsController
 | Dashboard (terautentikasi) — redirect otomatis sesuai role
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'throttle:web'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // User — Profil & Kelola Zakat

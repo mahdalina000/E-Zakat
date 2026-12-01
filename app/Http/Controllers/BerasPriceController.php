@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BerasPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class BerasPriceController extends Controller
 {
@@ -32,6 +33,8 @@ class BerasPriceController extends Controller
             'note' => $data['note'] ?? 'Pembaruan harga',
             'updated_by' => Auth::id(),
         ]);
+
+        Cache::forget('beras_price_value'); // buang cache harga lama
 
         return redirect()->route('admin.beras.index')->with('success', __('Harga Beras Banjar berhasil diperbarui menjadi Rp') . number_format($data['price'], 0, ',', '.') . '/kg.');
     }

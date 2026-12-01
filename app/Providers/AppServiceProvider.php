@@ -28,5 +28,15 @@ class AppServiceProvider extends ServiceProvider
             'register',
             fn (\Illuminate\Http\Request $r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(3)->by($r->ip())
         );
+
+        \Illuminate\Support\Facades\RateLimiter::for(
+            'api',
+            fn (\Illuminate\Http\Request $r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(60)->by($r->user()?->id ?: $r->ip())
+        );
+
+        \Illuminate\Support\Facades\RateLimiter::for(
+            'web',
+            fn (\Illuminate\Http\Request $r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(120)->by($r->ip())
+        );
     }
 }
