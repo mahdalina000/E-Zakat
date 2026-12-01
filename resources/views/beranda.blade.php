@@ -248,7 +248,7 @@
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-1 anim-smooth delay-4">
-                    <a href="{{ url('/kalkulator') }}" class="bg-olive hover:bg-olive2 text-white font-bold px-6 py-2.5 rounded-full text-xs transition shadow flex items-center gap-2 hover-smooth active:scale-95 border border-gold/40">
+                    <a href="{{ url('/kalkulator') }}" class="bg-olive hover:bg-olive2 text-white font-bold px-6 py-2.5 rounded-full text-xs transition shadow flex items-center gap-2 hover-smooth active:scale-95 border border-gold/40 btn-press">
                         <i class="fa-solid fa-calculator text-gold2"></i> {{ __('Hitung Zakat') }}
                     </a>
                     <a href="{{ url('/direktori') }}" class="border border-panel-border hover:bg-panel-2/60 text-black font-bold px-6 py-2.5 rounded-full text-xs transition hover-smooth active:scale-95">
@@ -414,7 +414,7 @@
                                 <span class="text-[11px] text-white/60">{{ __('Belum ada data hari raya.') }}</span>
                                 @endforelse
                             </div>
-                            <a href="{{ url('/kalkulator') }}" class="inline-flex items-center gap-2 bg-gold2 hover:bg-gold text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition active:scale-95 shadow-md">
+                            <a href="{{ url('/kalkulator') }}" class="inline-flex items-center gap-2 bg-gold2 hover:bg-gold text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition active:scale-95 shadow-md btn-press">
                                 <i class="fa-solid fa-calculator"></i> {{ __('Hitung Zakat Sekarang') }}
                             </a>
                         </div>

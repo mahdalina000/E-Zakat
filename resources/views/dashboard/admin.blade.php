@@ -52,15 +52,15 @@ body:not(.dark-mode) .overflow-y-auto::-webkit-scrollbar-thumb{ background:rgba(
 
 {{-- QUICK LINKS --}}
 <div class="grid sm:grid-cols-3 gap-3 mt-4">
-    <a href="{{ route('admin.baznas') }}" class="group bg-gradient-to-br from-gold/15 via-white to-cream2 border border-gold/30 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm">
+    <a href="{{ route('admin.baznas') }}" class="group bg-gradient-to-br from-gold/15 via-white to-cream2 border border-gold/30 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm card-hover">
         <div class="w-11 h-11 mx-auto bg-gradient-to-br from-gold to-earth text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
         <div class="text-xs font-bold text-oliveDark mt-2">{{ __('Kelola Warga Zakat') }}</div>
     </a>
-    <button type="button" onclick="openExportModal()" class="group bg-gradient-to-br from-white to-cream2 border border-emerald-500/30 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm cursor-pointer w-full">
+    <button type="button" onclick="openExportModal()" class="group bg-gradient-to-br from-white to-cream2 border border-emerald-500/30 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm cursor-pointer w-full card-hover">
         <div class="w-11 h-11 mx-auto bg-emerald-500 text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-file-excel"></i></div>
         <div class="text-xs font-bold text-oliveDark mt-2">{{ __('Export Catatan') }}</div>
     </button>
-    <a href="{{ route('admin.locations.create') }}" class="group bg-gradient-to-br from-olive/10 via-white to-cream2 border border-olive/15 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm">
+    <a href="{{ route('admin.locations.create') }}" class="group bg-gradient-to-br from-olive/10 via-white to-cream2 border border-olive/15 rounded-2xl p-4 text-center hover:-translate-y-0.5 hover:shadow-md transition shadow-sm card-hover">
         <div class="w-11 h-11 mx-auto bg-gradient-to-br from-olive to-olive2 text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-map-location-dot"></i></div>
         <div class="text-xs font-bold text-oliveDark mt-2">{{ __('Tambah Lokasi') }}</div>
     </a>
@@ -74,7 +74,7 @@ body:not(.dark-mode) .overflow-y-auto::-webkit-scrollbar-thumb{ background:rgba(
         </div>
         <div class="space-y-2 max-h-[300px] overflow-y-auto pr-2">
             @forelse($myLocations as $l)
-            <div class="loc-item flex items-center gap-3 bg-cream rounded-xl p-3">
+            <div class="loc-item card-hover flex items-center gap-3 bg-cream rounded-xl p-3">
                 <span class="w-3 h-3 rounded-full flex-shrink-0" style="background: #{{ ltrim($l->typeColor(),'#') }}"></span>
                 <div class="min-w-0 flex-1">
                     <div class="text-sm font-semibold truncate">{{ $l->name }}</div>

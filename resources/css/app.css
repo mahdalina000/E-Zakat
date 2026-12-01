@@ -1661,3 +1661,61 @@ body.dark-mode .settings-page label:has(> input.peer:checked) [data-rgv-name]  {
     color: #D4AF37 !important;
     font-weight: 700 !important;
 }
+
+/* ============================================================
+   MICROINTERACTION — tombol, kartu, skeleton shimmer
+   (tidak mengubah palet; hanya efek interaktif halus)
+   ============================================================ */
+/* 1) Tombol: tekan mengecil + glow tipis saat hover */
+.btn-press {
+    transition: all .2s cubic-bezier(.4,0,.2,1);
+}
+.btn-press:hover {
+    box-shadow: 0 4px 16px rgba(36,108,66,.20);
+    transform: translateY(-1px);
+}
+.btn-press:active {
+    transform: scale(.97);
+    box-shadow: 0 1px 4px rgba(0,0,0,.14);
+}
+body.dark-mode .btn-press:hover {
+    box-shadow: 0 4px 18px rgba(226,179,86,.25);
+}
+
+/* 2) Kartu: terangkat halus saat hover */
+.card-hover {
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+    will-change: transform;
+}
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -12px rgba(18,60,32,.22);
+}
+body.dark-mode .card-hover:hover {
+    box-shadow: 0 14px 32px -12px rgba(0,0,0,.55);
+}
+
+/* 3) Skeleton shimmer — pengganti teks "Loading..." */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: .75rem;
+    background: #e9e3d2;
+}
+body.dark-mode .skeleton {
+    background: #24332a;
+}
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+    animation: skeletonShimmer 1.4s infinite;
+}
+@keyframes skeletonShimmer {
+    100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after { animation: none; }
+}

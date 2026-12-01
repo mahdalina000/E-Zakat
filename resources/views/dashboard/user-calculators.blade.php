@@ -590,7 +590,7 @@ html.dark-mode .rgv-gender {
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
             <p class="mt-1">{{ __('Atur jumlah jiwa, pilih jenis beras, dan sesuaikan harga per kg. Hasil berubah otomatis. Boleh setor dalam bentuk beras atau uang (sesuai harga beras lokal).') }}</p>
         </div>
-        <button type="button" data-save-calc="zakat_fitrah" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
+        <button type="button" data-save-calc="zakat_fitrah" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
     </div>
 
     {{-- HASIL --}}
@@ -658,7 +658,7 @@ html.dark-mode .rgv-gender {
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
             <p class="mt-1">{{ __('Masukkan total harta (tabungan, deposito, emas, barang dagang). Status berubah') }} <b>{{ __('Wajib') }}</b> {{ __('jika harta ≥ nisab (85 gr) & sudah haul 1 tahun. Zakat = 2,5% dari harta.') }}</p>
         </div>
-        <button type="button" data-save-calc="zakat_maal" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan ke Riwayat</button>
+        <button type="button" data-save-calc="zakat_maal" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan ke Riwayat</button>
     </div>
 
     <div class="bg-olive rounded-[24px] p-6 text-white shadow-xl flex flex-col justify-between">
@@ -714,7 +714,7 @@ html.dark-mode .rgv-gender {
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
             <p class="mt-1">{{ __('Isi jumlah hari puasa yang ditinggalkan & harga 1 porsi makan. Total fidyah otomatis terhitung. Boleh disalurkan berupa uang, beras (±0,75 kg/hari), atau makanan siap saji.') }}</p>
         </div>
-        <button type="button" data-save-calc="fidyah" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan ke Riwayat</button>
+        <button type="button" data-save-calc="fidyah" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan ke Riwayat</button>
     </div>
 
     <div class="bg-olive rounded-[24px] p-6 text-white shadow-xl flex flex-col justify-between">
@@ -761,7 +761,7 @@ html.dark-mode .rgv-gender {
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
             <p class="mt-1">{{ __('Isi penghasilan bersih per bulan (Rp). Wajib zakat jika penghasilan ≥') }} <b>{{ __('Rp 7.640.144/bulan') }}</b>{{ __('. Zakat = 2,5% dari penghasilan per bulan, dibayarkan langsung setiap bulan tanpa menunggu haul.') }}</p>
         </div>
-        <button type="button" data-calc-type="zakat_penghasilan" data-save-calc="zakat_penghasilan" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
+        <button type="button" data-calc-type="zakat_penghasilan" data-save-calc="zakat_penghasilan" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
     </div>
 
     <div class="bg-olive rounded-[24px] p-6 text-white shadow-xl flex flex-col justify-between">
@@ -817,7 +817,7 @@ html.dark-mode .rgv-gender {
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
             <p class="mt-1">{{ __('Isi total hasil panen dalam kg. Pilih irigasi:') }} <b>{{ __('Tanpa Irigasi') }}</b> {{ __('= kadar 5%,') }} <b>{{ __('Dengan Irigasi') }}</b> {{ __('= 2,5%. Wajib jika panen ≥ nisab 960 kg (15,24 kuintal).') }}</p>
         </div>
-        <button type="button" data-calc-type="zakat_pertanian" data-save-calc="zakat_pertanian" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
+        <button type="button" data-calc-type="zakat_pertanian" data-save-calc="zakat_pertanian" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
     </div>
 
     <div class="bg-olive rounded-[24px] p-6 text-white shadow-xl flex flex-col justify-between">
@@ -885,7 +885,7 @@ html.dark-mode .rgv-gender {
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
             <p class="mt-1">{{ __('Masukkan total modal dagang, kurangi utang. Zakat 2,5% hanya jika harta bersih ≥ nisab (85 gr emas) & sudah haul 1 tahun.') }}</p>
         </div>
-        <button type="button" data-calc-type="zakat_perdagangan" data-save-calc="zakat_perdagangan" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
+        <button type="button" data-calc-type="zakat_perdagangan" data-save-calc="zakat_perdagangan" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
     </div>
 
     <div class="bg-olive rounded-[24px] p-6 text-white shadow-xl flex flex-col justify-between">
@@ -1090,7 +1090,7 @@ html.dark-mode .rgv-gender {
     <p class="mt-1">{{ __('Isi total harta peninggalan kotor beserta kewajiban (biaya jenazah, hutang, wasiat), pilih jenis kelamin pewaris, lalu pilih/isi jumlah ahli waris yang ditinggalkan. Klik tombol hitung untuk melihat pembagian porsi secara otomatis.') }}</p>
 </div>
 
-<button type="button" id="wariqHitung" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md"><i class="fa-solid fa-calculator mr-2"></i>{{ __('Hitung & Simpan Pembagian') }}</button>
+<button type="button" id="wariqHitung" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-calculator mr-2"></i>{{ __('Hitung & Simpan Pembagian') }}</button>
         <p class="text-[10px] text-olive/70 mt-2 text-center font-medium"><i class="fa-solid fa-lock mr-1"></i> {{ __('Versi login: hasil langsung tersimpan ke riwayat (pembeda kalkulator publik).') }}</p>
     </div>
 
@@ -1346,7 +1346,12 @@ async function calcWariq() {
         const labelAsli = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Menghitung...';
-        $('wariqResult').innerHTML = '<div class="text-center text-olive/70 py-6"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Sedang menghitung, mohon tunggu...</div>';
+        $('wariqResult').innerHTML = '<div class="space-y-3">'
+            + '<div class="skeleton h-5 w-3/4"></div>'
+            + '<div class="skeleton h-5 w-1/2"></div>'
+            + '<div class="skeleton h-14 w-full"></div>'
+            + '<div class="skeleton h-5 w-2/3"></div>'
+            + '</div>';
 
         const r = await calcServer('wariq', params);
         btn.disabled = false;
