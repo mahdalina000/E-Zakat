@@ -3,9 +3,18 @@
 @section('page-title', __('Kelola Lokasi UPZ / BAZNAS'))
 @section('page-sub', __('Semua admin dapat melihat dan mengubah seluruh lokasi'))
 @section('content')
-<div class="flex items-center justify-between mb-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div class="text-sm text-olive/60">{{ $locations->total() }} {{ __('lokasi') }}</div>
-    <a href="{{ route('admin.locations.create') }}" class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-olive2"><i class="fa-solid fa-plus mr-1"></i> {{ __('Tambah Lokasi') }}</a>
+    <div class="flex flex-wrap items-center gap-2">
+        <form method="GET" action="{{ route('admin.locations.index') }}" class="flex items-center gap-2">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-olive/40 text-xs pointer-events-none"></i>
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('Cari nama masjid / BAZNAS / UPZ...') }}" class="border border-cream3 rounded-full pl-9 pr-4 py-2 text-xs bg-white dark:bg-white/10 dark:text-white">
+            </div>
+            <button class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-olive2"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+        <a href="{{ route('admin.locations.create') }}" class="bg-olive text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-olive2"><i class="fa-solid fa-plus mr-1"></i> {{ __('Tambah Lokasi') }}</a>
+    </div>
 </div>
 
 <div class="rounded-[20px] border border-cream3/30 overflow-hidden">

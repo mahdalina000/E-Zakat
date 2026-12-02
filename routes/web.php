@@ -11,6 +11,8 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\UserFeedbackController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\ZakatRequestController;
+use App\Http\Controllers\SkmController;
+use App\Http\Controllers\UsulZakatController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -79,6 +81,25 @@ Route::get('/direktori', function () {
         ])->values();
 
     $spots = $spots->concat($wargaVerified);
+
+    // Usul zakat terverifikasi admin — otomatis tampil di peta
+    $proposalsVerified = \App\Models\ZakatProposal::where('status', 'verified')
+        ->whereNotNull('latitude')->whereNotNull('longitude')
+        ->get()
+        ->map(fn ($pr) => [
+            'id' => 19000 + $pr->id,
+            'cat' => 'usul',
+            'name' => 'Usulan Warga: ' . $pr->warga_name,
+            'addr' => $pr->address ?? '-',
+            'lat' => (float) $pr->latitude,
+            'lng' => (float) $pr->longitude,
+            'tel' => $pr->phone ?? '-',
+            'jam' => '-',
+            'ket' => $pr->description ?? '',
+            'wil' => ($pr->kelurahan ? $pr->kelurahan . ', ' : '') . ($pr->kecamatan ?? ''),
+        ])->values();
+
+    $spots = $spots->concat($proposalsVerified);
     return [$locations, $spots];
     });
     return view('direktori', ['locations' => $locations, 'spots' => $spots]);
@@ -152,6 +173,9 @@ Route::middleware(['auth', 'throttle:web'])->group(function () {
         Route::get('/zakat-request', [ZakatRequestController::class, 'index'])->name('zakat-request');
         Route::post('/zakat-request', [ZakatRequestController::class, 'store'])->name('zakat-request.store');
         Route::delete('/zakat-request/{zakatRequest}', [ZakatRequestController::class, 'destroy'])->name('zakat-request.destroy');
+        // Usul zakat (user melaporkan warga yang memerlukan zakat → admin)
+        Route::get('/usul-zakat', [UsulZakatController::class, 'index'])->name('usul-zakat');
+        Route::post('/usul-zakat', [UsulZakatController::class, 'store'])->name('usul-zakat.store');
         // Hub kalkulator (semua kalkulator dalam satu halaman, hasil disimpan ke riwayat)
         Route::get('/calculators', [UserProfileController::class, 'calculators'])->name('calculators');
         Route::post('/calculators/{type}', [UserProfileController::class, 'saveCalculation'])->name('calculators.save');
@@ -167,6 +191,13 @@ Route::middleware(['auth', 'throttle:web'])->group(function () {
         Route::put('/warga/{user}', [AdminBaznasController::class, 'updateWarga'])->name('warga.update');
         Route::post('/warga/{user}/verify', [AdminBaznasController::class, 'approveWarga'])->name('warga.verify');
         Route::get('/export', [AdminBaznasController::class, 'export'])->name('export');
+        // Usul zakat — verifikasi admin (admin menandai lokasi via peta)
+        Route::get('/usul-zakat', [UsulZakatController::class, 'adminIndex'])->name('usul-zakat');
+        Route::get('/usul-zakat/{proposal}', [UsulZakatController::class, 'show'])->name('usul-zakat.show');
+        Route::post('/usul-zakat/{proposal}/verify', [UsulZakatController::class, 'verify'])->name('usul-zakat.verify');
+        Route::post('/usul-zakat/{proposal}/reject', [UsulZakatController::class, 'reject'])->name('usul-zakat.reject');
+        // Export rekap SKM
+        Route::get('/skm/export', [SkmController::class, 'export'])->name('skm.export');
         Route::get('/settings', [AdminBaznasController::class, 'settings'])->name('settings');
         Route::put('/settings', [AdminBaznasController::class, 'updateSettings'])->name('settings.update');
 
@@ -191,8 +222,11 @@ Route::middleware(['auth', 'throttle:web'])->group(function () {
         Route::post('/zakat-requests/{zakatRequest}/calculate', [ZakatRequestController::class, 'calculate'])->name('zakat-requests.calculate');
         Route::post('/zakat-requests/{zakatRequest}/reject', [ZakatRequestController::class, 'reject'])->name('zakat-requests.reject');
         Route::match(['get', 'post'], '/waris-calculator', [ZakatRequestController::class, 'adminWarisCalculator'])->name('waris-calculator');
+    });
 
-        // Banner hari besar keagamaan — Admin BAZNAS/UPZ
+    // Banner hari besar keagamaan — khusus Super Admin
+    // (terpisah dari grup admin agar hanya Super Admin yang bisa membuat/mengedit)
+    Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/holidays', [HolidayBannerAdminController::class, 'index'])->name('holidays.index');
         Route::post('/holidays', [HolidayBannerAdminController::class, 'store'])->name('holidays.store');
         Route::put('/holidays/{banner}', [HolidayBannerAdminController::class, 'update'])->name('holidays.update');

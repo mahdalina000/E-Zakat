@@ -3,15 +3,23 @@
 @section('page-title', __('Pengajuan Hitung Waris'))
 @section('page-sub', __('Verifikasi & hitung pembagian waris yang diajukan masyarakat'))
 
+@section('head')
+<style>
+    .filter-pill { background:#fff; border:1px solid #E7DDC9; color:#14261C !important; }
+    .filter-pill:hover { background:#F6F2E7; }
+    body.dark-mode .filter-pill { background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.15); color:rgba(255,255,255,.9) !important; }
+</style>
+@endsection
+
 @section('content')
 
 {{-- FILTER STATUS --}}
 <div class="flex flex-wrap gap-2 mb-4">
-    <a href="{{ route('admin.zakat-requests') }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ !$q ? 'bg-olive text-white border-olive' : 'bg-white border-cream3 text-olive hover:bg-cream2' }}">{{ __('Semua') }}</a>
-    <a href="{{ route('admin.zakat-requests', ['status' => 'pending']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'pending' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white border-cream3 text-amber-600 hover:bg-cream2' }}">{{ __('Menunggu') }}</a>
-    <a href="{{ route('admin.zakat-requests', ['status' => 'verified']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'verified' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white border-cream3 text-sky-600 hover:bg-cream2' }}">{{ __('Terverifikasi') }}</a>
-    <a href="{{ route('admin.zakat-requests', ['status' => 'done']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'done' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-cream3 text-emerald-600 hover:bg-cream2' }}">{{ __('Selesai') }}</a>
-    <a href="{{ route('admin.zakat-requests', ['status' => 'rejected']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'rejected' ? 'bg-red-500 text-white border-red-500' : 'bg-white border-cream3 text-red-500 hover:bg-cream2' }}">{{ __('Ditolak') }}</a>
+    <a href="{{ route('admin.zakat-requests') }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ !$q ? 'bg-olive text-white border-olive' : 'filter-pill' }}">{{ __('Semua') }}</a>
+    <a href="{{ route('admin.zakat-requests', ['status' => 'pending']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'pending' ? 'bg-amber-500 text-white border-amber-500' : 'filter-pill' }}">{{ __('Menunggu') }}</a>
+    <a href="{{ route('admin.zakat-requests', ['status' => 'verified']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'verified' ? 'bg-sky-500 text-white border-sky-500' : 'filter-pill' }}">{{ __('Terverifikasi') }}</a>
+    <a href="{{ route('admin.zakat-requests', ['status' => 'done']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'done' ? 'bg-emerald-600 text-white border-emerald-600' : 'filter-pill' }}">{{ __('Selesai') }}</a>
+    <a href="{{ route('admin.zakat-requests', ['status' => 'rejected']) }}" class="text-xs font-semibold px-4 py-2 rounded-full border {{ $q === 'rejected' ? 'bg-red-500 text-white border-red-500' : 'filter-pill' }}">{{ __('Ditolak') }}</a>
 </div>
 
 <div class="space-y-3">

@@ -31,19 +31,22 @@ body:not(.dark-mode) .calc-panel input[name="pewarisJk"]:checked + div {
         backdrop-filter: blur(10px);
     }
 
-    /* Card Hasil Kanan — Warna Hijau Sama Persis dengan Sidebar Kiri (#1d5b37) */
+    /* Card Hasil Kanan — Samakan dgn /kalkulator Publik: hijau tua gelap gradient */
     body.dark-mode div.bg-olive,
     body.dark-mode .calc-panel div.bg-olive {
-        background-color: #1d5b37 !important; /* Hijau sidebar */
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        backdrop-filter: none !important;
+        background-color: rgba(20, 38, 28, 0.95) !important;
+        background-image: linear-gradient(135deg, #0d2417 0%, #123826 55%, #07160f 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.10) !important;
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
     }
 
-    /* Kotak Inner Dalam Card Hasil (Dibuat Hijau Sedikit Lebih Gelap Agar Kontras) */
+    /* Kotak Inner Dalam Card Hasil — transparan gelap spt bg-panel-2 publik */
     body.dark-mode div.bg-olive .bg-white,
     body.dark-mode div.bg-olive .bg-cream2 {
-        background-color: #144227 !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        color: #ffffff !important;
     }
 
     /* Judul Setiap Zakat/Kalkulator diubah ke Warna Orange Web */
@@ -512,6 +515,48 @@ body.dark-mode .rgv-gender,
 html.dark-mode .rgv-gender {
     /* style inline di HTML sudah meng-handle; ini cadangan bila inline dihapus */
     transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+/* ============================================================ */
+/* SAMAKAN DENGAN /KALKULATOR PUBLIK (DARK MODE)               */
+/* ============================================================ */
+
+/* Kotak jumlah jiwa & input harga beras: krem terang → gelap transparan */
+body.dark-mode .calc-panel #fitrahJiwa,
+body.dark-mode .calc-panel #hargaBanjar,
+body.dark-mode .calc-panel #hargaLain,
+body.dark-mode .calc-panel #namaBerasLain {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+}
+
+/* Tombol Beras Banjar (dipilih) → hijau #5D8736 */
+body.dark-mode .calc-panel input[name="beras"][value="banjar"]:checked + div {
+    background-color: #5D8736 !important;
+    border-color: #5D8736 !important;
+    color: #ffffff !important;
+}
+
+/* Tombol Beras Lain (dipilih) → gelap #1E293B */
+body.dark-mode .calc-panel input[name="beras"][value="lain"]:checked + div {
+    background-color: #1E293B !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+
+/* Tombol beras (belum dipilih) → gelap transparan */
+body.dark-mode .calc-panel label:has(input[name="beras"]) > div {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #f1f5f9 !important;
+}
+
+/* Kotak info bawah (sumber perhitungan) di dalam hasil → gelap transparan spt publik */
+body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #f1f5f9 !important;
 }
 </style>
 @endsection

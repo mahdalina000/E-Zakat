@@ -44,7 +44,10 @@ class LocationController extends Controller
 
     public function index()
     {
-        $locations = $this->scoped()->latest()->paginate(10);
+        $q = request('q');
+        $locations = $this->scoped()
+            ->when($q, fn ($query) => $query->where('name', 'like', "%$q%"))
+            ->latest()->paginate(10)->withQueryString();
         $u = Auth::user();
         return view('dashboard.admin-locations', compact('locations', 'u'));
     }

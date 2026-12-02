@@ -15,6 +15,17 @@ class ZakatRequestController extends Controller
      */
     public function index()
     {
+        $u = Auth::user();
+
+        // Admin / Super Admin: daftar semua pengajuan dengan filter status
+        if ($u && ($u->isAdmin() || $u->isSuperAdmin())) {
+            $q = request('status');
+            $requests = ZakatRequest::with('verifier', 'calculator')
+                ->when($q, fn ($query) => $query->where('status', $q))
+                ->latest()->paginate(20)->withQueryString();
+            return view('dashboard.admin-zakat-requests', compact('requests', 'q'));
+        }
+
         $requests = ZakatRequest::where('user_id', Auth::id())
             ->with('verifier', 'calculator')
             ->latest()->paginate(20);

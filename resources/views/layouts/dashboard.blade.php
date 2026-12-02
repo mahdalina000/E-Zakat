@@ -247,6 +247,7 @@ body:not(.dark-mode) header.sticky::before{
                 <a href="{{ route('super.activity') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('super.activity') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-clock-rotate-left w-4"></i> {{ __('Aktivitas Login') }}</a>
                 <a href="{{ route('super.feedback') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('super.feedback') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-comment-dots w-4"></i> {{ __('Masukan Warga') }}</a>
                 <a href="{{ route('super.settings') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('super.settings*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-gear w-4"></i> {{ __('Pengaturan') }}</a>
+                <a href="{{ route('admin.holidays.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.holidays.*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-star-and-crescent w-4"></i> {{ __('Banner Hari Raya') }}</a>
             @endif
 
             @if($u->isAdmin())
@@ -256,8 +257,8 @@ body:not(.dark-mode) header.sticky::before{
                 <a href="{{ route('admin.feedback') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.feedback') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-comment-dots w-4"></i> {{ __('Masukan Warga') }}</a>
                 <a href="{{ route('admin.zakat-requests') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.zakat-requests*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-paper-plane w-4"></i> {{ __('Pengajuan Hitung Waris') }}</a>
                 <a href="{{ route('admin.settings') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.settings*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-gear w-4"></i> {{ __('Pengaturan') }}</a>
-                <a href="{{ route('admin.holidays.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.holidays.*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-star-and-crescent w-4"></i> {{ __('Banner Hari Raya') }}</a>
-                <a href="{{ route('admin.skm') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.skm*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-clipboard-question w-4"></i> {{ __('Survei SKM') }}</a>
+                <a href="{{ route('admin.skm') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.skm*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-clipboard-question w-4"></i> {{ __('Kepuasan Masyarakat') }}</a>
+                <a href="{{ route('admin.usul-zakat') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.usul-zakat*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-hand-holding-heart w-4"></i> {{ __('Usul Zakat') }}</a>
             @endif
 
             @if($u->isUser())
@@ -268,6 +269,7 @@ body:not(.dark-mode) header.sticky::before{
                 <a href="{{ route('user.histories') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('user.histories*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-clock-rotate-left w-4"></i> {{ __('Riwayat Perhitungan') }}</a>
                 <a href="{{ route('user.feedback') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('user.feedback*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-comment-dots w-4"></i> {{ __('Kritik & Saran') }}</a>
                 <a href="{{ route('skm.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('skm*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-clipboard-question w-4"></i> {{ __('Survei Kepuasan') }}</a>
+                <a href="{{ route('user.usul-zakat') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('user.usul-zakat*') ? 'bg-white text-olive font-semibold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-hand-holding-heart w-4"></i> {{ __('Usul Zakat') }}</a>
                 <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ request()->routeIs('settings.index') ? 'bg-white text-olive font-bold shadow' : 'text-cream hover:bg-white/10' }}"><i class="fa-solid fa-gear w-4"></i> {{ __('Pengaturan') }}</a>
 
                 <div class="text-[10px] tracking-[0.16em] text-cream/50 px-3 mt-4 mb-2">{{ __('Informasi') }}</div>
@@ -360,7 +362,7 @@ body:not(.dark-mode) header.sticky::before{
             </div>
         </header>
 
-        <div class="p-4 lg:p-8 anim-dashboard {{ ((str_starts_with(optional(request()->route())->getName() ?? '', 'super.') || str_starts_with(optional(request()->route())->getName() ?? '', 'admin.') || (optional(request()->route())->getName() === 'dashboard' && (auth()->user()?->role ?? '') !== 'user')) ? 'super-page' : '') }}" style="flex:1 1 0%;min-height:0;overflow-y:auto">
+        <div class="p-4 lg:p-8 anim-dashboard {{ ((str_starts_with(optional(request()->route())->getName() ?? '', 'super.') || str_starts_with(optional(request()->route())->getName() ?? '', 'admin.') || (optional(request()->route())->getName() === 'dashboard' && (auth()->user()?->role ?? '') !== 'user')) ? 'super-page' : '') }}" style="flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden">
             @if(session('success'))
                 <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl px-4 py-3 text-sm flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> {{ session('success') }}</div>
             @endif

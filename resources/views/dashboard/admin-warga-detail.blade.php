@@ -28,7 +28,7 @@
             <div class="bg-cream2 rounded-xl p-3"><div class="text-olive/60">{{ __('Tanggungan') }}</div><div class="font-bold text-oliveDark">{{ $profile->dependents_count ?? 0 }} {{ __('jiwa') }}</div></div>
             <div class="bg-cream2 rounded-xl p-3"><div class="text-olive/60">{{ __('Penghasilan/Bulan') }}</div><div class="font-bold text-oliveDark">Rp {{ number_format($profile->monthly_income ?? 0, 0, ',', '.') }}</div></div>
             <div class="bg-cream2 rounded-xl p-3"><div class="text-olive/60">{{ __('Hutang') }}</div><div class="font-bold text-oliveDark">Rp {{ number_format($profile->debt_amount ?? 0, 0, ',', '.') }}</div></div>
-            <div class="bg-cream2 rounded-xl p-3 col-span-full"><div class="text-olive/60">{{ __('Alamat') }}</div><div class="font-bold text-oliveDark">{{ mask_sensitive($profile->address_line1) ?: '-' }}</div></div>
+            <div class="bg-cream2 rounded-xl p-3 col-span-full"><div class="text-olive/60">{{ __('Alamat') }}</div><div class="font-bold text-oliveDark break-words break-all">{{ mask_sensitive($profile->address_line1) ?: '-' }}</div></div>
         </div>
         @if($profile->zakat_category_reason)
         <div class="mt-3 bg-cream2 rounded-xl p-3 text-xs"><div class="font-bold text-olive/60 mb-1">{{ __('Kategori & Alasan') }}</div>{{ $profile->kategoriLabel() }} — {{ $profile->zakat_category_reason }}</div>

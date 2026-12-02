@@ -166,6 +166,37 @@
         background-color: rgba(255, 255, 255, 0.07) !important;
         border-color: rgba(255, 255, 255, 0.14) !important;
     }
+
+    /* ============================================================ */
+    /* SAMAKAN DENGAN KALKULATOR USER (DARK MODE) — beras & input  */
+    /* ============================================================ */
+    /* Tombol Beras Banjar (dipilih) → hijau #5D8736 (spt user) */
+    body.dark-mode input[name="beras"][value="banjar"]:checked + div {
+        background-color: #5D8736 !important;
+        border-color: #5D8736 !important;
+        color: #ffffff !important;
+    }
+    /* Tombol Beras Lain (dipilih) → gelap #1E293B (spt user) */
+    body.dark-mode input[name="beras"][value="lain"]:checked + div {
+        background-color: #1E293B !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+    }
+    /* Tombol beras (belum dipilih) → gelap transparan (spt user) */
+    body.dark-mode label:has(input[name="beras"]) > div {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        color: #f1f5f9 !important;
+    }
+    /* Kotak jumlah jiwa & input harga beras → gelap transparan (spt user) */
+    body.dark-mode #fitrahJiwa,
+    body.dark-mode #hargaBanjarFormatted,
+    body.dark-mode #hargaLainFormatted,
+    body.dark-mode #namaBerasLain {
+        background-color: rgba(255, 255, 255, 0.10) !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+        color: #ffffff !important;
+    }
 </style>
 @endsection
 

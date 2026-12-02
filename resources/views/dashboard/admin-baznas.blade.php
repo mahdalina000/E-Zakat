@@ -98,6 +98,16 @@
 
 {{-- LIST WARGA --}}
 <div class="mt-4 bg-white rounded-[20px] border border-cream3 overflow-hidden">
+    <form method="GET" action="{{ route('admin.baznas') }}" class="flex items-center gap-2 px-4 py-3 border-b border-cream2">
+        <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-olive/40 text-xs pointer-events-none"></i>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('Cari nama warga atau NIK...') }}" class="w-full border border-cream3 rounded-full pl-9 pr-4 py-2 text-xs bg-cream2">
+        </div>
+        <button class="bg-olive text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-olive2"><i class="fa-solid fa-magnifying-glass mr-1"></i> {{ __('Cari') }}</button>
+        @if(request('q'))
+        <a href="{{ route('admin.baznas') }}" class="text-xs text-olive/60 hover:text-olive font-semibold">{{ __('Reset') }}</a>
+        @endif
+    </form>
     <table class="w-full text-sm">
         <thead><tr class="text-left text-xs text-olive/50 bg-cream">
             <th class="px-4 py-3">{{ __('Warga') }}</th>
@@ -114,7 +124,7 @@
                         <span class="w-8 h-8 rounded-full bg-cream text-olive flex items-center justify-center font-bold text-xs shrink-0">{{ strtoupper(substr($user->name,0,1)) }}</span>
                         <div class="min-w-0">
                             <div class="font-semibold text-oliveDark truncate">{{ $user->name }}</div>
-                            <div class="text-[11px] text-olive/50 truncate">{{ $user->email }}</div>
+                            <div class="text-[11px] text-olive/50 truncate">{{ $user->email }} · NIK: {{ mask_sensitive($user->wargaProfile?->nik) ?: '-' }}</div>
                         </div>
                     </div>
                 </td>

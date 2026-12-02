@@ -20,9 +20,14 @@ class AdminBaznasController extends Controller
     public function index()
     {
         $u = Auth::user();
+        $q = request('q');
 
         $warga = User::where('role', 'user')->with('wargaProfile')
-            ->orderBy('name')->paginate(15);
+            ->when($q, fn ($query) => $query->where(function ($qq) use ($q) {
+                $qq->where('name', 'like', "%$q%")
+                   ->orWhereHas('wargaProfile', fn ($p) => $p->where('nik', 'like', "%$q%"));
+            }))
+            ->orderBy('name')->paginate(15)->withQueryString();
 
         // Warga yang baru dibuat / belum diverifikasi kategorinya
         $pendingWarga = User::where('role', 'user')->with('wargaProfile')

@@ -30,7 +30,7 @@
     </div>
 </div>
 
-<div class="bg-white rounded-2xl border border-olive/10 shadow-sm overflow-hidden">
+<div class="w-full min-w-0 bg-white rounded-2xl border border-olive/10 shadow-sm overflow-hidden">
     <div class="px-5 py-4 border-b border-olive/10 flex items-center justify-between">
         <h2 class="text-sm font-bold text-oliveDark">{{ __('Daftar Masukan Warga') }}</h2>
         <span class="text-xs text-olive/60">{{ __('Paling baru di atas') }}</span>
@@ -40,7 +40,7 @@
         @forelse($feedbacks as $fb)
             <div class="px-5 py-4 {{ $fb->is_read ? 'opacity-70 bg-cream/30' : 'bg-amber-50/40' }}">
                 <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
+                <div class="min-w-0 break-words">
                         <div class="flex items-center gap-2 flex-wrap">
                             @if(!$fb->is_read)
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-semibold">
@@ -52,8 +52,8 @@
                             </span>
                             <span class="text-xs text-olive/60">{{ $fb->created_at->translatedFormat('d M Y, H:i') }}</span>
                         </div>
-                        <h3 class="mt-2 text-sm font-bold text-oliveDark">{{ $fb->subject }}</h3>
-                        <p class="mt-1 text-sm text-olive/80 leading-relaxed">{{ $fb->message }}</p>
+                        <h3 class="mt-2 text-sm font-bold text-oliveDark break-words">{{ $fb->subject }}</h3>
+                        <p class="mt-1 text-sm text-olive/80 leading-relaxed break-words">{{ $fb->message }}</p>
                         <div class="mt-2 flex items-center gap-2 text-xs text-olive/60">
                             <i class="fa-solid fa-user"></i>
                             @if($fb->user)

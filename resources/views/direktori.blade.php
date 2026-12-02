@@ -153,6 +153,7 @@
     .pin-baznas { background: #246c42; }
     .pin-upz { background: #2563EB; }
     .pin-warga { background: #F43F5E; }
+    .pin-usul { background: #F59E0B; }
 </style>
 @endsection
 
@@ -201,6 +202,17 @@
                 </div>
                 <span id="countWarga" class="font-black text-sm bg-rose-500 text-white px-2.5 py-0.5 rounded-full">0</span>
             </div>
+
+            <div class="bg-panel-2 rounded-2xl p-3.5 border border-amber-500/30 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></div>
+                    <div>
+                        <div class="font-extrabold text-xs text-oliveDark">{{ __('Usulan Warga') }}</div>
+                        <div class="text-[10px] text-black/70">{{ __('Diusulkan & terverifikasi') }}</div>
+                    </div>
+                </div>
+                <span id="countUsul" class="font-black text-sm bg-amber-500 text-white px-2.5 py-0.5 rounded-full">0</span>
+            </div>
         </div>
     </div>
 
@@ -212,6 +224,7 @@
             <button data-filter="baznas" class="filter-btn border text-black px-4 py-1.5 rounded-full text-xs font-bold transition active:scale-95" style="border-color: rgba(36,108,66,0.45);">BAZNAS</button>
             <button data-filter="upz" class="filter-btn border border-blue-500/40 text-black px-4 py-1.5 rounded-full text-xs font-bold transition active:scale-95">{{ __('UPZ/Masjid') }}</button>
             <button data-filter="warga" class="filter-btn border border-rose-500/40 text-black px-4 py-1.5 rounded-full text-xs font-bold transition active:scale-95">Warga</button>
+            <button data-filter="usul" class="filter-btn border border-amber-500/40 text-black px-4 py-1.5 rounded-full text-xs font-bold transition active:scale-95">{{ __('Usulan') }}</button>
         </div>
         <div class="text-[11px] text-black/60 font-medium">
             <i class="fa-solid fa-circle-info mr-1"></i> {{ __('Data live dari pengelolaan Admin UPZ/BAZNAS.') }}
@@ -311,6 +324,7 @@ window.ezOnReady(function () {
         let pinClass = 'pin-baznas';
         if (category === 'upz') pinClass = 'pin-upz';
         if (category === 'warga') pinClass = 'pin-warga';
+        if (category === 'usul') pinClass = 'pin-usul';
 
         return L.divIcon({
             className: 'custom-pin-wrapper',
@@ -348,12 +362,13 @@ window.ezOnReady(function () {
         markers.forEach(m => map.removeLayer(m));
         markers = [];
 
-        let countBaznas = 0, countUpz = 0, countWarga = 0;
+        let countBaznas = 0, countUpz = 0, countWarga = 0, countUsul = 0;
 
         locations.forEach(loc => {
             if(loc.cat === 'baznas') countBaznas++;
             if(loc.cat === 'upz') countUpz++;
             if(loc.cat === 'warga') countWarga++;
+            if(loc.cat === 'usul') countUsul++;
 
             const matchFilter = filter === 'all' || loc.cat === filter;
             const matchSearch = loc.name.toLowerCase().includes(search.toLowerCase()) || loc.address.toLowerCase().includes(search.toLowerCase());
@@ -369,6 +384,7 @@ window.ezOnReady(function () {
                 let dotColor = 'bg-olive';
                 if (loc.cat === 'upz') dotColor = 'bg-blue-600';
                 if (loc.cat === 'warga') dotColor = 'bg-rose-500';
+                if (loc.cat === 'usul') dotColor = 'bg-amber-500';
 
                 item.innerHTML = `
                     <div class="flex items-start gap-2.5 overflow-hidden">
@@ -391,6 +407,7 @@ window.ezOnReady(function () {
         document.getElementById('countBaznas').textContent = countBaznas;
         document.getElementById('countUpz').textContent = countUpz;
         document.getElementById('countWarga').textContent = countWarga;
+        document.getElementById('countUsul').textContent = countUsul;
     }
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
