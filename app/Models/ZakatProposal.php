@@ -8,7 +8,7 @@ class ZakatProposal extends Model
 {
     protected $fillable = [
         'reporter_user_id',
-        'warga_name', 'phone', 'address', 'kelurahan', 'kecamatan',
+        'warga_name', 'nik', 'phone', 'address', 'kelurahan', 'kecamatan',
         'latitude', 'longitude', 'description',
         'status', 'verified_by', 'verified_at', 'rejected_at', 'admin_note',
     ];

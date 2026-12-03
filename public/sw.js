@@ -5,8 +5,8 @@
 //    dari cache (instan), lalu di-refresh di latar belakang agar tetap segar.
 //  - API: network-only (tidak pernah di-cache).
 
-const ASSET_CACHE = 'ezakat-assets-v7';
-const NAV_CACHE = 'ezakat-nav-v7';
+const ASSET_CACHE = 'ezakat-assets-v8';
+const NAV_CACHE = 'ezakat-nav-v8';
 
 // Aset statis yang di-cache-first
 const ASSET_RE = /\/(build|images|audio)\/|\\.(woff2?|ttf|eot|otf|css|js|png|jpe?g|webp|svg|ico|mp3|m4a|aac)(\?|$)/i;
@@ -51,28 +51,20 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // ---- Navigasi halaman (HTML): stale-while-revalidate ----
+  // ---- Navigasi halaman (HTML): network-first ----
+  // Selalu ambil segar dari server agar perubahan langsung tampil;
+  // cache hanya dipakai sebagai cadangan saat offline.
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        // Refetch di belakang untuk refresh cache
-        const refreshPromise = fetch(req)
-          .then((res) => {
-            if (res.ok && res.type === 'basic') {
-              const copy = res.clone();
-              caches.open(NAV_CACHE).then((cache) => cache.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          // Tampilkan langsung dari cache, refresh di background
-          refreshPromise;
-          return cached;
-        }
-        return refreshPromise;
-      })
+      fetch(req)
+        .then((res) => {
+          if (res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(NAV_CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

@@ -27,6 +27,7 @@ class UsulZakatController extends Controller
     {
         $data = $request->validate([
             'warga_name' => ['required', 'string', 'max:255'],
+            'nik' => ['nullable', 'string', 'digits:16'],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:255'],
             'kelurahan' => ['nullable', 'string', 'max:100'],
@@ -41,6 +42,7 @@ class UsulZakatController extends Controller
         ZakatProposal::create([
             'reporter_user_id' => Auth::id(),
             'warga_name' => $data['warga_name'],
+            'nik' => $data['nik'] ?? null,
             'phone' => $data['phone'] ?? null,
             'address' => $data['address'] ?? null,
             'kelurahan' => $data['kelurahan'] ?? null,

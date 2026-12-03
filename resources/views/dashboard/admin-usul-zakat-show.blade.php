@@ -39,6 +39,10 @@
                     <dd class="text-oliveDark dark:text-white text-right">{{ $proposal->phone ?? '-' }}</dd>
                 </div>
                 <div class="flex justify-between gap-3 border-b border-cream3 dark:border-white/10 pb-2">
+                    <dt class="text-olive/50 dark:text-white/50">{{ __('NIK') }}</dt>
+                    <dd class="text-oliveDark dark:text-white text-right">{{ $proposal->nik ? mask_sensitive($proposal->nik) : '-' }}</dd>
+                </div>
+                <div class="flex justify-between gap-3 border-b border-cream3 dark:border-white/10 pb-2">
                     <dt class="text-olive/50 dark:text-white/50">{{ __('Kelurahan') }}</dt>
                     <dd class="text-oliveDark dark:text-white text-right">{{ $proposal->kelurahan ?? '-' }}</dd>
                 </div>
