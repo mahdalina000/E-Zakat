@@ -25,16 +25,20 @@
     </style>
     @yield('head')
 
-    <!-- REGISTER SERVICE WORKER (hanya jika produksi) -->
+    <!-- MATIKAN SERVICE WORKER: unregister + bersihkan cache lama agar selalu fresh -->
     <script>
-        if('serviceWorker' in navigator && location.protocol !== 'file:'){
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('[SW] Registered:', reg.scope))
-                    .catch(err => console.warn('[SW] Registration failed:', err));
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                    regs.forEach(function (reg) { reg.unregister(); });
+                });
+                if (window.caches && caches.keys) {
+                    caches.keys().then(function (keys) {
+                        keys.forEach(function (k) { caches.delete(k); });
+                    });
+                }
             });
         }
-
     </script>
 </head>
 <body class="bg-cream min-h-screen flex flex-col zy-auth-page">
