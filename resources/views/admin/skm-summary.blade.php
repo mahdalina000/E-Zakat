@@ -10,11 +10,15 @@
     .skm-title { color:#14261C; }
     body.dark-mode .skm-title { color:#ffffff; }
     .skm-muted { color:rgba(20,38,28,.62); }
-    body.dark-mode .skm-muted { color:rgba(245,222,179,.72); }
+    body.dark-mode .skm-muted { color:rgba(245,222,179,.95); }
     .skm-chip { background:rgba(20,38,28,.08); color:#14261C; border:1px solid rgba(20,38,28,.14); }
     body.dark-mode .skm-chip { background:rgba(255,255,255,.10); color:rgba(245,222,179,.8); border:1px solid rgba(255,255,255,.12); }
     .skm-stat-label { color:#14261C !important; }
     body.dark-mode .skm-stat-label { color:rgba(255,255,255,.85) !important; }
+    .skm-chart-title { color:#14261C; }
+    body.dark-mode .skm-chart-title { color:#EFECE4 !important; }
+    .skm-big-num { color:#2E6B47; }
+    body.dark-mode .skm-big-num { color:#EFECE4 !important; }
     .chart-wrap { position:relative; height:300px; }
 </style>
 @endsection
@@ -37,17 +41,17 @@
     {{-- STATISTIK --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="rounded-xl bg-white border border-[#C2B280]/40 p-5 dark:bg-[#163022] dark:border-white/10 shadow-sm">
-            <div class="text-3xl font-extrabold text-[#2E6B47] dark:text-gold">{{ $count }}</div>
+            <div class="text-3xl font-extrabold skm-big-num text-[#2E6B47]">{{ $count }}</div>
             <div class="text-xs skm-stat-label font-semibold mt-1" style="color:#14261C">{{ __('Total responden') }}</div>
         </div>
         <div class="rounded-xl bg-white border border-[#C2B280]/40 p-5 dark:bg-[#163022] dark:border-white/10 shadow-sm">
-            <div class="text-3xl font-extrabold text-[#2E6B47] dark:text-gold">{{ $overall }}</div>
+            <div class="text-3xl font-extrabold skm-big-num text-[#2E6B47]">{{ $overall }}</div>
             <div class="text-xs skm-stat-label font-semibold mt-1" style="color:#14261C">{{ __('Rata-rata keseluruhan') }}</div>
         </div>
         <div class="rounded-xl bg-white border border-[#C2B280]/40 p-5 dark:bg-[#163022] dark:border-white/10 shadow-sm flex flex-col justify-between">
             <div class="flex items-center gap-2 flex-wrap">
                 @foreach($dist as $s => $c)
-                <span class="text-[10px] font-bold px-2 py-1 rounded-full {{ $s >= 4 ? 'bg-[#2E6B47] text-white' : 'bg-[#2E6B47]/20 text-[#14261C] dark:!text-white dark:bg-white/10' }}" style="{{ $s >= 4 ? '' : 'color:#14261C' }}">{{ $s }}★ {{ $c }}</span>
+                <span class="text-[10px] px-2 py-1 rounded-full {{ $s >= 4 ? 'bg-[#2E6B47] text-white font-bold' : '!bg-[#EFECE4] !text-[#14261C] border border-[#C2B280] font-semibold dark:!bg-white/10 dark:!text-white dark:border-transparent' }}">{{ $s }}★ {{ $c }}</span>
                 @endforeach
             </div>
             <div class="text-xs skm-stat-label font-semibold mt-2" style="color:#14261C">{{ __('Distribusi jawaban (1–5)') }}</div>
@@ -56,7 +60,7 @@
 
     {{-- GRAFIK --}}
     <div class="rounded-xl bg-white border border-[#C2B280]/40 p-5 mb-6 dark:bg-[#163022] dark:border-white/10 shadow-sm">
-        <div class="font-bold !text-[#14261C] dark:!text-white text-sm mb-4" style="color:#14261C"><i class="fa-solid fa-chart-column text-[#2E6B47] dark:text-gold mr-2"></i>{{ __('Grafik Rata-rata Skor per Pertanyaan') }}</div>
+        <div class="font-bold skm-chart-title text-sm mb-4"><i class="fa-solid fa-chart-column text-[#2E6B47] dark:text-gold mr-2"></i>{{ __('Grafik Rata-rata Skor per Pertanyaan') }}</div>
         @if($count > 0)
             <div class="chart-wrap"><canvas id="skmChart"></canvas></div>
         @else

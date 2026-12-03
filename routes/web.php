@@ -37,7 +37,7 @@ Route::get('/beranda', function () {
             'color' => $b->color,
             'title' => $b->title,
             'text' => $b->text,
-        ])->values();
+        ])->values()->all();
     });
     return view('beranda', compact('holidayBanners'));
 })->name('beranda');
@@ -78,7 +78,7 @@ Route::get('/direktori', function () {
             'jam' => '-',
             'ket' => ($w->kategoriLabel() ?? ''),
             'wil' => $w->location->kelurahan . ', ' . $w->location->kecamatan,
-        ])->values();
+        ])->values()->all();
 
     $spots = $spots->concat($wargaVerified);
 
@@ -97,7 +97,7 @@ Route::get('/direktori', function () {
             'jam' => '-',
             'ket' => $pr->description ?? '',
             'wil' => ($pr->kelurahan ? $pr->kelurahan . ', ' : '') . ($pr->kecamatan ?? ''),
-        ])->values();
+        ])->values()->all();
 
     $spots = $spots->concat($proposalsVerified);
     return [$locations, $spots];

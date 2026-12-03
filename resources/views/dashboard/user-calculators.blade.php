@@ -610,7 +610,7 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
                 <div class="peer-checked:bg-olive peer-checked:text-white peer-checked:border-olive bg-cream2 border border-cream3 rounded-2xl p-3 text-center transition shadow-sm">
                     <div class="text-xs font-extrabold">{{ __('Beras Lain') }}</div>
                     <div class="text-[10px] opacity-80">{{ __('Atur harga sendiri') }}</div>
-                    <div class="text-xs mt-1 font-bold">{{ __('Custom / kg') }}</div>
+                    <div class="text-xs mt-1 font-bold">Rp <span id="berasLainHarga">14.000</span> / kg</div>
                 </div>
             </label>
         </div>
@@ -626,7 +626,7 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
             <label class="text-xs font-bold text-oliveDark">{{ __('Harga Beras Lain (per kg)') }}</label>
             <div class="mt-1 flex items-center gap-2">
                 <span class="text-xs font-bold text-olive">Rp</span>
-                <input id="hargaLain" type="number" value="14000" class="flex-1 border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
+                <input id="hargaLain" type="text" data-money value="14.000" class="flex-1 border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
             </div>
             <input id="namaBerasLain" placeholder="{{ __('Nama beras (opsional)') }}" class="mt-2 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
         </div>
@@ -1445,6 +1445,16 @@ $('pertanianPanen').addEventListener('input', calcPertanian);
 document.querySelectorAll('input[name=irigasi]').forEach(r => r.addEventListener('change', calcPertanian));
 ['dagModal','dagPiutang','dagPersediaan','dagUtang','dagEmas'].forEach(id => $(id).addEventListener('input', calcPerdagangan));
 $('dagHaul').addEventListener('change', calcPerdagangan);
+
+// Label opsi "Beras Lain": ikuti harga input secara live
+(function(){
+    var inp = document.getElementById('hargaLain'), out = document.getElementById('berasLainHarga');
+    if (inp && out) {
+        var upd = function(){ out.textContent = formatRupiah(parseRupiah(inp.value)); };
+        inp.addEventListener('input', upd);
+        upd();
+    }
+})();
 
 // ===================== KALKULATOR LAMA =====================
 function calcFitrah() {
