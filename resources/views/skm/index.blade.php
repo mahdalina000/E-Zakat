@@ -1,35 +1,45 @@
 @extends('layouts.dashboard')
+
 @section('title', __('Survei Kepuasan Masyarakat — E-Zakat'))
 @section('page-title', __('Survei Kepuasan Masyarakat'))
 @section('page-sub', __('Bantu kami meningkatkan kualitas layanan'))
 
 @section('head')
 <style>
-    /* Kartu soal: Light = krem agak gelap (tidak putih), Dark = hijau transparan */
-    .skm-q { border:1px solid #CFC0A4; background:#E9DFC9; }
-    body.dark-mode .skm-q { border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.05); }
+    /* ===== Kartu survei (skm-card-box) — persis pola kartu Usul Zakat =====
+       Markup memakai `dark:` Tailwind (mengikuti OS), sedangkan toggle aplikasi
+       menambah `dark` di <html> & `dark-mode` di <body>. Blok CSS di bawah
+       memberi nilai yang sama persis agar dark mengikuti toggle, dan
+       `html:not(.dark)` mencegah dark berbasis media bocor ke Light. */
 
-    /* Warna teks adaptif Light/Dark */
-    .skm-title { color:#14261C; }
-    body.dark-mode .skm-title { color:#ffffff; }
-    .skm-muted { color:rgba(20,38,28,.58); }
-    body.dark-mode .skm-muted { color:rgba(245,222,179,.6); }
-
-    /* Radio rating: adaptif */
+    /* Radio rating — layout dasar (warna diatur class di bawah) */
     .rating-label input { display:none; }
     .rating-label span {
         display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center;
-        border-radius:999px; font-weight:700; font-size:13px; color:#14261C;
-        background:rgba(20,38,28,.10); border:1px solid rgba(20,38,28,.22);
+        border-radius:999px; font-weight:700; font-size:13px;
         cursor:pointer; transition:all .15s ease;
     }
-    body.dark-mode .rating-label span {
-        color:#cfe0d4; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+
+    /* Dark Mode (toggle: body.dark-mode) — sama dengan dark: di markup */
+    body.dark-mode .skm-card-box { background-color:#14261C !important; border-color:rgba(255,255,255,.10) !important; }
+    body.dark-mode .skm-card-box .skm-title { color:#ffffff !important; }
+    body.dark-mode .skm-card-box .skm-muted { color:rgba(255,255,255,.75) !important; }
+    body.dark-mode .skm-card-box .rating-label span { background-color:rgba(255,255,255,.10) !important; color:#ffffff !important; border-color:rgba(255,255,255,.15) !important; }
+
+    /* Light Mode (toggle light / html tanpa dark) — putih bersih, cegah bocor OS gelap */
+    html:not(.dark) .skm-card-box { background:#ffffff !important; border-color:rgba(194,178,128,.5) !important; }
+    html:not(.dark) .skm-card-box .skm-title { color:#14261C !important; }
+    html:not(.dark) .skm-card-box .skm-muted { color:#475569 !important; }
+    html:not(.dark) .skm-card-box .rating-label span { background:#F4F1EA !important; color:#14261C !important; border-color:rgba(194,178,128,.7) !important; }
+
+    /* Lingkaran aktif (kedua mode): hijau #2E6B47 + teks putih */
+    .skm-card-box .rating-label input:checked + span {
+        background:#2E6B47 !important; color:#ffffff !important; border-color:#2E6B47 !important;
+        transform:scale(1.08); box-shadow:0 4px 14px -4px rgba(46,107,71,.5);
     }
-    .rating-label input:checked + span { background:#e2b356; color:#12301f; border-color:#e2b356; transform:scale(1.08); box-shadow:0 4px 14px -4px rgba(226,179,86,.6); }
     .rating-label:hover span { border-color:rgba(226,179,86,.6); }
 
-    /* Textarea komentar: adaptif */
+    /* Textarea komentar — adaptif */
     .skm-textarea {
         width:100%; border-radius:0.75rem; padding:0.75rem 1rem; font-size:0.875rem;
         background:rgba(20,38,28,.04); border:1px solid rgba(20,38,28,.12); color:#14261C;
@@ -56,24 +66,24 @@
         @csrf
 
         <!-- Bar informasi ringkas -->
-        <div class="skm-q rounded-xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-sm skm-title">
+        <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mb-6 flex flex-wrap items-center justify-between gap-3 dark:bg-[#14261C]/95 dark:border-white/10">
+            <div class="flex items-center gap-2 text-sm skm-title text-[#14261C] dark:text-white">
                 <i class="fa-solid fa-list-check text-gold2"></i>
                 <span class="font-semibold">{{ __('10 Pertanyaan Penilaian') }}</span>
             </div>
-            <div class="text-[11px] skm-muted">{{ __('Klik angka 1–5 sesuai pengalaman Anda (1 = sangat buruk, 5 = sangat baik)') }}</div>
+            <div class="text-[11px] skm-muted text-slate-600 dark:text-white/75">{{ __('Klik angka 1–5 sesuai pengalaman Anda (1 = sangat buruk, 5 = sangat baik)') }}</div>
         </div>
 
         <!-- Dua kolom kiri–kanan pada layar lebar, kartu tinggi seragam -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             @foreach($questions as $i => $q)
-                <div class="skm-q rounded-xl p-4 min-h-[128px] flex flex-col justify-between">
-                    <div class="font-semibold text-sm skm-title mb-3">{{ $q }}</div>
+                <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 min-h-[128px] flex flex-col justify-between dark:bg-[#14261C]/95 dark:border-white/10">
+                    <div class="font-semibold text-sm skm-title text-[#14261C] dark:text-white mb-3">{{ $q }}</div>
                     <div class="flex items-center gap-2 flex-wrap">
                         @for($v = 1; $v <= 5; $v++)
                             <label class="rating-label">
                                 <input type="radio" name="answers[{{ $i }}]" value="{{ $v }}" required>
-                                <span>{{ $v }}</span>
+                                <span class="bg-[#F4F1EA] text-[#14261C] border border-[#C2B280]/70 dark:bg-white/10 dark:text-white dark:border-white/15">{{ $v }}</span>
                             </label>
                         @endfor
                     </div>
@@ -82,8 +92,8 @@
         </div>
 
         <!-- Komentar -->
-        <div class="skm-q rounded-xl p-4 mt-6 mb-6">
-            <label class="block text-sm font-semibold skm-title mb-2">{{ __('Komentar / Saran (opsional)') }}</label>
+        <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mt-6 mb-6 dark:bg-[#14261C]/95 dark:border-white/10">
+            <label class="block text-sm font-semibold skm-title text-[#14261C] dark:text-white mb-2">{{ __('Komentar / Saran (opsional)') }}</label>
             <textarea name="comment" rows="3" placeholder="{{ __('Tulis saran atau masukan Anda...') }}" class="skm-textarea"></textarea>
         </div>
 

@@ -3,6 +3,14 @@
 @section('page-title', __('Usul Zakat'))
 @section('page-sub', __('Verifikasi usulan warga yang memerlukan zakat'))
 
+@section('head')
+<style>
+html:not(.dark) .auz-name { color:#14261C !important; }
+html:not(.dark) .auz-badge { background:#d1fae5 !important; color:#065f46 !important; border-color:#6ee7b7 !important; }
+html:not(.dark) .auz-verified { color:#047857 !important; }
+</style>
+@endsection
+
 @section('content')
     <div class="flex items-center justify-between mb-4">
         <p class="text-xs text-olive/60 dark:text-white/60">{{ __('Usulan terverifikasi akan muncul di peta penyaluran.') }}</p>
@@ -14,9 +22,9 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-[220px] flex-1">
                 <div class="flex items-center gap-2">
-                    <div class="font-bold text-oliveDark dark:text-white text-sm">{{ $p->warga_name }}</div>
-                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full
-                        {{ $p->status === 'verified' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                    <div class="auz-name font-bold text-[#14261C] dark:text-white text-sm">{{ $p->warga_name }}</div>
+                    <span class="auz-badge text-[10px] font-bold px-2.5 py-1 rounded-full
+                        {{ $p->status === 'verified' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30'
                            : ($p->status === 'rejected' ? 'bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-300'
                            : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300') }}">
                         {{ $p->statusLabel() }}
@@ -34,7 +42,7 @@
                 <p class="text-xs text-olive/70 dark:text-white/70 mt-2 bg-cream2 dark:bg-white/5 rounded-xl px-3 py-2">{{ $p->description }}</p>
                 @endif
                 @if($p->status === 'verified' && $p->verifier)
-                <div class="text-[10px] text-emerald-600 dark:text-emerald-300 mt-2"><i class="fa-solid fa-check-circle mr-1"></i>{{ __('Diverifikasi oleh') }} {{ $p->verifier->name }} · {{ $p->verified_at?->format('d M Y H:i') }}</div>
+                <div class="auz-verified text-[10px] text-emerald-700 dark:text-emerald-400 mt-2"><i class="fa-solid fa-check-circle mr-1"></i>{{ __('Diverifikasi oleh') }} {{ $p->verifier->name }} · {{ $p->verified_at?->format('d M Y H:i') }}</div>
                 @endif
                 @if($p->status === 'rejected' && $p->admin_note)
                 <div class="text-[10px] text-red-500 dark:text-red-300 mt-2"><i class="fa-solid fa-circle-xmark mr-1"></i>{{ __('Catatan:') }} {{ $p->admin_note }}</div>

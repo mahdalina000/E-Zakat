@@ -20,6 +20,21 @@
     .skm-big-num { color:#2E6B47; }
     body.dark-mode .skm-big-num { color:#EFECE4 !important; }
     .chart-wrap { position:relative; height:300px; }
+    /* Badge pil distribusi skor 1★–3★ (rendah) — inline agar tak tertahan cache CSS eksternal */
+    .skm-badge-zero { background:#EFECE4 !important; color:#14261C !important; border:1px solid #C2B280 !important; }
+    body.dark-mode .skm-badge-zero { background:rgba(255,255,255,.10) !important; color:#ffffff !important; border-color:transparent !important; }
+    /* Accordion bawah (Rata-rata per pertanyaan & Daftar jawaban responden) */
+    .skm-acc summary { list-style:none; cursor:pointer; }
+    .skm-acc summary::-webkit-details-marker { display:none; }
+    .skm-acc[open] .skm-acc-icon { transform: rotate(180deg); }
+    /* Pengaman Light Mode: paksa gelap walau OS gelap (dark: media aktif) */
+    html:not(.dark) .skm-acc-label { color:#14261C !important; }
+    html:not(.dark) .skm-acc-muted { color:#475569 !important; }
+    html:not(.dark) .skm-acc-icon { color:#14261C !important; }
+    html:not(.dark) .skm-acc-badge { background:#F4F1EA !important; color:#14261C !important; border-color:#C2B280 !important; }
+    /* Light Mode: jamin semua teks detail accordion gelap & terbaca (walau OS gelap) */
+    html:not(.dark) body:not(.dark) #skm-detail-accordions :is(h2, h3, h4, p, span, svg) { color:#14261C !important; }
+    html:not(.dark) body:not(.dark) #skm-detail-accordions .skm-acc-badge { background:#F4F1EA !important; color:#14261C !important; border:1px solid rgba(194,178,128,.7) !important; }
 </style>
 @endsection
 
@@ -51,7 +66,7 @@
         <div class="rounded-xl bg-white border border-[#C2B280]/40 p-5 dark:bg-[#163022] dark:border-white/10 shadow-sm flex flex-col justify-between">
             <div class="flex items-center gap-2 flex-wrap">
                 @foreach($dist as $s => $c)
-                <span class="text-[10px] px-2 py-1 rounded-full {{ $s >= 4 ? 'bg-[#2E6B47] text-white font-bold' : '!bg-[#EFECE4] !text-[#14261C] border border-[#C2B280] font-semibold dark:!bg-white/10 dark:!text-white dark:border-transparent' }}">{{ $s }}★ {{ $c }}</span>
+                <span class="text-[10px] px-2 py-1 rounded-full {{ $s >= 4 ? 'bg-[#2E6B47] text-white font-bold' : 'skm-badge-zero font-semibold' }}\">{{ $s }}★ {{ $c }}</span>
                 @endforeach
             </div>
             <div class="text-xs skm-stat-label font-semibold mt-2" style="color:#14261C">{{ __('Distribusi jawaban (1–5)') }}</div>
@@ -68,38 +83,65 @@
         @endif
     </div>
 
-    {{-- RINCIAN PER PERTANYAAN --}}
-    <div class="mb-6 rounded-xl skm-card p-5">
-        <div class="font-bold skm-title text-sm mb-4">{{ __('Rata-rata skor per pertanyaan (1–5)') }}</div>
-        @forelse($averages as $i => $avg)
-            <div class="flex items-center gap-3 mb-3">
-                <div class="flex-1 text-xs skm-muted">{{ $questions[$i] }}</div>
-                <div class="w-10 text-right text-sm font-extrabold {{ $avg >= 4 ? 'text-gold' : 'skm-title' }}">{{ number_format($avg, 2, ',', '.') }}</div>
+    {{-- RINCIAN PER PERTANYAAN — ACCORDION --}}
+    <div id="skm-detail-accordions">
+    <details class="skm-acc mb-6 rounded-2xl bg-white border border-[#C2B280]/50 dark:bg-[#14261C]/95 dark:border-white/10 overflow-hidden group">
+        <summary class="flex items-center justify-between gap-3 px-5 py-3.5">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-gold/20 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-simple"></i></div>
+                <span class="text-sm font-semibold skm-acc-label text-[#14261C] dark:text-white">{{ __('Rata-rata skor per pertanyaan (1–5)') }}</span>
             </div>
-        @empty
-            <div class="text-xs skm-muted">{{ __('Belum ada data.') }}</div>
-        @endforelse
-    </div>
-
-    <div class="text-xs skm-muted font-semibold mb-3">{{ __('Daftar jawaban responden') }}</div>
-    @forelse($responses as $rsp)
-        <div class="rounded-xl skm-card p-4 mb-3">
-            <div class="flex justify-between text-xs mb-2">
-                <span class="skm-title font-bold">{{ $rsp->user ? $rsp->user->name : __('Tamu / anonim') }}</span>
-                <span class="skm-muted">{{ $rsp->created_at->format('d M Y H:i') }}</span>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="skm-acc-badge text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F4F1EA] text-[#14261C] border border-[#C2B280] dark:bg-white/10 dark:text-white dark:border-white/15">{{ count($averages) }} {{ __('Pertanyaan') }}</span>
+                <i class="fa-solid fa-chevron-down skm-acc-icon w-4 h-4 text-[#14261C] dark:text-white transition-transform duration-200"></i>
             </div>
-            <div class="flex gap-1 flex-wrap">
-                @foreach($rsp->answers as $a)
-                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold {{ $a >= 4 ? 'bg-gold text-oliveDark' : 'skm-chip' }}">{{ $a }}</span>
-                @endforeach
-            </div>
-            @if($rsp->comment)
-                <p class="mt-3 text-xs skm-muted italic">“{{ $rsp->comment }}”</p>
-            @endif
+        </summary>
+        <div class="px-5 pb-4">
+            @forelse($averages as $i => $avg)
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex-1 text-xs sm:text-sm skm-acc-label text-[#14261C] dark:text-white">{{ $questions[$i] }}</div>
+                    <div class="w-10 text-right text-xs sm:text-sm font-extrabold {{ $avg >= 4 ? 'text-gold' : 'text-[#14261C] dark:text-white' }}\">{{ number_format($avg, 2, ',', '.') }}</div>
+                </div>
+            @empty
+                <div class="text-xs sm:text-sm skm-acc-muted text-slate-600 dark:text-white/75">{{ __('Belum ada data.') }}</div>
+            @endforelse
         </div>
-    @empty
-        <div class="text-center py-12 skm-muted text-sm">{{ __('Belum ada jawaban survei.') }}</div>
-    @endforelse
+    </details>
+
+    {{-- DAFTAR JAWABAN RESPONDEN — ACCORDION --}}
+    <details class="skm-acc mb-6 rounded-2xl bg-white border border-[#C2B280]/50 dark:bg-[#14261C]/95 dark:border-white/10 overflow-hidden group">
+        <summary class="flex items-center justify-between gap-3 px-5 py-3.5">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-gold/20 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-users"></i></div>
+                <span class="text-sm font-semibold skm-acc-label text-[#14261C] dark:text-white">{{ __('Daftar jawaban responden') }}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="skm-acc-badge text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F4F1EA] text-[#14261C] border border-[#C2B280] dark:bg-white/10 dark:text-white dark:border-white/15">{{ count($responses) }} {{ __('Responden') }}</span>
+                <i class="fa-solid fa-chevron-down skm-acc-icon w-4 h-4 text-[#14261C] dark:text-white transition-transform duration-200"></i>
+            </div>
+        </summary>
+        <div class="px-5 pb-5 space-y-3">
+            @forelse($responses as $rsp)
+                <div class="rounded-2xl bg-[#F9F7F2] border border-[#C2B280]/50 dark:bg-white/5 dark:border-white/10 p-4">
+                    <div class="flex justify-between items-center gap-2 text-xs sm:text-sm mb-2">
+                        <span class="font-bold skm-acc-label text-[#14261C] dark:text-white">{{ $rsp->user ? $rsp->user->name : __('Tamu / anonim') }}</span>
+                        <span class="skm-acc-muted text-slate-600 dark:text-white/75 shrink-0">{{ $rsp->created_at->format('d M Y H:i') }}</span>
+                    </div>
+                    <div class="flex gap-1 flex-wrap">
+                        @foreach($rsp->answers as $a)
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold {{ $a >= 4 ? 'bg-gold text-oliveDark' : 'bg-[#EFECE4] text-[#14261C] border border-[#C2B280] dark:bg-white/10 dark:text-white dark:border-white/15' }}\">{{ $a }}</span>
+                        @endforeach
+                    </div>
+                    @if($rsp->comment)
+                        <p class="mt-3 text-xs sm:text-sm italic skm-acc-muted text-slate-600 dark:text-white/75">“{{ $rsp->comment }}”</p>
+                    @endif
+                </div>
+            @empty
+                <div class="text-center py-12 skm-acc-muted text-slate-600 dark:text-white/75 text-sm">{{ __('Belum ada jawaban survei.') }}</div>
+            @endforelse
+        </div>
+    </details>
+    </div>
 </div>
 @endsection
 

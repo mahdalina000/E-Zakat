@@ -3,12 +3,56 @@
 @section('page-title',__('Ajukan Minta Hitung Waris'))
 @section('page-sub',__('Ajukan permohonan hitung waris Anda'))
 
+@section('head')
+<style>
+/* ===== Dark Mode khusus halaman "Ajukan Hitung Waris" =====
+   Menyamakan palet dengan tema hijau gelap aplikasi (bukan slate biru #1e293b). */
+body.dark-mode .zr-card {
+    background: rgba(20,38,28,.95) !important;
+    border-color: rgba(194,178,128,.45) !important;
+}
+body.dark-mode .zr-card input[type="text"],
+body.dark-mode .zr-card input[type="number"],
+body.dark-mode .zr-card textarea {
+    background: rgba(255,255,255,.08) !important;
+    color: #ffffff !important;
+    border-color: rgba(255,255,255,.18) !important;
+}
+body.dark-mode .zr-card input::placeholder,
+body.dark-mode .zr-card textarea::placeholder { color: rgba(255,255,255,.45) !important; }
+body.dark-mode .zr-card .text-olive\/70,
+body.dark-mode .zr-card .text-olive\/50 { color: rgba(255,255,255,.75) !important; }
+
+/* Tombol Jenis Kelamin (radio) — senada hijau */
+body.dark-mode .zr-card .peer:not(:checked) ~ .peer-checked\:bg-olive {
+    background: rgba(255,255,255,.08) !important;
+    color: #ffffff !important;
+    border-color: rgba(194,178,128,.5) !important;
+}
+body.dark-mode .zr-card .peer:checked ~ .peer-checked\:bg-olive {
+    background: #2E6B47 !important;
+}
+body.dark-mode .zr-card .peer:checked ~ .peer-checked\:text-white { color:#ffffff !important; }
+
+/* Item riwayat pengajuan */
+body.dark-mode .zr-item {
+    background: rgba(255,255,255,.06) !important;
+    border-color: rgba(194,178,128,.4) !important;
+}
+/* Blok Hasil Pembagian Waris — hijau tua senada, tidak mencolok */
+body.dark-mode .zr-result {
+    background: #1F6140 !important;
+    border: 1px solid rgba(226,179,86,.35) !important;
+}
+</style>
+@endsection
+
 @section('content')
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" style="height:100%">
 
     {{-- FORM PENGAJUAN WARIS --}}
-    <div class="bg-white rounded-[20px] border border-cream3 p-5" style="display:flex; flex-direction:column">
+    <div class="zr-card bg-white rounded-[20px] border border-cream3 p-5" style="display:flex; flex-direction:column">
         <h3 class="font-bold text-oliveDark text-sm mb-1 flex items-center gap-2">
             <span class="w-8 h-8 rounded-full bg-olive/10 text-olive flex items-center justify-center"><i class="fa-solid fa-people-roof text-xs"></i></span>
             {{ __('Pengajuan Hitung Waris') }}
@@ -185,14 +229,14 @@
 
     {{-- DAFTAR PENGAJUAN SAYA --}}
     <div class="space-y-3" style="height:100%; display:flex; flex-direction:column; min-height:0">
-        <div class="bg-white rounded-[20px] border border-cream3 p-5" style="flex:1 1 0%; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:72px">
+        <div class="zr-card bg-white rounded-[20px] border border-cream3 p-5" style="flex:1 1 0%; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:72px">
             <h3 class="font-bold text-oliveDark text-sm mb-3 flex items-center gap-2">
                 <span class="w-8 h-8 rounded-full bg-olive/10 text-olive flex items-center justify-center"><i class="fa-solid fa-list-check text-xs"></i></span>
                 {{ __('Pengajuan Saya') }}
             </h3>
 
             @forelse($requests as $rq)
-            <div class="border border-cream3 rounded-2xl p-4 mb-3 bg-cream2/40">
+            <div class="zr-item border border-cream3 rounded-2xl p-4 mb-3 bg-cream2/40">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-bold text-oliveDark">
                         @if($rq->status === 'done')
@@ -231,7 +275,7 @@
                 @endif
 
                 @if($rq->status === 'done' && !empty($rq->waris_data) && !empty($rq->calculation_detail))
-                <div class="mt-3 bg-olive rounded-2xl p-4 text-white">
+                <div class="zr-result mt-3 bg-olive rounded-2xl p-4 text-white">
                     <div class="text-[10px] uppercase tracking-wider text-cream/70">{{ __('Hasil Pembagian Waris') }}</div>
                     <div class="text-2xl font-black mt-1">Rp {{ number_format($rq->calculated_amount, 0, ',', '.') }}</div>
                     <div class="text-[10px] text-cream/70 mt-0.5">{{ __('Harta bersih yang dibagikan') }}</div>

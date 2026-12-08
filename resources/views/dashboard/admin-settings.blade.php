@@ -2,6 +2,23 @@
 @section('title', __('Pengaturan Lembaga — E-Zakat'))
 @section('page-title', __('Pengaturan Profil Lembaga'))
 @section('page-sub', __('Atur informasi profil') . ' ' . ($u->isAdminBaznas() ? 'BAZNAS' : 'UPZ') . ' ' . __('Anda'))
+
+@section('head')
+<style>
+/* ===== Dark Mode khusus halaman Pengaturan Lembaga =====
+   Memperjelas keterbacaan teks (label, isi input, placeholder). */
+body.dark-mode .settings-card label { color: #f4f4f2 !important; }
+body.dark-mode .settings-card input,
+body.dark-mode .settings-card textarea {
+    color: #ffffff !important;
+}
+body.dark-mode .settings-card input::placeholder,
+body.dark-mode .settings-card textarea::placeholder {
+    color: rgba(255,255,255,.68) !important;
+}
+</style>
+@endsection
+
 @section('content')
 <div class="settings-page p-5 lg:p-8 w-full">
     {{-- Kartu header profil (foto, nama, email, tanggal) --}}
