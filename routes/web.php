@@ -43,68 +43,70 @@ Route::get('/beranda', function () {
 })->name('beranda');
 Route::get('/kalkulator', fn () => view('kalkulator', ['hargaBeras' => \App\Models\BerasPrice::currentPrice()]))->name('kalkulator')->middleware('throttle:web');
 Route::get('/direktori', function () {
-    [$locations, $spots] = \Illuminate\Support\Facades\Cache::remember('direktori_data', 600, function () {
-        $locations = \App\Models\Location::where('is_active', true)
+    $locations = \App\Models\Location::where('is_active', true)
         ->where('type', '!=', 'warga')
         ->orderBy('type')->orderBy('name')->get();
-    $spots = $locations->map(fn ($l) => [
-        'id' => $l->id,
-        'cat' => $l->type,
-        'name' => $l->name,
-        'addr' => $l->address,
-        'lat' => (float) $l->latitude,
-        'lng' => (float) $l->longitude,
-        'tel' => $l->phone ?? '-',
-        'jam' => $l->opening_hours ?? '-',
-        'ket' => $l->description ?? '',
-        'wil' => $l->kelurahan . ', ' . $l->kecamatan,
-    ])->values();
 
-    // Warga terverifikasi admin (kategori disahkan) — otomatis tampil di peta
-    $wargaVerified = \App\Models\WargaProfile::with('user')
-        ->where('category_approved', true)
-        ->whereNotNull('location_id')
-        ->with('location')
-        ->get()
-        ->filter(fn ($w) => $w->location)
-        ->map(fn ($w) => [
-            'id' => 9000 + $w->id,
-            'cat' => 'warga',
-            'name' => 'Warga: ' . ($w->user->name ?? 'Penerima'),
-            'addr' => $w->location->address,
-            'lat' => (float) $w->location->latitude,
-            'lng' => (float) $w->location->longitude,
-            'tel' => '-',
-            'jam' => '-',
-            'ket' => ($w->kategoriLabel() ?? ''),
-            'wil' => $w->location->kelurahan . ', ' . $w->location->kecamatan,
+    $spots = \Illuminate\Support\Facades\Cache::remember('direktori_spots', 600, function () use ($locations) {
+        $spots = $locations->map(fn ($l) => [
+            'id' => $l->id,
+            'cat' => $l->type,
+            'name' => $l->name,
+            'addr' => $l->address,
+            'lat' => (float) $l->latitude,
+            'lng' => (float) $l->longitude,
+            'tel' => $l->phone ?? '-',
+            'jam' => $l->opening_hours ?? '-',
+            'ket' => $l->description ?? '',
+            'wil' => $l->kelurahan . ', ' . $l->kecamatan,
         ])->values()->all();
 
-    $spots = $spots->concat($wargaVerified);
+        // Warga terverifikasi admin (kategori disahkan) — otomatis tampil di peta
+        $wargaVerified = \App\Models\WargaProfile::with('user')
+            ->where('category_approved', true)
+            ->whereNotNull('location_id')
+            ->with('location')
+            ->get()
+            ->filter(fn ($w) => $w->location)
+            ->map(fn ($w) => [
+                'id' => 9000 + $w->id,
+                'cat' => 'warga',
+                'name' => 'Warga: ' . ($w->user->name ?? 'Penerima'),
+                'addr' => $w->location->address,
+                'lat' => (float) $w->location->latitude,
+                'lng' => (float) $w->location->longitude,
+                'tel' => '-',
+                'jam' => '-',
+                'ket' => ($w->kategoriLabel() ?? ''),
+                'wil' => $w->location->kelurahan . ', ' . $w->location->kecamatan,
+            ])->values()->all();
 
-    // Usul zakat terverifikasi admin — otomatis tampil di peta
-    $proposalsVerified = \App\Models\ZakatProposal::where('status', 'verified')
-        ->whereNotNull('latitude')->whereNotNull('longitude')
-        ->get()
-        ->map(fn ($pr) => [
-            'id' => 19000 + $pr->id,
-            'cat' => 'usul',
-            'name' => 'Usulan Warga: ' . $pr->warga_name,
-            'addr' => $pr->address ?? '-',
-            'lat' => (float) $pr->latitude,
-            'lng' => (float) $pr->longitude,
-            'tel' => $pr->phone ?? '-',
-            'jam' => '-',
-            'ket' => $pr->description ?? '',
-            'wil' => ($pr->kelurahan ? $pr->kelurahan . ', ' : '') . ($pr->kecamatan ?? ''),
-        ])->values()->all();
+        $spots = array_merge($spots, $wargaVerified);
 
-    $spots = $spots->concat($proposalsVerified);
-    return [$locations, $spots];
+        // Usul zakat terverifikasi admin — otomatis tampil di peta
+        $proposalsVerified = \App\Models\ZakatProposal::where('status', 'verified')
+            ->whereNotNull('latitude')->whereNotNull('longitude')
+            ->get()
+            ->map(fn ($pr) => [
+                'id' => 19000 + $pr->id,
+                'cat' => 'usul',
+                'name' => 'Usulan Warga: ' . $pr->warga_name,
+                'addr' => $pr->address ?? '-',
+                'lat' => (float) $pr->latitude,
+                'lng' => (float) $pr->longitude,
+                'tel' => $pr->phone ?? '-',
+                'jam' => '-',
+                'ket' => $pr->description ?? '',
+                'wil' => ($pr->kelurahan ? $pr->kelurahan . ', ' : '') . ($pr->kecamatan ?? ''),
+            ])->values()->all();
+
+        return array_merge($spots, $proposalsVerified);
     });
-    return view('direktori', ['locations' => $locations, 'spots' => $spots]);
+
+    return view('direktori', ['locations' => $locations, 'spots' => collect($spots)]);
 })->middleware('throttle:web')->name('direktori');
 Route::get('/panduan', fn () => view('panduan'))->name('panduan')->middleware('throttle:web');
+Route::get('/kuis-zakat', fn () => view('kuis-zakat'))->name('kuis-zakat')->middleware('throttle:web');
 
 /*
 |--------------------------------------------------------------------------

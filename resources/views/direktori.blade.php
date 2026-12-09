@@ -169,49 +169,49 @@
             <p class="text-xs lg:text-sm text-black/70 mt-1 font-medium">{{ __('Peta interaktif titik penyaluran. Filter berdasarkan kategori dan klik pin untuk detail & rute.') }}</p>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-3">
-            <div class="bg-panel-2 rounded-2xl p-3.5 border flex items-center justify-between shadow-sm" style="border-color: rgba(36,108,66,0.35);">
-                <div class="flex items-center gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border flex items-center justify-between shadow-sm" style="border-color: rgba(36,108,66,0.35);">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="w-3.5 h-3.5 rounded-full bg-olive shrink-0"></div>
-                    <div>
-                        <div class="font-extrabold text-xs text-oliveDark">BAZNAS</div>
-                        <div class="text-[10px] text-black/70">{{ __('Resmi • Kota Banjarbaru') }}</div>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-xs text-oliveDark truncate">BAZNAS</div>
+                        <div class="text-[10px] text-black/70 truncate">{{ __('Resmi • Kota Banjarbaru') }}</div>
                     </div>
                 </div>
-                <span id="countBaznas" class="font-black text-sm bg-olive text-white px-2.5 py-0.5 rounded-full">0</span>
+                <span id="countBaznas" class="font-black text-sm bg-olive text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
 
-            <div class="bg-panel-2 rounded-2xl p-3.5 border border-blue-500/30 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-3">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-blue-500/30 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shrink-0"></div>
-                    <div>
-                        <div class="font-extrabold text-xs text-oliveDark">{{ __('UPZ / Masjid') }}</div>
-                        <div class="text-[10px] text-black/70">{{ __('Menerima zakat fitrah & maal') }}</div>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-xs text-oliveDark truncate">{{ __('UPZ / Masjid') }}</div>
+                        <div class="text-[10px] text-black/70 truncate">{{ __('Menerima zakat fitrah & maal') }}</div>
                     </div>
                 </div>
-                <span id="countUpz" class="font-black text-sm bg-blue-600 text-white px-2.5 py-0.5 rounded-full">0</span>
+                <span id="countUpz" class="font-black text-sm bg-blue-600 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
 
-            <div class="bg-panel-2 rounded-2xl p-3.5 border border-rose-500/30 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-3">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-rose-500/30 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></div>
-                    <div>
-                        <div class="font-extrabold text-xs text-oliveDark">{{ __('Rumah Warga') }}</div>
-                        <div class="text-[10px] text-black/70">{{ __('Terdeteksi membutuhkan') }}</div>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-xs text-oliveDark truncate">{{ __('Rumah Warga') }}</div>
+                        <div class="text-[10px] text-black/70 truncate">{{ __('Terdeteksi membutuhkan') }}</div>
                     </div>
                 </div>
-                <span id="countWarga" class="font-black text-sm bg-rose-500 text-white px-2.5 py-0.5 rounded-full">0</span>
+                <span id="countWarga" class="font-black text-sm bg-rose-500 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
 
-            <div class="bg-panel-2 rounded-2xl p-3.5 border border-amber-500/30 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-3">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-amber-500/30 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></div>
-                    <div>
-                        <div class="font-extrabold text-xs text-oliveDark">{{ __('Usulan Warga') }}</div>
-                        <div class="text-[10px] text-black/70">{{ __('Diusulkan & terverifikasi') }}</div>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-xs text-oliveDark truncate">{{ __('Usulan Warga') }}</div>
+                        <div class="text-[10px] text-black/70 truncate">{{ __('Diusulkan & terverifikasi') }}</div>
                     </div>
                 </div>
-                <span id="countUsul" class="font-black text-sm bg-amber-500 text-white px-2.5 py-0.5 rounded-full">0</span>
+                <span id="countUsul" class="font-black text-sm bg-amber-500 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
         </div>
     </div>

@@ -87,6 +87,7 @@
 
         /* HEADER & KARTU HADIS TETAP HIJAU UTAMA DI DARK MODE (sama dgn light mode) */
         body.dark-mode header.bg-olive,
+        body.dark-mode header[class*="bg-olive"],
         body.dark-mode .bg-olive {
             background-color: #246c42 !important;
         }
@@ -260,7 +261,8 @@
     </div>
 
     <!-- FLOATING HEADER -->
-    <header class="bg-olive text-white rounded-full w-full px-4 sm:px-6 lg:px-8 h-[56px] flex items-center justify-between shadow-md shrink-0 border border-white/10 relative z-10">
+    <header class="w-full px-4 sm:px-6 lg:px-8 pt-4 shrink-0 sticky top-0 z-50 zy-header">
+        <div class="bg-olive text-white rounded-full px-6 h-[56px] flex items-center justify-between shadow-lg border border-white/10 hover-smooth">
         <a href="{{ url('/') }}" class="flex items-center gap-3 group">
             <div class="w-10 h-10 rounded-full bg-cream p-1 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 shrink-0 overflow-hidden">
                 <img src="{{ asset('images/logo.png') }}" alt="E-Zakat Logo" class="w-full h-full object-contain" fetchpriority="high" decoding="async">
@@ -286,6 +288,7 @@
             <button id="themeToggle" type="button" title="{{ __('Mode Gelap/Terang') }}" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition shadow-sm active:scale-95">
                 <i id="themeIcon" class="fa-solid fa-moon text-xs"></i>
             </button>
+        </div>
         </div>
     </header>
 

@@ -178,10 +178,10 @@
 @endsection
 
 @section('content')
-<div class="w-full px-4 sm:px-6 lg:px-8 py-4 flex-1 flex flex-col justify-center">
+<div class="w-full px-4 sm:px-6 lg:px-8 py-4 pt-28 flex-1 flex flex-col justify-center">
 
     <!-- CONTAINER UTAMA -->
-    <main class="space-y-4 my-auto relative">
+    <main class="space-y-4 relative">
 
         {{-- BANNER HARI RAYA & PENGINGAT ZAKAT --}}
         <style>
@@ -197,7 +197,7 @@
             .ketupat-wrap.right .ketupat:nth-child(3){animation-delay:-3.8s}
             @keyframes ketupatSway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
         </style>
-        <div id="holidayBanner" class="relative hidden anim-smooth delay-1">
+        <div id="holidayBanner" class="relative hidden anim-smooth delay-1 mt-4">
             <div class="ketupat-wrap left" aria-hidden="true">
                 <span class="ketupat"><svg width="30" height="46" viewBox="0 0 30 46" fill="none"><line x1="15" y1="0" x2="15" y2="12" stroke="#c89d44" stroke-width="1.6"/><polygon points="15,14 29,27 15,40 1,27" fill="url(#kg1)" stroke="#e2b356" stroke-width="1.4" stroke-linejoin="round"/><line x1="15" y1="14" x2="15" y2="40" stroke="rgba(255,255,255,.4)" stroke-width="1"/><line x1="1" y1="27" x2="29" y2="27" stroke="rgba(255,255,255,.4)" stroke-width="1"/><path d="M15 40 L12 45 M15 40 L18 45" stroke="#e2b356" stroke-width="1.3" stroke-linecap="round"/><defs><linearGradient id="kg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8a54"/><stop offset="1" stop-color="#1d5b37"/></linearGradient></defs></svg></span>
                 <span class="ketupat"><svg width="26" height="40" viewBox="0 0 26 40" fill="none"><line x1="13" y1="0" x2="13" y2="11" stroke="#c89d44" stroke-width="1.4"/><polygon points="13,13 25,24 13,35 1,24" fill="url(#kg2)" stroke="#e2b356" stroke-width="1.3" stroke-linejoin="round"/><line x1="13" y1="13" x2="13" y2="35" stroke="rgba(255,255,255,.4)" stroke-width="0.9"/><line x1="1" y1="24" x2="25" y2="24" stroke="rgba(255,255,255,.4)" stroke-width="0.9"/><path d="M13 35 L10 39.5 M13 35 L16 39.5" stroke="#c89d44" stroke-width="1.1" stroke-linecap="round"/><defs><linearGradient id="kg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c89d44"/><stop offset="1" stop-color="#a97c2d"/></linearGradient></defs></svg></span>
@@ -208,20 +208,26 @@
                 <span class="ketupat"><svg width="30" height="46" viewBox="0 0 30 46" fill="none"><line x1="15" y1="0" x2="15" y2="12" stroke="#c89d44" stroke-width="1.6"/><polygon points="15,14 29,27 15,40 1,27" fill="url(#kg1)" stroke="#e2b356" stroke-width="1.4" stroke-linejoin="round"/><line x1="15" y1="14" x2="15" y2="40" stroke="rgba(255,255,255,.4)" stroke-width="1"/><line x1="1" y1="27" x2="29" y2="27" stroke="rgba(255,255,255,.4)" stroke-width="1"/><path d="M15 40 L12 45 M15 40 L18 45" stroke="#e2b356" stroke-width="1.3" stroke-linecap="round"/></svg></span>
                 <span class="ketupat"><svg width="22" height="34" viewBox="0 0 22 34" fill="none"><line x1="11" y1="0" x2="11" y2="10" stroke="#c89d44" stroke-width="1.2"/><polygon points="11,12 21,21 11,30 1,21" fill="url(#kg2)" stroke="#e2b356" stroke-width="1.1" stroke-linejoin="round"/><line x1="11" y1="12" x2="11" y2="30" stroke="rgba(255,255,255,.4)" stroke-width="0.8"/><line x1="1" y1="21" x2="21" y2="21" stroke="rgba(255,255,255,.4)" stroke-width="0.8"/><path d="M11 30 L8.5 34 M11 30 L13.5 34" stroke="#e2b356" stroke-width="1" stroke-linecap="round"/></svg></span>
             </div>
-            <div id="holidayBannerInner" class="relative flex items-center gap-3 p-4 sm:p-5 rounded-2xl border shadow-lg text-sm overflow-hidden" style="transition: all .25s ease;">
+            <div id="holidayBannerInner" class="relative flex flex-col md:flex-row items-center justify-between gap-4 px-5 py-3.5 rounded-2xl border border-amber-400/30 bg-emerald-900/90 backdrop-blur-md shadow-lg text-sm overflow-hidden">
                 <div class="absolute inset-0 pointer-events-none" style="background-image: radial-gradient(circle at 10% 25%, rgba(255,255,255,.30) 1px, transparent 1.6px), radial-gradient(circle at 90% 15%, rgba(255,255,255,.26) 1px, transparent 1.6px), radial-gradient(circle at 70% 80%, rgba(255,255,255,.20) 1px, transparent 1.6px); background-size: 28px 28px;"></div>
-                <div id="holidayBannerIcon" class="text-2xl shrink-0 relative rounded-xl flex items-center justify-center w-11 h-11"></div>
-                <div class="flex-1 relative">
-                    <div id="holidayBannerTitle" class="font-black text-lg sm:text-2xl text-gold2 leading-tight drop-shadow-sm"></div>
-                    <div id="holidayBannerText" class="text-xs mt-1 text-white/85 leading-relaxed"></div>
+
+                <div class="relative flex items-center gap-3 min-w-0 flex-1">
+                    <div id="holidayBannerIcon" class="text-2xl shrink-0 relative rounded-xl flex items-center justify-center w-11 h-11"></div>
+                    <div class="min-w-0">
+                        <div id="holidayBannerTitle" class="font-black text-base sm:text-xl text-gold2 leading-tight drop-shadow-sm"></div>
+                        <div id="holidayBannerText" class="text-xs mt-0.5 text-white/85 leading-relaxed"></div>
+                        <div id="holidayBannerNote" class="text-[10px] text-emerald-200/70 mt-1 hidden"><i class="fa-solid fa-circle-info mr-1"></i>{{ __('Jadwal hari raya bersifat') }} <b>{{ __('perkiraan') }}</b> {{ __('berdasarkan hisab & dapat berubah mengikuti hasil Sidang Isbat Kemenag.') }}</div>
+                    </div>
                 </div>
-                <button id="holidayBannerClose" type="button" aria-label="Tutup pengingat" class="relative z-20 cursor-pointer w-7 h-7 rounded-full hover:opacity-70 transition flex items-center justify-center shrink-0 text-sm bg-black/20 text-white" title="Sembunyikan pengingat">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+
+                <div class="relative flex items-center gap-3 shrink-0">
+                    <span id="holidayCountdownBadge" class="hidden items-center gap-2 bg-white/10 border border-amber-400/30 text-amber-200 font-extrabold text-xs px-3.5 py-2 rounded-full whitespace-nowrap"></span>
+                    <a href="{{ url('/kalkulator') }}" class="hidden sm:inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-lg shadow-amber-500/20 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 shrink-0"><i class="fa-solid fa-calculator"></i> Hitung Zakat →</a>
+                    <button id="holidayBannerClose" type="button" aria-label="Tutup pengingat" class="z-20 cursor-pointer w-7 h-7 rounded-full hover:opacity-70 transition flex items-center justify-center shrink-0 text-sm bg-black/20 text-white" title="Sembunyikan pengingat">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
-        </div>
-        <div id="holidayBannerNote" class="hidden text-[10px] text-center text-black/50 py-0.5">
-            <i class="fa-solid fa-circle-info mr-1"></i> {{ __('Jadwal hari raya bersifat') }} <b>{{ __('perkiraan') }}</b> {{ __('berdasarkan hisab & dapat berubah mengikuti hasil Sidang Isbat Kemenag.') }}
         </div>
 
         <!-- HERO TEXT (KIRI) + PENGUMUMAN CARD (KANAN) -->
@@ -346,8 +352,25 @@
             </a>
         </div>
 
+        {{-- BANNER AJAKAN KUIS ZAKAT --}}
+        <a href="{{ url('/kuis-zakat') }}" class="group block shrink-0 anim-smooth delay-4 eze-up bg-gradient-to-br from-olive via-olive to-olive2 text-white rounded-3xl p-5 sm:p-6 relative overflow-hidden shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl active:scale-95">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-gold2/20 pointer-events-none z-0"></div>
+            <div class="absolute right-10 bottom-0 text-white/10 text-6xl pointer-events-none z-0"><i class="fa-solid fa-circle-question"></i></div>
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 min-w-0">
+                    <div class="w-12 h-12 shrink-0 bg-gold2 text-oliveDark rounded-2xl flex items-center justify-center text-xl shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-medal"></i></div>
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-gold2">{{ __('Coba Asah Pengetahuanmu') }}</div>
+                        <div class="font-black text-base sm:text-lg mt-0.5">{{ __('Kuis Zakat Interaktif') }}</div>
+                        <div class="text-xs text-cream/85 mt-0.5">{{ __('10 soal pilihan ganda. Ketahui seberapa paham kamu tentang zakat!') }}</div>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-2 shrink-0 relative z-20 bg-amber-400 hover:bg-amber-300 text-emerald-950 text-base font-bold px-7 py-3.5 rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95"><i class="fa-solid fa-play w-5 h-5"></i> {{ __('Mulai Kuis →') }}</span>
+            </div>
+        </a>
+
         <!-- BANNER UCAPAN SELAMAT HARI RAYA & PENGINGAT ZAKAT -->
-        <section class="shrink-0 anim-smooth delay-5 eze-up">
+        <section class="shrink-0 anim-smooth delay-5 eze-up mt-6">
             <!-- PANEL PENUH: ucapan + pengingat zakat dalam satu hero -->
             <div class="festive-hero rounded-3xl text-white">
                 <!-- ornamen bintang islami halus di background -->
@@ -585,10 +608,11 @@ function applyFestival(h) {
     if(!banner || !inner || !h) return;
 
     const p = paletteAll[h.color] || paletteAll.olive;
-    inner.style.background = 'linear-gradient(135deg, ' + p.bg + ', ' + p.border + ')';
-    inner.style.borderColor = p.border;
+    // Hapus override background inline — biarkan bg-emerald-900/90 dari CSS (menyatu tema)
+    inner.style.background = '';
+    inner.style.borderColor = 'rgba(251,191,36,0.30)';
     inner.style.color = '#ffffff';
-    inner.style.boxShadow = '0 8px 20px -8px ' + p.soft;
+    inner.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.45)';
     iconEl.style.background = 'rgba(255,255,255,0.22)';
     iconEl.style.color = '#ffffff';
     iconEl.className = 'text-2xl shrink-0 mt-0.5 rounded-xl flex items-center justify-center w-11 h-11';
@@ -599,13 +623,16 @@ function applyFestival(h) {
     titleEl.textContent = h.title;
     textEl.textContent = (days > 0 ? h.name + ' ' + BANNER_I18N.in_days + ' ' + days + ' ' + BANNER_I18N.day_unit + '. ' : '') + h.text;
 
+    // Lencana hitung mundur di sisi kanan
+    const cdBadge = document.getElementById('holidayCountdownBadge');
+    if (cdBadge) {
+        cdBadge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> ' + days + ' ' + BANNER_I18N.day_unit + ' Lagi';
+        cdBadge.classList.remove('hidden');
+        cdBadge.classList.add('inline-flex');
+    }
+
     banner.classList.remove('hidden');
     if(noteEl) noteEl.classList.remove('hidden');
-
-    // Gulir otomatis agar banner (dengan ketupat) langsung terlihat
-    try {
-        banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (e) {}
 
     const dEl = document.getElementById('countdownDays');
     const nEl = document.getElementById('countdownName');
@@ -679,6 +706,9 @@ function rememberClosed(hKey) {
     }
 
     applyFestival(active);
+
+    // Pastikan halaman selalu mulai dari posisi paling atas (banner langsung terlihat)
+    window.scrollTo(0, 0);
 
     closeBtn.addEventListener('click', () => {
         rememberClosed(active.key);
