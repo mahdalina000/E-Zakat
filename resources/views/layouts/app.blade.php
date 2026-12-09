@@ -177,6 +177,7 @@ body.dark-mode header .rounded-full.bg-cream { background-color:#0d2417 !importa
             <nav class="hidden md:flex items-center gap-1 bg-white/10 p-1 rounded-full text-xs font-semibold">
                 <a href="{{ url('/beranda') }}" class="px-4 py-1.5 rounded-full transition {{ Request::is('beranda') ? 'bg-white text-oliveDark font-bold shadow' : 'hover:bg-white/15 text-white' }}">{{ __('Beranda') }}</a>
                 <a href="{{ url('/kalkulator') }}" class="px-4 py-1.5 rounded-full transition {{ Request::is('kalkulator') ? 'bg-white text-oliveDark font-bold shadow' : 'hover:bg-white/15 text-white' }}">{{ __('Kalkulator') }}</a>
+                <a href="{{ url('/kuis-zakat') }}" class="px-4 py-1.5 rounded-full transition {{ Request::is('kuis-zakat') ? 'bg-white text-oliveDark font-bold shadow' : 'hover:bg-white/15 text-white' }}">{{ __('Kuis Zakat') }}</a>
                 <a href="{{ url('/direktori') }}" class="px-4 py-1.5 rounded-full transition {{ Request::is('direktori') ? 'bg-white text-oliveDark font-bold shadow' : 'hover:bg-white/15 text-white' }}">{{ __('Lokasi Penyaluran') }}</a>
                 <a href="{{ url('/panduan') }}" class="px-4 py-1.5 rounded-full transition {{ Request::is('panduan') ? 'bg-white text-oliveDark font-bold shadow' : 'hover:bg-white/15 text-white' }}">{{ __('Panduan') }}</a>
             </nav>
