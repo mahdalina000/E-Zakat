@@ -847,20 +847,21 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
     <div class="bg-white/90 backdrop-blur-md rounded-[24px] border border-cream3 p-5 lg:p-6 shadow-xl">
         <h2 class="font-extrabold text-oliveDark flex items-center gap-2 text-base"><i class="fa-solid fa-seedling text-olive"></i> {{ __('Zakat Pertanian') }}</h2>
-        <p class="text-xs text-olive/70 mt-1">{{ __('Dihitung dari hasil panen yang mencapai nisab. Dengan irigasi (sarana air berbiaya): zakat 2,5%. Tanpa irigasi: zakat 5%.') }}</p>
+        <p class="text-xs text-olive/70 mt-1">{{ __('Dihitung dari hasil panen yang mencapai nisab. Kadar: tanpa irigasi/air hujan 10%, gabungan 7,5%, dengan irigasi 5%.') }}</p>
 
         <label class="block mt-5 text-xs font-bold text-oliveDark">{{ __('Hasil Panen (kg)') }}</label>
         <input id="pertanianPanen" type="text" data-money value="" placeholder="{{ __('cth: 1500') }}" class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
 
         <label class="block mt-4 text-xs font-bold text-oliveDark">{{ __('Sistem Pengairan') }}</label>
-        <div class="mt-2 flex gap-2">
-            <label class="flex-1 cursor-pointer"><input type="radio" name="irigasi" value="ya" checked class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Dengan irigasi (2,5%)') }}</div></label>
-            <label class="flex-1 cursor-pointer"><input type="radio" name="irigasi" value="tidak" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Tanpa irigasi (5%)') }}</div></label>
+        <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label class="flex-1 cursor-pointer"><input type="radio" name="irigasi" value="tidak" checked class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Tanpa Irigasi / Air Hujan (10%)') }}</div></label>
+            <label class="flex-1 cursor-pointer"><input type="radio" name="irigasi" value="gabungan" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Gabungan (7,5%)') }}</div></label>
+            <label class="flex-1 cursor-pointer"><input type="radio" name="irigasi" value="ada" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Dengan Irigasi (5%)') }}</div></label>
         </div>
 
         <div class="mt-4 bg-cream2/70 border border-cream3 rounded-2xl p-4 text-xs text-oliveDark leading-relaxed">
             <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
-            <p class="mt-1">{{ __('Isi total hasil panen dalam kg. Pilih irigasi:') }} <b>{{ __('Tanpa Irigasi') }}</b> {{ __('= kadar 5%,') }} <b>{{ __('Dengan Irigasi') }}</b> {{ __('= 2,5%. Wajib jika panen ≥ nisab 960 kg (15,24 kuintal).') }}</p>
+            <p class="mt-1">{{ __('Isi total hasil panen dalam kg. Pilih sistem pengairan:') }} <b>{{ __('Tanpa Irigasi/Air Hujan') }}</b> {{ __('= 10%,') }} <b>{{ __('Gabungan') }}</b> {{ __('= 7,5%,') }} <b>{{ __('Dengan Irigasi') }}</b> {{ __('= 5%. Wajib jika panen ≥ nisab 960 kg (15,24 kuintal).') }}</p>
         </div>
         <button type="button" data-calc-type="zakat_pertanian" data-save-calc="zakat_pertanian" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>{{ __('Simpan ke Riwayat') }}</button>
     </div>
@@ -886,7 +887,7 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
                 <div class="font-bold text-olive flex items-center gap-1.5 text-[11px]"><i class="fa-solid fa-book"></i> {{ __('Sumber perhitungan') }}</div>
                 <ul class="mt-1 list-disc list-inside space-y-0.5 text-[11px] leading-relaxed">
                     <li>{{ __("QS. Al-An'am:141 & Hadits riwayat Bukhari-Muslim: zakat pertanian saat panen") }}
-                    <li>{{ __('Nisab 653 kg beras (5 wasaq); kadar 5% (irigasi) / 10% (tadah hujan)') }}
+                    <li>{{ __('Nisab 653 kg beras (5 wasaq); kadar 10% (tadah hujan) / 7,5% (gabungan) / 5% (irigasi)') }}</li>
                     <li>{{ __('Fatwa MUI & modul BAZNAS:') }} <a href="https://mui.or.id" target="_blank" rel="noopener" class="text-olive underline font-semibold">mui.or.id</a> · <a href="https://baznas.go.id" target="_blank" rel="noopener" class="text-olive underline font-semibold">baznas.go.id</a>
                 </ul>
             </div>
@@ -1267,7 +1268,7 @@ function renderPertanian(r) {
 function calcPertanian() {
     const panen = parseRupiah($('pertanianPanen').value);
     const irigasi = document.querySelector('input[name=irigasi]:checked').value;
-    const kadar = irigasi === 'ya' ? 0.025 : 0.05;
+    const kadar = irigasi === 'ada' ? 0.05 : (irigasi === 'gabungan' ? 0.075 : 0.10);
     const nisab = 960;
     const wajib = panen >= nisab;
     const zakat = wajib ? panen * kadar : 0;
@@ -1560,11 +1561,11 @@ document.querySelectorAll('[data-save-calc]').forEach(btn => {
             resultData = { zakat_bulanan: r.zakat_bulanan, zakat_tahunan: r.zakat_tahunan, total: r.zakat_bulanan };
         }
         else if (type === 'zakat_pertanian') {
-            const irigasi = document.querySelector('input[name=irigasi]:checked').value === 'ya';
+            const irigasi = document.querySelector('input[name=irigasi]:checked').value;
             const v = parseRupiah($('pertanianPanen').value);
-            const r = await calcServer('zakat_pertanian', { hasil_panen_kg: v, dengan_irigasi: irigasi });
+            const r = await calcServer('zakat_pertanian', { hasil_panen_kg: v, tipe_pengairan: irigasi });
             totalNilai = r.zakat;
-            inputData = { hasil_panen_kg: v, dengan_irigasi: irigasi };
+            inputData = { hasil_panen_kg: v, tipe_pengairan: irigasi };
             resultData = { zakat: r.zakat, nisab: r.nisab, total: r.zakat };
         }
         else if (type === 'zakat_perdagangan') {

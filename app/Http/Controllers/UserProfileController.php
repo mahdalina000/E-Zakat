@@ -262,11 +262,11 @@ class UserProfileController extends Controller
         elseif ($type === 'zakat_pertanian') {
             $input = $request->validate([
                 'hasil_panen_kg' => ['required', 'numeric', 'min:0'],
-                'dengan_irigasi' => ['nullable', 'boolean'],
+                'tipe_pengairan' => ['nullable', 'in:tidak,gabungan,ada'],
             ]);
             $result = $calc->pertanian(
                 (float) $input['hasil_panen_kg'],
-                (bool) ($input['dengan_irigasi'] ?? false)
+                (string) ($input['tipe_pengairan'] ?? 'ada')
             );
         }
         elseif ($type === 'zakat_perdagangan') {

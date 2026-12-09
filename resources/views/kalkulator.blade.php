@@ -566,7 +566,7 @@
         <div class="grid lg:grid-cols-2 gap-6 min-w-0">
             <div class="bg-panel rounded-[24px] border border-panel-border p-5 lg:p-6 shadow-sm min-w-0">
                 <h2 class="font-extrabold text-oliveDark flex items-center gap-2 text-base"><i class="fa-solid fa-wheat-awn text-black"></i> {{ __('Zakat Pertanian') }}</h2>
-                <p class="text-xs text-black/70 mt-1">{{ __('Nisab:') }} <b>{{ __('15,24 kuintal (960 kg)') }}</b> {{ __('hasil panen. Kadar:') }} <b>{{ __('5%') }}</b> {{ __('(tanpa irigasi) atau') }} <b>{{ __('2,5%') }}</b> {{ __('(dengan irigasi).') }}</p>
+                <p class="text-xs text-black/70 mt-1">{{ __('Nisab:') }} <b>{{ __('15,24 kuintal (960 kg)') }}</b> {{ __('hasil panen. Kadar:') }} <b>{{ __('10%') }}</b> {{ __('(tanpa irigasi / air hujan),') }} <b>{{ __('7,5%') }}</b> {{ __('(gabungan), atau') }} <b>{{ __('5%') }}</b> {{ __('(dengan irigasi).') }}</p>
 
                 <label class="block mt-5 text-xs font-bold text-oliveDark">{{ __('Total Panen (kg)') }}</label>
                 <div class="mt-1.5 flex items-center gap-2">
@@ -575,13 +575,14 @@
                 </div>
 
                 <label class="block mt-4 text-xs font-bold text-oliveDark">{{ __('Sistem Irigasi') }}</label>
-                <div class="mt-2 flex gap-2">
-                    <label class="flex-1 cursor-pointer min-w-0"><input type="radio" name="irigasi" value="tidak" checked class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white border border-cream3/40 rounded-full py-2 text-center text-xs font-bold truncate">{{ __('Tanpa Irigasi (5%)') }}</div></label>
-                    <label class="flex-1 cursor-pointer min-w-0"><input type="radio" name="irigasi" value="ada" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white border border-cream3/40 rounded-full py-2 text-center text-xs font-bold truncate">{{ __('Dengan Irigasi (2,5%)') }}</div></label>
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <label class="flex-1 cursor-pointer min-w-0"><input type="radio" name="irigasi" value="tidak" checked class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white border border-cream3/40 rounded-full py-2 text-center text-xs font-bold truncate">{{ __('Tanpa Irigasi / Air Hujan (10%)') }}</div></label>
+                    <label class="flex-1 cursor-pointer min-w-0"><input type="radio" name="irigasi" value="gabungan" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white border border-cream3/40 rounded-full py-2 text-center text-xs font-bold truncate">{{ __('Gabungan (7,5%)') }}</div></label>
+                    <label class="flex-1 cursor-pointer min-w-0"><input type="radio" name="irigasi" value="ada" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white border border-cream3/40 rounded-full py-2 text-center text-xs font-bold truncate">{{ __('Dengan Irigasi (5%)') }}</div></label>
                 </div>
 
                 <div class="mt-5 p-3.5 rounded-2xl bg-panel-2/70 border border-panel-border text-[11px] text-oliveDark leading-relaxed">
-                    <b class="text-black">{{ __('Cara pakai:') }} {{ __('Isi total hasil panen dalam kg. Pilih irigasi:') }} <b>{{ __('Tanpa Irigasi') }}</b> {{ __('= kadar 5%,') }} <b>{{ __('Dengan Irigasi') }}</b> {{ __('= 2,5%. Wajib jika panen ≥ nisab 960 kg (15,24 kuintal).') }}
+                    <b class="text-black">{{ __('Cara pakai:') }} {{ __('Isi total hasil panen dalam kg. Pilih sistem pengairan:') }} <b>{{ __('Tanpa Irigasi/Air Hujan') }}</b> {{ __('= 10%,') }} <b>{{ __('Gabungan') }}</b> {{ __('= 7,5%,') }} <b>{{ __('Dengan Irigasi') }}</b> {{ __('= 5%. Wajib jika panen ≥ nisab 960 kg (15,24 kuintal).') }}
                 </div>
 
                 <div class="mt-4 p-3.5 rounded-2xl border border-gold/30 bg-gold/5 text-[11px] text-oliveDark leading-relaxed">
@@ -636,7 +637,7 @@
             </div>
             <ul class="mt-2 text-xs text-oliveDark/80 list-disc list-inside space-y-1">
                 <li><b>{{ __('Nisab Panen') }}</b>: {{ __('Ditetapkan sebesar 5 wasaq atau setara') }} <b>{{ __('960 kg gabah/hasil panen') }}</b> {{ __('(atau ±653 kg jika makanan pokok bersih).') }}</li>
-                <li><b>{{ __('Penentuan Kadar Zakat') }}</b>: {{ __('Sebesar') }} <b>{{ __('5%') }}</b> {{ __('apabila menggunakan sarana irigasi berbiaya/pompa, dan') }} <b>{{ __('10%') }}</b> {{ __('(atau 5% sesuai penyesuaian biaya operasional) jika mengandalkan air hujan alami.') }}</li>
+                <li><b>{{ __('Penentuan Kadar Zakat') }}</b>: {{ __('Sebesar') }} <b>{{ __('10%') }}</b> {{ __('apabila mengandalkan air hujan alami (tanpa irigasi),') }} <b>{{ __('7,5%') }}</b> {{ __('untuk pengairan gabungan, dan') }} <b>{{ __('5%') }}</b> {{ __('apabila menggunakan sarana irigasi berbiaya/pompa.') }}</li>
                 <li><b>{{ __('Tanpa Haul') }}</b>: {{ __('Zakat pertanian wajib dikeluarkan') }} <b>{{ __('langsung setiap kali masa panen') }}</b> {{ __('tanpa menunggu 1 tahun.') }}</li>
             </ul>
         </div>
@@ -954,7 +955,7 @@ window.ezOnReady(function () {
     function calcPertanian() {
         const panen = parseFloat(document.getElementById('panenKg').value || 0);
         const irigasi = document.querySelector('input[name="irigasi"]:checked');
-        const kadar = irigasi?.value === 'ada' ? 0.025 : 0.05;
+        const kadar = irigasi?.value === 'ada' ? 0.05 : (irigasi?.value === 'gabungan' ? 0.075 : 0.10);
         const wajib = panen >= nisabPertanian;
         const zakat = wajib ? panen * kadar : 0;
         document.getElementById('pertanianPanen').textContent = Number(panen).toLocaleString('id-ID') + ' kg';

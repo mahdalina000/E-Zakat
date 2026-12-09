@@ -178,7 +178,7 @@
 @endsection
 
 @section('content')
-<div class="w-full px-4 sm:px-6 lg:px-8 py-4 pt-28 flex-1 flex flex-col justify-center">
+<div class="w-full px-4 sm:px-6 lg:px-8 pb-4 pt-0 flex-1 flex flex-col justify-center">
 
     <!-- CONTAINER UTAMA -->
     <main class="space-y-4 relative">
@@ -725,6 +725,7 @@ function rememberClosed(hKey) {
             if(h) applyFestival(h);
             chips.forEach(b => b.classList.remove('bg-gold2', 'text-oliveDark', 'ring-2', 'ring-gold2'));
             btn.classList.add('bg-gold2', 'text-oliveDark', 'ring-2', 'ring-gold2');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     });
 })();

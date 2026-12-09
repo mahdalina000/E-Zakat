@@ -41,7 +41,18 @@
     body.dark-mode .kuis-review-scroll::-webkit-scrollbar-thumb { background: rgba(245,222,179,.25); }
     .kuis-review-scroll { scrollbar-width: thin; scrollbar-color: rgba(18,60,32,.25) transparent; }
     body.dark-mode .kuis-review-scroll { scrollbar-color: rgba(245,222,179,.25) transparent; }
+    /* Tombol pilih level */
+    .kuis-level-btn { background: rgba(255,255,255,.65); border: 1px solid rgba(18,60,32,.16); color: #133a24; transition: all .18s ease-out; }
+    .kuis-level-btn:hover { background: #fff; border-color: rgba(36,108,66,.5); transform: translateY(-1px); }
+    body.dark-mode .kuis-level-btn { background: rgba(255,255,255,.08); border-color: rgba(245,222,179,.22); color: #f5deb3; }
+    body.dark-mode .kuis-level-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(245,222,179,.45); }
+    /* Selebrasi hasil akhir skor tinggi */
+    .kuis-celebrate { animation: kuisPopGlow 1.1s ease-in-out infinite; }
+    .kuis-congrats { animation: kuisCongrats 1.25s ease-in-out infinite; }
+    @keyframes kuisPopGlow { 0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,175,55,.5)} 50%{transform:scale(1.13);box-shadow:0 0 30px 8px rgba(212,175,55,.55)} }
+    @keyframes kuisCongrats { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 @endsection
 
 @section('content')
@@ -68,15 +79,24 @@
 
                 <div class="text-sm text-olive/70">{{ __('Baca soal dengan teliti, lalu pilih jawaban terbaikmu.') }}</div>
 
-                {{-- 1 kartu info singkat (10 Soal), terpusat --}}
-                <div class="flex justify-center mt-6">
-                    <div class="rounded-xl bg-white/5 border border-white/10 p-3 px-6">
-                        <div class="font-black text-oliveDark text-base">10 Soal</div>
-                        <div class="text-[10px] text-olive/60 mt-0.5 text-center">Pilihan Ganda</div>
-                    </div>
+                {{-- Pilih tingkat kesulitan --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
+                    <button type="button" onclick="kuisStart(1)" class="kuis-level-btn rounded-2xl p-4 text-center cursor-pointer">
+                        <div class="w-11 h-11 mx-auto rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-seedling"></i></div>
+                        <div class="font-black text-sm">Level 1</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">Mudah · 10 Soal</div>
+                    </button>
+                    <button type="button" onclick="kuisStart(2)" class="kuis-level-btn rounded-2xl p-4 text-center cursor-pointer">
+                        <div class="w-11 h-11 mx-auto rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-book-open"></i></div>
+                        <div class="font-black text-sm">Level 2</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">Sedang · 10 Soal</div>
+                    </button>
+                    <button type="button" onclick="kuisStart(3)" class="kuis-level-btn rounded-2xl p-4 text-center cursor-pointer">
+                        <div class="w-11 h-11 mx-auto rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-star"></i></div>
+                        <div class="font-black text-sm">Level 3</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">Sulit · 10 Soal</div>
+                    </button>
                 </div>
-
-                <button onclick="kuisStart()" class="mt-8 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-base px-8 py-3.5 rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 btn-press"><i class="fa-solid fa-play"></i> {{ __('Mulai Kuis') }}</button>
             </div>
         </div>
 
@@ -111,6 +131,9 @@
             {{-- Predikat — lencana pill emas (kontras light/dark, dikontrol JS) --}}
             <div class="inline-flex items-center gap-2 bg-gold/15 border border-gold/40 font-extrabold text-[10px] tracking-[0.2em] px-4 py-1.5 rounded-full mb-3" id="qPredikatWrap">PREDIKAT: <span id="qPredikat"></span></div>
 
+            {{-- Badge ucapan khusus skor tinggi --}}
+            <div id="qCongrats" class="hidden mt-3 inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 text-emerald-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg shadow-amber-500/30 kuis-congrats">MasyaAllah, Luar Biasa! 🎉</div>
+
             {{-- Skor besar gradasi emas-putih (light: emas tua, dark: terang) --}}
             <div id="qScore" class="font-black text-6xl leading-none drop-shadow-lg"></div>
             <div id="qScoreSub" class="text-sm text-olive/60 mt-2"></div>
@@ -139,7 +162,7 @@
 
             {{-- Tombol aksi --}}
             <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
-                <button onclick="kuisStart()" class="inline-flex items-center gap-2 bg-olive text-white font-bold px-7 py-3.5 rounded-full hover:bg-olive2 transition-all duration-200 ease-out shadow-md hover:-translate-y-0.5 active:scale-95 btn-press"><i class="fa-solid fa-rotate-right"></i> {{ __('Main Lagi') }}</button>
+                <button onclick="kembaliKeMenu()" class="inline-flex items-center gap-2 bg-olive text-white font-bold px-7 py-3.5 rounded-full hover:bg-olive2 transition-all duration-200 ease-out shadow-md hover:-translate-y-0.5 active:scale-95 btn-press"><i class="fa-solid fa-rotate-right"></i> {{ __('Pilih Level') }}</button>
                 <a href="{{ url('/beranda') }}" class="inline-flex items-center gap-2 bg-gold text-oliveDark font-bold px-7 py-3.5 rounded-full hover:brightness-110 transition-all duration-200 ease-out shadow-md hover:-translate-y-0.5 active:scale-95 btn-press"><i class="fa-solid fa-house"></i> {{ __('Beranda') }}</a>
             </div>
         </div>
@@ -151,7 +174,8 @@
 @section('scripts')
 <script>
 // ============ DATA SOAL (10 soal, kunci & penjelasan) ============
-const KUIS_SOAL = [
+const KUIS_SOAL = {
+  1: [
     { t: "Zakat termasuk rukun Islam yang ke berapa?", o: ["Kedua","Ketiga","Keempat","Kelima"], k: "Ketiga", e: "Rukun Islam ke-3 setelah Syahadat dan Shalat." },
     { t: "Membayar zakat fitrah paling lambat dilakukan sebelum...", o: ["Shalat Tarawih","Shalat Idul Fitri","Shalat Idul Adha","Buka Puasa"], k: "Shalat Idul Fitri", e: "Wajib ditunaikan sebelum Shalat Idul Fitri." },
     { t: "Arti kata 'Zakat' secara bahasa adalah...", o: ["Suci, bersih, dan berkah","Kaya raya","Berpuasa","Menahan diri"], k: "Suci, bersih, dan berkah", e: "Menyucikan harta dan jiwa." },
@@ -162,7 +186,32 @@ const KUIS_SOAL = [
     { t: "Jika tidak mampu berpuasa Ramadhan karena tua renta atau sakit menahun, wajib menggantinya dengan membayar...", o: ["Zakat Profesi","Fidyah","Qurban","Wakaf"], k: "Fidyah", e: "Tebusan memberi makan fakir miskin." },
     { t: "Zakat Fitrah mulai diwajibkan kepada umat Islam pada bulan...", o: ["Syawal","Muharram","Ramadhan","Dzulhijjah"], k: "Ramadhan", e: "Kewajiban khusus di bulan Ramadhan." },
     { t: "Berapa jumlah total golongan orang yang berhak menerima zakat (Asnaf) menurut Al-Qur'an?", o: ["5 golongan","6 golongan","8 golongan","10 golongan"], k: "8 golongan", e: "Terdapat 8 asnaf dalam QS. At-Taubah ayat 60." }
-];
+  ],
+  2: [
+    { t: "Besaran zakat fitrah yang umum dibayarkan per jiwa adalah...", o: ["1,5 kg","2,5 kg","3,5 kg","4 kg"], k: "2,5 kg", e: "Zakat fitrah dibayarkan setara 2,5 kg (atau 3,5 liter) makanan pokok per jiwa." },
+    { t: "Seseorang yang wajib membayar zakat disebut...", o: ["Amil","Muzakki","Mustahik","Muallaf"], k: "Muzakki", e: "Muzakki adalah orang yang menunaikan zakat harta." },
+    { t: "Orang yang berhak menerima zakat disebut...", o: ["Muzakki","Mustahik","Amil","Sa'i"], k: "Mustahik", e: "Mustahik adalah golongan yang berhak menerima zakat." },
+    { t: "Nisab zakat emas adalah...", o: ["65 gram","85 gram","100 gram","200 gram"], k: "85 gram", e: "Nisab emas adalah 85 gram; jika telah mencapai haul, dikeluarkan 2,5%." },
+    { t: "Zakat pertanian dikeluarkan saat panen mencapai...", o: ["500 kg","653 kg","850 kg","1 ton"], k: "653 kg", e: "Nisab hasil pertanian adalah 5 wasaq (±653 kg)." },
+    { t: "Zakat maal diwajibkan setelah harta tersimpan selama...", o: ["1 bulan","6 bulan","1 tahun (haul)","2 tahun"], k: "1 tahun (haul)", e: "Syarat haul adalah satu tahun (Hijriah) harta mencapai nisab." },
+    { t: "Orang yang berhak menerima zakat untuk melunasi utang disebut...", o: ["Fakir","Miskin","Gharimin","Ibnu Sabil"], k: "Gharimin", e: "Gharimin adalah orang yang berutang untuk kebutuhan yang dibenarkan." },
+    { t: "Fidyah dibayarkan dengan memberi makan orang miskin sebanyak...", o: ["1/2 mud","1 mud makanan pokok","2 mud","1 kg"], k: "1 mud makanan pokok", e: "Fidyah untuk 1 hari puasa = memberi makan 1 mud (±0,75 kg) makanan pokok." },
+    { t: "Zakat profesi (penghasilan) dikeluarkan sebesar...", o: ["1%","2,5%","5%","10%"], k: "2,5%", e: "Zakat penghasilan umumnya 2,5% dari penghasilan bruto yang memenuhi nisab." },
+    { t: "Hukum menunaikan zakat bagi yang telah memenuhi syarat adalah...", o: ["Sunnah","Wajib","Makruh","Mubah"], k: "Wajib", e: "Zakat hukumnya wajib bagi yang telah memenuhi syarat (nisab & haul)." }
+  ],
+  3: [
+    { t: "Zakat hasil pertanian yang diairi air hujan (tadah hujan) kadar zakatnya adalah...", o: ["5%","10%","2,5%","20%"], k: "10%", e: "Pertanian tadah hujan zakatnya 10%." },
+    { t: "Zakat hasil pertanian yang menggunakan irigasi berbayar kadar zakatnya adalah...", o: ["10%","5%","2,5%","15%"], k: "5%", e: "Jika menggunakan irigasi berbayar, zakatnya 5%." },
+    { t: "Zakat atas barang temuan (rikaz) kadar zakatnya adalah...", o: ["2,5%","10%","20%","5%"], k: "20%", e: "Rikaz dikenakan 20% (seperlima), tanpa menunggu haul." },
+    { t: "Masa haul untuk zakat harta dihitung berdasarkan...", o: ["1 tahun Masehi","1 tahun Hijriah","12 bulan Masehi","2 tahun"], k: "1 tahun Hijriah", e: "Haul memakai kalender Hijriah (±354 hari)." },
+    { t: "Seseorang memiliki emas 90 gram selama 1 tahun. Zakat maal yang wajib ia keluarkan adalah...", o: ["2 gram","2,25 gram","3 gram","4,5 gram"], k: "2,25 gram", e: "2,5% × 90 = 2,25 gram emas." },
+    { t: "Golongan 'Ibnu Sabil' yang berhak menerima zakat adalah...", o: ["Orang yang berutang","Musafir yang kehabisan bekal","Panitia zakat","Orang kaya yang terlilit utang"], k: "Musafir yang kehabisan bekal", e: "Ibnu sabil = musafir yang terputus perjalanan/bekal." },
+    { t: "Waktu paling utama (afdhal) membayar zakat fitrah adalah...", o: ["Setelah shalat Idul Fitri","Sebelum shalat Idul Fitri","Awal Ramadhan","Bebas kapan saja"], k: "Sebelum shalat Idul Fitri", e: "Sunnah ditunaikan sebelum shalat Idul Fitri." },
+    { t: "Berbeda dengan zakat maal, zakat fitrah diwajibkan terkait dengan...", o: ["Mencapai haul","Kedatangan Idul Fitri/Ramadhan","Memiliki emas","Penghasilan tetap"], k: "Kedatangan Idul Fitri/Ramadhan", e: "Zakat fitrah terkait akhir Ramadhan menjelang Idul Fitri." },
+    { t: "Salah satu golongan asnaf penerima zakat selain fakir dan miskin adalah...", o: ["Fisabilillah","Muzakki","Amil dari keluarga sendiri","Tetangga kaya"], k: "Fisabilillah", e: "Asnaf antara lain fisabilillah (pejuang di jalan Allah)." },
+    { t: "Zakat atas harta perniagaan/dagang dikeluarkan sebesar...", o: ["2,5%","5%","10%","20%"], k: "2,5%", e: "Zakat perniagaan: 2,5% dari nilai dagangan setelah mencapai nisab & haul." }
+  ]
+};
 
 // ============ STATE ============
 let soalAktif = [];
@@ -183,8 +232,9 @@ function acak(arr) {
 function $id(id) { return document.getElementById(id); }
 
 // ============ MULAI ============
-function kuisStart() {
-    soalAktif = acak(KUIS_SOAL).map(q => ({ ...q, o: acak(q.o) }));
+function kuisStart(level) {
+    const bank = KUIS_SOAL[level] || KUIS_SOAL[1];
+    soalAktif = acak(bank).map(q => ({ ...q, o: acak(q.o) }));
     idx = 0; skor = 0; review = [];
     $id('qStart').classList.add('hidden');
     $id('qEnd').classList.add('hidden');
@@ -295,6 +345,48 @@ function tampilkanHasil() {
         '<div class="min-w-0"><div class="font-bold text-oliveDark leading-snug text-[13px]">' + r.t + '</div>' +
         '<div class="text-[11px] opacity-75 mt-1">' + r.e + '</div></div></div>'
     ).join('');
+
+    // Selebrasi — badge/glow khusus skor tinggi; confetti setiap kali hasil muncul
+    const congrats = $id('qCongrats');
+    const endIcon = $id('qEndIcon');
+    if (pct >= 80) {
+        congrats.classList.remove('hidden');
+        endIcon.classList.add('kuis-celebrate');
+    } else {
+        congrats.classList.add('hidden');
+        endIcon.classList.remove('kuis-celebrate');
+    }
+    try { if (typeof confetti === 'function') rayakanConfetti(); } catch(e) {}
+}
+
+// Selebrasi confetti untuk skor tinggi
+function rayakanConfetti() {
+    var warna = ['#D4AF37','#F2C94C','#246c42','#34d399','#facc15','#ffffff'];
+    var durasi = 3500;
+    var opsiDasar = { colors: warna, zIndex: 9999 };
+    // Tembakan tengah (beruntun)
+    var tengah = setInterval(function(){
+        confetti(Object.assign({ particleCount: 40, spread: 70, startVelocity: 45, origin: { x: .5, y: .65 } }, opsiDasar));
+    }, 350);
+    // Tembakan sudut kiri bawah
+    var kiri = setInterval(function(){
+        confetti(Object.assign({ particleCount: 12, angle: 60, spread: 55, origin: { x: 0, y: .9 } }, opsiDasar));
+    }, 250);
+    // Tembakan sudut kanan bawah
+    var kanan = setInterval(function(){
+        confetti(Object.assign({ particleCount: 12, angle: 120, spread: 55, origin: { x: 1, y: .9 } }, opsiDasar));
+    }, 250);
+    // Stop setelah ±3,6 detik
+    setTimeout(function(){
+        clearInterval(tengah); clearInterval(kiri); clearInterval(kanan);
+    }, durasi);
+}
+
+// Kembali ke layar pilih level
+function kembaliKeMenu() {
+    $id('qEnd').classList.add('hidden');
+    $id('qGame').classList.add('hidden');
+    $id('qStart').classList.remove('hidden');
 }
 </script>
 @endsection

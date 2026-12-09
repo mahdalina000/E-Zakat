@@ -32,15 +32,25 @@ class ZakatCalculator
     }
 
     /**
-     * Zakat pertanian — 5% (dengan irigasi) atau 10% (tanpa irigasi) dari hasil panen.
+     * Zakat pertanian — 10% (tanpa irigasi/air hujan), 7,5% (gabungan),
+     * atau 5% (dengan irigasi) dari hasil panen.
      *
-     * @param float $hasilPanenKg hasil panen (kg)
-     * @param bool  $denganIrigasi
+     * @param float  $hasilPanenKg hasil panen (kg)
+     * @param string $tipePengairan 'tidak' | 'gabungan' | 'ada'
      */
-    public function pertanian(float $hasilPanenKg, bool $denganIrigasi = true): array
+    public function pertanian(float $hasilPanenKg, string $tipePengairan = 'ada'): array
     {
-        $nisab = $denganIrigasi ? 1_000 : 653; // kg
-        $tarif = $denganIrigasi ? 0.05 : 0.10;
+        $aturan = [
+            'tidak' => ['nisab' => 653, 'tarif' => 0.10, 'label' => 'tanpa irigasi (air hujan)', 'kadar' => '10%'],
+            'gabungan' => ['nisab' => 653, 'tarif' => 0.075, 'label' => 'gabungan', 'kadar' => '7,5%'],
+            'ada' => ['nisab' => 1_000, 'tarif' => 0.05, 'label' => 'dengan irigasi', 'kadar' => '5%'],
+        ];
+        if (!isset($aturan[$tipePengairan])) {
+            $tipePengairan = 'ada';
+        }
+        $a = $aturan[$tipePengairan];
+        $nisab = $a['nisab'];
+        $tarif = $a['tarif'];
         $wajib = $hasilPanenKg >= $nisab;
         $zakat = $wajib ? round($hasilPanenKg * $tarif, 0) : 0;
 
@@ -49,10 +59,9 @@ class ZakatCalculator
             'zakat' => $zakat,
             'nisab' => $nisab,
             'tarif' => $tarif,
+            'tipe_pengairan' => $tipePengairan,
             'keterangan' => $wajib
-                ? ($denganIrigasi
-                    ? 'Panen dengan irigasi: nisab 1.000 kg, zakat 5% dari hasil panen.'
-                    : 'Panen tanpa irigasi: nisab 653 kg, zakat 10% dari hasil panen.')
+                ? 'Panen '.$a['label'].': nisab '.number_format($nisab, 0, ',', '.').' kg, zakat '.$a['kadar'].' dari hasil panen.'
                 : 'Hasil panen di bawah nisab, belum wajib zakat pertanian.',
         ];
     }
