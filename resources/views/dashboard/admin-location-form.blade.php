@@ -4,7 +4,7 @@
 @section('page-sub', __('Lengkapi data lokasi penyaluran zakat'))
 @section('content')
 @php $locPrefix = auth()->user()->isSuperAdmin() ? 'super.locations' : 'admin.locations'; $locIndex = auth()->user()->isSuperAdmin() ? 'super.locations' : 'admin.locations.index'; @endphp
-<div class="max-w-3xl">
+<div class="w-full max-w-none">
     <form method="POST" action="{{ $location->exists ? route("$locPrefix.update", $location) : route("$locPrefix.store") }}" class="rounded-[20px] border border-cream3/30 p-5 lg:p-6 space-y-4">
         @csrf
         @if($location->exists) @method('PUT') @endif

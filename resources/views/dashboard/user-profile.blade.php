@@ -2,6 +2,23 @@
 @section('title', __('Profil Warga — E-Zakat'))
 @section('page-title', __('Profil & Data Diri'))
 @section('page-sub', __('Kelola data diri, kategori zakat, dan catatan perhitungan'))
+@section('head')
+<style>
+/* Dark Mode: cegah teks opsi dropdown <select> putih di atas latar putih (native list) */
+html.dark select, body.dark-mode select {
+    color-scheme: dark;
+}
+html.dark select option, body.dark-mode select option {
+    background-color: #14261C !important;
+    color: #FFFFFF !important;
+}
+/* Dark mode: sub-blok Kategori Zakat lebih tegas (tidak menyatu dengan kartu) */
+body.dark-mode .kz-box {
+    background-color: #1C3527 !important;
+    border: 1px solid rgba(255,255,255,.15) !important;
+}
+</style>
+@endsection
 @section('content')
 <div class="glass-page w-full">
 
@@ -51,7 +68,7 @@
     </div>
     @if($profile?->zakat_category)
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-olive/10 rounded-xl p-4">
+        <div class="kz-box bg-olive/10 rounded-xl p-4 dark:bg-[#1C3527] dark:border dark:border-white/15">
             <div class="text-xs font-bold text-olive uppercase tracking-wider">{{ __('Status Zakat') }}</div>
             <div class="text-lg font-black text-oliveDark mt-1">{{ $profile->kategoriLabel() }}</div>
             @if($profile->zakat_category_reason)
@@ -63,7 +80,7 @@
             <div class="text-[11px] text-amber-600 font-semibold mt-2 inline-block bg-amber-50 rounded-full px-2 py-0.5">{{ __('⏳ Menunggu verifikasi admin') }}</div>
             @endif
         </div>
-        <div class="bg-cream2 rounded-xl p-4">
+        <div class="kz-box bg-cream2 rounded-xl p-4 dark:bg-[#1C3527] dark:border dark:border-white/15">
             <div class="text-xs font-bold text-olive uppercase tracking-wider">{{ __('Pengaturan') }}</div>
             <p class="text-xs text-olive/60 mt-1 leading-relaxed">{{ __('Kategori ditentukan otomatis berdasarkan penghasilan, tanggungan, dan hutang. Status akhir akan dikunci setelah diverifikasi admin.') }}</p>
         </div>
@@ -72,7 +89,7 @@
     <div class="text-center py-6 text-olive/40 text-sm">{{ __('Kategori belum ditentukan. Isi data diri lengkap terlebih dahulu.') }}</div>
     @endif
 
-    <div class="mt-4 bg-cream2 rounded-xl p-4 text-xs text-oliveDark">
+    <div class="kz-box mt-4 bg-cream2 rounded-xl p-4 text-xs text-oliveDark dark:bg-[#1C3527] dark:border dark:border-white/15">
         <div class="font-bold text-oliveDark uppercase tracking-wider text-xs mb-2">{{ __('Cara Menghitung Kategori') }}</div>
         <ol class="list-decimal list-inside space-y-1.5 leading-relaxed text-oliveDark">
             <li>{{ __('Hitung') }} <b class="text-oliveDark">{{ __('kebutuhan pokok keluarga') }}</b> {{ __('= Rp1.500.000 × jumlah tanggungan (minimal 1).') }}</li>

@@ -47,17 +47,26 @@
     body.dark-mode .history-card table td {
         border-color: rgba(255, 255, 255, 0.1) !important;
     }
+    /* LIGHT MODE: accordion Input & Hasil — teks & ikon jelas */
+    html:not(.dark) body:not(.dark) #histories-list-wrapper .history-accordion-btn {
+        background-color: #F4F1EA !important;
+        border: 1px solid rgba(194,178,128,0.7) !important;
+    }
+    html:not(.dark) body:not(.dark) #histories-list-wrapper .history-accordion-btn,
+    html:not(.dark) body:not(.dark) #histories-list-wrapper .history-accordion-btn * {
+        color: #14261C !important;
+    }
 </style>
 @endsection
 
 @section('content')
 
-<div class="space-y-4">
+<div id="histories-list-wrapper" class="space-y-4">
     @forelse($histories as $h)
     <div class="history-card bg-white rounded-[20px] border border-cream3 shadow-sm hover:shadow-md transition overflow-hidden">
 
         {{-- HEADER: badge jenis + tanggal + ikon + tombol hapus --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-olive/10 to-transparent border-b border-cream3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 pt-3 pb-4 bg-gradient-to-r from-olive/10 to-transparent border-b border-cream3">
             <div class="flex items-center gap-3 min-w-0">
                 <span class="w-10 h-10 rounded-2xl bg-olive text-white flex items-center justify-center shrink-0 shadow-sm">
                     <i class="fa-solid {{ $h->calcTypeIcon() }}"></i>
@@ -96,8 +105,8 @@
         @endphp
         @if($ketArr)
         <div class="px-4 pt-3">
-            <div class="rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-800 font-medium flex items-center gap-2">
-                <i class="fa-solid fa-circle-info text-amber-500"></i>
+            <div class="rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-800 font-medium flex items-start gap-2">
+                <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
                 <div class="space-y-1">
                     @foreach($ketArr as $kline)
                     <div>{{ $kline }}</div>
@@ -111,12 +120,13 @@
 
             {{-- Detail input: grid 2 kolom --}}
             @if($h->input_data)
-            <details class="group rounded-xl border border-cream3 bg-cream2/50 open:bg-white transition">
-                <summary class="flex items-center justify-between px-3 py-2.5 text-xs font-bold text-olive cursor-pointer select-none">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 hist-accordion">
+            <details data-kind="input" class="group rounded-xl border border-cream3 bg-[#F4F1EA] text-[#14261C] dark:bg-white/5 dark:text-white transition">
+                <summary class="history-accordion-btn flex items-center justify-between px-3 py-2.5 text-xs font-bold bg-[#F4F1EA] text-[#14261C] border border-[#C2B280]/60 dark:bg-white/5 dark:text-white dark:border-white/10 rounded-xl cursor-pointer select-none">
                     <span class="flex items-center gap-2"><i class="fa-solid fa-sliders text-[11px]"></i> {{ __('Input Data') }}</span>
                     <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
                 </summary>
-                <div class="px-3 pb-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+                <div class="px-3 pb-3 mt-3 pt-3 border-t border-[#C2B280]/40 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
                     @foreach($h->input_data as $key => $val)
                     <div class="flex justify-between items-baseline border-b border-cream3/50 pb-1">
                         <span class="text-[11px] text-olive/60 capitalize">{{ str_replace('_', ' ', $key) }}</span>
@@ -131,12 +141,12 @@
 
             {{-- Detail hasil --}}
             @if($h->result_data)
-            <details class="group rounded-xl border border-cream3 bg-cream2/50 open:bg-white transition">
-                <summary class="flex items-center justify-between px-3 py-2.5 text-xs font-bold text-olive cursor-pointer select-none">
+            <details data-kind="hasil" class="group rounded-xl border border-cream3 bg-[#F4F1EA] text-[#14261C] dark:bg-white/5 dark:text-white transition">
+                <summary class="history-accordion-btn flex items-center justify-between px-3 py-2.5 text-xs font-bold bg-[#F4F1EA] text-[#14261C] border border-[#C2B280]/60 dark:bg-white/5 dark:text-white dark:border-white/10 rounded-xl cursor-pointer select-none">
                     <span class="flex items-center gap-2"><i class="fa-solid fa-calculator text-[11px]"></i> {{ __('Hasil Perhitungan') }}</span>
                     <i class="fa-solid fa-chevron-down text-[10px] transition group-open:rotate-180"></i>
                 </summary>
-                <div class="px-3 pb-3">
+                <div class="px-3 pb-3 mt-3 pt-3 border-t border-[#C2B280]/40 dark:border-white/10">
                     @if(isset($h->result_data['hasil']))
                     <div class="rounded-xl overflow-hidden border border-emerald-100">
                         <div class="bg-olive text-white px-3 py-2 text-[11px] font-extrabold tracking-wide uppercase">{{ __('Daftar Pembagian') }}</div>
@@ -167,6 +177,7 @@
                 </div>
             </details>
             @endif
+            </div>
 
         </div>
     </div>
@@ -185,4 +196,17 @@
     {{ $histories->links() }}
 </div>
 @endif
+@endsection
+
+@section('scripts')
+<script>
+document.querySelectorAll('.hist-accordion').forEach(function(g){
+    var a = g.querySelector('details[data-kind="input"]');
+    var b = g.querySelector('details[data-kind="hasil"]');
+    if (!a || !b) return;
+    function sync(src, dst){ try { dst.open = src.open; } catch(e){} }
+    a.addEventListener('toggle', function(){ sync(a, b); });
+    b.addEventListener('toggle', function(){ sync(b, a); });
+});
+</script>
 @endsection

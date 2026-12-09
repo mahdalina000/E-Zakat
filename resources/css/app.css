@@ -1631,7 +1631,7 @@ body.dark-mode .user-stats .stat-solid  {
 
 /* Dark mode: kotak ikon hijau transparan + ikon mint/emas zaitun */
 body.dark-mode .pf-box  {
-    background: #14261c; border-color: rgba(255,255,255,.12);
+    background: #1C3527; border-color: rgba(255,255,255,.15);
     border-left-color: rgba(52,211,153,.40);
 }
 body.dark-mode .pf-icon  {
