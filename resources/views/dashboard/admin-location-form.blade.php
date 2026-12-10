@@ -33,12 +33,19 @@
         <div class="grid sm:grid-cols-2 gap-4">
             <div>
                 <label class="text-xs font-semibold text-oliveDark">{{ __('Latitude') }} * <span class="text-olive/40 font-normal">{{ __('(-90 s/d 90)') }}</span></label>
-                <input name="latitude" id="lat" value="{{ old('latitude', $location->latitude ?? '-3.4420') }}" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2.5 text-sm bg-cream2 outline-none focus:border-olive">
+                <input name="latitude" id="lat" value="{{ old('latitude', $location->latitude) }}" placeholder="{{ __('Otomatis saat simpan') }}" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2.5 text-sm bg-cream2 outline-none focus:border-olive">
             </div>
             <div>
                 <label class="text-xs font-semibold text-oliveDark">{{ __('Longitude') }} * <span class="text-olive/40 font-normal">{{ __('(-180 s/d 180)') }}</span></label>
-                <input name="longitude" id="lng" value="{{ old('longitude', $location->longitude ?? '114.8310') }}" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2.5 text-sm bg-cream2 outline-none focus:border-olive">
+                <input name="longitude" id="lng" value="{{ old('longitude', $location->longitude) }}" placeholder="{{ __('Otomatis saat simpan') }}" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2.5 text-sm bg-cream2 outline-none focus:border-olive">
             </div>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap pt-0.5">
+            <button type="button" id="btnGeocode" class="bg-cream border border-olive/30 text-olive text-xs font-semibold px-4 py-2 rounded-full hover:bg-cream3 inline-flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-location-crosshairs"></i> {{ __('Deteksi & verifikasi alamat') }}
+            </button>
+            <span id="geocodeStatus" class="text-[11px] font-semibold"></span>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-4">
@@ -80,4 +87,58 @@
         </div>
     </form>
 </div>
-@endsection
+
+@section('scripts')
+    <script>
+    window.ezOnReady(function () {
+        const btn = document.getElementById('btnGeocode');
+        if (!btn) return;
+        const status = document.getElementById('geocodeStatus');
+
+        btn.addEventListener('click', async function (e) {
+            e.preventDefault();
+            const address = (document.querySelector('[name=address]')?.value || '').trim();
+            const kel = (document.querySelector('[name=kelurahan]')?.value || '').trim();
+            const kec = (document.querySelector('[name=kecamatan]')?.value || '').trim();
+
+            if (!address) {
+                status.textContent = '{{ __('Isi alamat dahulu.') }}';
+                status.style.color = '#dc2626';
+                return;
+            }
+
+            btn.disabled = true;
+            status.textContent = '{{ __('Mencari koordinat…') }}';
+            status.style.color = '';
+
+            try {
+                const r = await fetch('{{ route("admin.locations.geocode") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ address, kelurahan: kel, kecamatan: kec })
+                });
+                const j = await r.json();
+
+                if (j.ok) {
+                    document.getElementById('lat').value = j.lat.toFixed(7);
+                    document.getElementById('lng').value = j.lng.toFixed(7);
+                    status.textContent = '✔ ' + '{{ __('Koordinat ditemukan:') }}' + ' ' + j.lat.toFixed(5) + ', ' + j.lng.toFixed(5);
+                    status.style.color = '#15803d';
+                } else {
+                    status.textContent = '✖ ' + j.message;
+                    status.style.color = '#dc2626';
+                }
+            } catch (err) {
+                status.textContent = '{{ __('Gagal menghubungi layanan geocoding.') }}';
+                status.style.color = '#dc2626';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+    </script>
+    @endsection
+    @endsection

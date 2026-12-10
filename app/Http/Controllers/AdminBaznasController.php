@@ -8,12 +8,18 @@ use App\Models\InstitutionProfile;
 use App\Models\WargaProfile;
 use App\Models\ZakatRecord;
 use App\Services\ZakatRecordExport;
+use App\Services\GeocoderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\FacadesadesExcel;
 
 class AdminBaznasController extends Controller
 {
+    public function __construct(private GeocoderService $geocoder)
+    {
+    }
+
     /**
      * Dashboard admin BAZNAS/UPZ: kelola warga & penerima zakat.
      */
@@ -113,13 +119,28 @@ class AdminBaznasController extends Controller
         // ==== Lokasi: pilih yang ada / buat baru ====
         $locationId = null;
         if (($request->input('location_mode') ?? '') === 'new' && $request->filled('new_location_name')) {
+            $locQuery = trim(implode(', ', array_filter([
+                $request->input('new_location_address') ?: $data['address_line1'],
+                $request->input('new_location_kelurahan'),
+                $request->input('new_location_kecamatan'),
+                'Banjarbaru, Kalimantan Selatan, Indonesia',
+            ])));
+
+            $geo = $this->geocoder->geocode($locQuery);
+
+            if (!$geo || !$this->geocoder->isInBanjarbaru($geo)) {
+                throw ValidationException::withMessages([
+                    'new_location_address' => __('Alamat warga berada di luar Kota Banjarbaru atau tidak ditemukan. Warga di luar Banjarbaru belum dapat ditambahkan.'),
+                ]);
+            }
+
             $loc = Location::create([
                 'name' => $request->input('new_location_name'),
                 'address' => $request->input('new_location_address') ?: $data['address_line1'],
                 'kelurahan' => $request->input('new_location_kelurahan') ?: 'Banjarbaru',
                 'kecamatan' => $request->input('new_location_kecamatan') ?: '',
-                'latitude' => -3.4420,
-                'longitude' => 114.8310,
+                'latitude' => $geo['lat'],
+                'longitude' => $geo['lng'],
                 'type' => $u->isAdminBaznas() ? 'baznas' : 'upz',
                 'phone' => $request->input('new_location_phone'),
                 'is_active' => true,

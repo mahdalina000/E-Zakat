@@ -214,21 +214,21 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="text-xs font-semibold text-oliveDark">{{ __('Penghasilan/Bulan (Rp)') }} <span class="text-red-500">*</span></label>
-                    <input name="monthly_income" type="number" min="0" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
+                    <input name="monthly_income" type="text" inputmode="numeric" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 rupiah-input">
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-oliveDark">{{ __('Pengeluaran/Bulan (Rp)') }} <span class="text-red-500">*</span></label>
-                    <input name="monthly_expense" type="number" min="0" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
+                    <input name="monthly_expense" type="text" inputmode="numeric" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 rupiah-input">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="text-xs font-semibold text-oliveDark">{{ __('Total Hutang (Rp)') }} <span class="text-red-500">*</span></label>
-                    <input name="debt_amount" type="number" min="0" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
+                    <input name="debt_amount" type="text" inputmode="numeric" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 rupiah-input">
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-oliveDark">{{ __('Perkiraan Total Aset (Rp)') }} <span class="text-red-500">*</span></label>
-                    <input name="asset_value" type="number" min="0" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
+                    <input name="asset_value" type="text" inputmode="numeric" value="0" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 rupiah-input">
                 </div>
             </div>
             <div class="grid sm:grid-cols-2 gap-3">
@@ -285,4 +285,31 @@
     </div>
 </div>
 
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function fmtRupiah(raw) {
+        var d = String(raw || '').replace(/[^\d]/g, '');
+        if (!d) return '';
+        return Number(d).toLocaleString('id-ID').replace(/,/g, '.');
+    }
+
+    document.querySelectorAll('.rupiah-input').forEach(function (inp) {
+        inp.value = fmtRupiah(inp.value);
+
+        inp.addEventListener('input', function () {
+            inp.value = fmtRupiah(inp.value);
+        });
+
+        var form = inp.closest('form');
+        if (form) {
+            form.addEventListener('submit', function () {
+                inp.value = inp.value.replace(/\./g, '');
+            });
+        }
+    });
+});
+</script>
 @endsection
