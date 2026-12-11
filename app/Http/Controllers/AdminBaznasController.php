@@ -119,19 +119,45 @@ class AdminBaznasController extends Controller
         // ==== Lokasi: pilih yang ada / buat baru ====
         $locationId = null;
         if (($request->input('location_mode') ?? '') === 'new' && $request->filled('new_location_name')) {
-            $locQuery = trim(implode(', ', array_filter([
-                $request->input('new_location_address') ?: $data['address_line1'],
-                $request->input('new_location_kelurahan'),
-                $request->input('new_location_kecamatan'),
-                'Banjarbaru, Kalimantan Selatan, Indonesia',
-            ])));
+            $street = $request->input('new_location_address') ?: $data['address_line1'];
+            $kelurahan = $request->input('new_location_kelurahan');
+            $kecamatan = $request->input('new_location_kecamatan');
+            $citySuffix = 'Banjarbaru, Kalimantan Selatan, Indonesia';
 
-            $geo = $this->geocoder->geocode($locQuery);
+            // Jika admin memakai "Pin dari Peta" (koordinat presisi), pakai
+            // langsung (tetap divalidasi dalam area Banjarbaru).
+            $manualLat = $request->input('new_location_lat');
+            $manualLng = $request->input('new_location_lng');
 
-            if (!$geo || !$this->geocoder->isInBanjarbaru($geo)) {
-                throw ValidationException::withMessages([
-                    'new_location_address' => __('Alamat warga berada di luar Kota Banjarbaru atau tidak ditemukan. Warga di luar Banjarbaru belum dapat ditambahkan.'),
+            if ($manualLat !== null && $manualLat !== '' && $manualLng !== null && $manualLng !== '') {
+                $geo = [
+                    'lat' => (float) $manualLat,
+                    'lng' => (float) $manualLng,
+                    'display_name' => 'Pin manual',
+                ];
+
+                if (!$this->geocoder->isInBanjarbaru($geo)) {
+                    throw ValidationException::withMessages([
+                        'new_location_address' => __('Titik pin berada di luar Kota Banjarbaru. Pilih titik di dalam Kota Banjarbaru.'),
+                    ]);
+                }
+            } else {
+                // Coba dari yang paling lengkap ke paling ringkas (fallback),
+                // karena alamat penuh sering terlalu rinci untuk Nominatim.
+                $queries = array_filter([
+                    trim(implode(', ', array_filter([$street, $kelurahan, $kecamatan, $citySuffix]))),
+                    trim(implode(', ', array_filter([$street, $kecamatan, $citySuffix]))),
+                    trim(implode(', ', array_filter([$kelurahan, $kecamatan, $citySuffix]))),
+                    trim(implode(', ', array_filter([$kecamatan, $citySuffix]))),
                 ]);
+
+                $geo = $this->geocoder->geocodeFirstInBanjarbaru($queries);
+
+                if (!$geo) {
+                    throw ValidationException::withMessages([
+                        'new_location_address' => __('Alamat warga berada di luar Kota Banjarbaru atau tidak ditemukan. Warga di luar Banjarbaru belum dapat ditambahkan.'),
+                    ]);
+                }
             }
 
             $loc = Location::create([

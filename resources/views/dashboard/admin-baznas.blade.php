@@ -28,7 +28,7 @@
 <div class="mt-4 bg-white rounded-[20px] border border-cream3 p-4">
     <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs font-bold text-oliveDark">{{ __('Aksi:') }}</span>
-        <button onclick="document.getElementById('wargaModal').classList.remove('hidden')" class="bg-olive text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-olive2">
+        <button onclick="openWargaModal()" class="bg-olive text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-olive2">
             <i class="fa-solid fa-user-plus mr-1"></i> {{ __('Tambah Warga') }}
         </button>
         <button onclick="document.getElementById('exportModal').classList.remove('hidden')" class="bg-cream border border-cream3 text-olive text-xs font-semibold px-4 py-2 rounded-full hover:bg-cream3">
@@ -166,7 +166,7 @@
 
 {{-- MODAL TAMBAH WARGA --}}
 <div id="wargaModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-auto">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <h3 class="font-bold text-oliveDark text-sm mb-4 flex items-center gap-2">
             <i class="fa-solid fa-user-plus text-olive"></i> {{ __('Tambah Warga Penerima Zakat') }}
         </h3>
@@ -275,11 +275,26 @@
                     <div><input name="new_location_kelurahan" placeholder="{{ __('Kelurahan') }}" class="w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2"></div>
                     <div><input name="new_location_kecamatan" placeholder="{{ __('Kecamatan') }}" class="w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2"></div>
                     <div class="sm:col-span-2"><input name="new_location_phone" placeholder="{{ __('No. telepon lokasi (opsional)') }}" class="w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2"></div>
+                    <div class="sm:col-span-2 flex items-center gap-2 flex-wrap">
+                        <button type="button" id="btnMapPickWarga" class="bg-olive text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-olive2 inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-map-pin"></i> {{ __('Pin dari Peta') }}
+                        </button>
+                        <span id="geocodeStatusWarga" class="text-[11px] font-semibold"></span>
+                    </div>
+                    <div id="mapPickWrapWarga" class="hidden sm:col-span-2 rounded-2xl border border-cream3 overflow-hidden relative" style="height:300px">
+                        <div id="leafletMapWarga" style="height:100%;width:100%"></div>
+                        <div id="mapLayerToggleWarga" class="absolute top-2 right-2 z-[500] flex rounded-full overflow-hidden shadow border border-cream3 text-[11px] font-semibold">
+                            <button type="button" id="btnLayerStreetWarga" class="px-3 py-1.5 bg-white text-olive">Jalan</button>
+                            <button type="button" id="btnLayerSatWarga" class="px-3 py-1.5 bg-cream text-olive/60">Satelit</button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="new_location_lat" id="newLatWarga" value="">
+                    <input type="hidden" name="new_location_lng" id="newLngWarga" value="">
                 </div>
             </div>
 <div class="flex gap-3 pt-2">
                 <button class="bg-olive text-white font-semibold px-6 py-2 rounded-full text-xs hover:bg-olive2">{{ __('Simpan Warga') }}</button>
-                <button type="button" onclick="document.getElementById('wargaModal').classList.add('hidden')" class="bg-cream border border-cream3 text-olive font-semibold px-6 py-2 rounded-full text-xs">{{ __('Batal') }}</button>
+                <button type="button" onclick="closeWargaModal()" class="bg-cream border border-cream3 text-olive font-semibold px-6 py-2 rounded-full text-xs">{{ __('Batal') }}</button>
             </div>
         </form>
     </div>
@@ -289,6 +304,33 @@
 
 @section('scripts')
 <script>
+function lockBodyScroll(lock) {
+    var els = [document.body];
+    document.querySelectorAll('.anim-dashboard').forEach(function (el) { els.push(el); });
+    els.forEach(function (el) {
+        if (!el) return;
+        if (lock) {
+            el.dataset.prevOverflow = el.style.overflow || '';
+            el.style.overflow = 'hidden';
+        } else {
+            el.style.overflow = el.dataset.prevOverflow !== undefined ? el.dataset.prevOverflow : '';
+        }
+    });
+}
+
+function openWargaModal() {
+    var m = document.getElementById('wargaModal');
+    if (!m) return;
+    m.classList.remove('hidden');
+    lockBodyScroll(true);
+}
+
+function closeWargaModal() {
+    var m = document.getElementById('wargaModal');
+    if (m) m.classList.add('hidden');
+    lockBodyScroll(false);
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     function fmtRupiah(raw) {
         var d = String(raw || '').replace(/[^\d]/g, '');
@@ -309,6 +351,135 @@ document.addEventListener('DOMContentLoaded', function () {
                 inp.value = inp.value.replace(/\./g, '');
             });
         }
+    });
+
+    var wargaMod = document.getElementById('wargaModal');
+    if (wargaMod) {
+        wargaMod.addEventListener('click', function (e) {
+            if (e.target === wargaMod) closeWargaModal();
+        });
+    }
+
+    // ==== PIN DARI PETA (Leaflet) — modal Tambah Warga ====
+    var btnMapW = document.getElementById('btnMapPickWarga');
+    var mapWrapW = document.getElementById('mapPickWrapWarga');
+    var mapW = null, markerW = null, streetLayerW = null, satLayerW = null, mapWReady = false;
+
+    function loadLeafletW(cb) {
+        if (window.L) { cb(); return; }
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(link);
+        var s = document.createElement('script');
+        s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        s.onload = cb;
+        document.head.appendChild(s);
+    }
+
+    function ensureMapW(cb) {
+        loadLeafletW(function () {
+            if (mapW) { if (mapW.invalidateSize) setTimeout(function(){ mapW.invalidateSize(); },100); if (cb) cb(); return; }
+            var lat0 = -3.4420, lng0 = 114.8310;
+            mapW = L.map('leafletMapWarga').setView([lat0, lng0], 14);
+            streetLayerW = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            });
+            satLayerW = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: '© Esri'
+            });
+            streetLayerW.addTo(mapW);
+            var statusW = document.getElementById('geocodeStatusWarga');
+            function applyW(lat, lng) {
+                document.getElementById('newLatWarga').value = lat.toFixed(7);
+                document.getElementById('newLngWarga').value = lng.toFixed(7);
+                if (statusW) {
+                    statusW.textContent = '✔ ' + '{{ __('Posisi disimpan:') }}' + ' ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+                    statusW.style.color = '#15803d';
+                }
+            }
+            window.__applyW = applyW;
+            markerW = L.marker([lat0, lng0], { draggable: true }).addTo(mapW);
+            markerW.on('dragend', function () {
+                var p = markerW.getLatLng();
+                applyW(p.lat, p.lng);
+            });
+            mapW.on('click', function (e) {
+                markerW.setLatLng(e.latlng);
+                applyW(e.latlng.lat, e.latlng.lng);
+            });
+
+            var btnStW = document.getElementById('btnLayerStreetWarga');
+            var btnSatW = document.getElementById('btnLayerSatWarga');
+            function setLayerW(sat) {
+                if (sat) { mapW.removeLayer(streetLayerW); satLayerW.addTo(mapW); btnSatW.className = 'px-3 py-1.5 bg-white text-olive'; btnStW.className = 'px-3 py-1.5 bg-cream text-olive/60'; }
+                else { mapW.removeLayer(satLayerW); streetLayerW.addTo(mapW); btnStW.className = 'px-3 py-1.5 bg-white text-olive'; btnSatW.className = 'px-3 py-1.5 bg-cream text-olive/60'; }
+            }
+            btnStW.addEventListener('click', function () { setLayerW(false); });
+            btnSatW.addEventListener('click', function () { setLayerW(true); });
+
+            setTimeout(function(){ mapW.invalidateSize(); },100);
+            if (cb) cb();
+        });
+    }
+
+    if (btnMapW && mapWrapW) {
+        btnMapW.addEventListener('click', function () {
+            var statusW = document.getElementById('geocodeStatusWarga');
+            if (mapWrapW.classList.contains('hidden')) {
+                mapWrapW.classList.remove('hidden');
+                if (statusW) { statusW.textContent = '{{ __('Klik pada peta untuk menandai lokasi presisi.') }}'; statusW.style.color = '#b45309'; }
+            }
+            ensureMapW();
+        });
+    }
+
+    // ==== GE0CODING OTOMATIS (saat mengisi alamat lokasi baru) ====
+    var autoGeoUrl = '{{ route("admin.locations.geocode") }}';
+    var autoGeoCsrf = '{{ csrf_token() }}';
+    var autoGeoTimer = null;
+    function autoGeocodeWarga() {
+        // Jika sudah ada pin manual, jangan timpa.
+        if (document.getElementById('newLatWarga').value !== '' && document.getElementById('newLngWarga').value !== '') return;
+        var addr = (document.querySelector('[name=new_location_address]')?.value || '').trim();
+        var kel = (document.querySelector('[name=new_location_kelurahan]')?.value || '').trim();
+        var kec = (document.querySelector('[name=new_location_kecamatan]')?.value || '').trim();
+        if (!addr && !kel && !kec) return;
+        var st = document.getElementById('geocodeStatusWarga');
+        if (st) { st.textContent = '{{ __('Mencari koordinat otomatis…') }}'; st.style.color = '#b45309'; }
+        fetch(autoGeoUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': autoGeoCsrf },
+            body: JSON.stringify({ address: addr, kelurahan: kel, kecamatan: kec })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j.ok && document.getElementById('newLatWarga').value === '') {
+                var lat = parseFloat(j.lat), lng = parseFloat(j.lng);
+                document.getElementById('newLatWarga').value = lat.toFixed(7);
+                document.getElementById('newLngWarga').value = lng.toFixed(7);
+                if (st) { st.textContent = '✔ ' + '{{ __('Koordinat otomatis:') }}' + ' ' + lat.toFixed(5) + ', ' + lng.toFixed(5); st.style.color = '#15803d'; }
+                if (mapWrapW && mapWrapW.classList.contains('hidden')) mapWrapW.classList.remove('hidden');
+                ensureMapW(function () {
+                    if (mapW) {
+                        mapW.flyTo([lat, lng], 17, { duration: 0.6 });
+                        if (markerW) { markerW.setLatLng([lat, lng]); window.__applyW(lat, lng); }
+                    }
+                });
+            } else if (st) {
+                st.textContent = '✖ ' + (j.message || '{{ __('Alamat tidak ditemukan. Gunakan Pin dari Peta.') }}');
+                st.style.color = '#dc2626';
+            }
+        }).catch(function () {
+            if (st) { st.textContent = '{{ __('Gagal geocoding otomatis. Gunakan Pin dari Peta.') }}'; st.style.color = '#dc2626'; }
+        });
+    }
+    ['new_location_address', 'new_location_kelurahan', 'new_location_kecamatan'].forEach(function (nm) {
+        var el = document.querySelector('[name=' + nm + ']');
+        if (el) el.addEventListener('input', function () {
+            clearTimeout(autoGeoTimer);
+            autoGeoTimer = setTimeout(autoGeocodeWarga, 700);
+        });
     });
 });
 </script>

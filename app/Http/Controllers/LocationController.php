@@ -138,14 +138,15 @@ class LocationController extends Controller
             'kecamatan' => ['nullable', 'string'],
         ]);
 
-        $query = trim(implode(', ', array_filter([
-            $data['address'],
-            $data['kelurahan'] ?? null,
-            $data['kecamatan'] ?? null,
-            'Banjarbaru, Kalimantan Selatan, Indonesia',
-        ])));
+        $citySuffix = 'Banjarbaru, Kalimantan Selatan, Indonesia';
+        $queries = array_filter([
+            trim(implode(', ', array_filter([$data['address'], $data['kelurahan'] ?? null, $data['kecamatan'] ?? null, $citySuffix]))),
+            trim(implode(', ', array_filter([$data['address'], $data['kecamatan'] ?? null, $citySuffix]))),
+            trim(implode(', ', array_filter([$data['kelurahan'] ?? null, $data['kecamatan'] ?? null, $citySuffix]))),
+            trim(implode(', ', array_filter([$data['kecamatan'] ?? null, $citySuffix]))),
+        ]);
 
-        $geo = $this->geocoder->geocode($query);
+        $geo = $this->geocoder->geocodeFirstInBanjarbaru($queries);
 
         if (!$geo) {
             return response()->json([
@@ -179,14 +180,15 @@ class LocationController extends Controller
             return $data;
         }
 
-        $query = trim(implode(', ', array_filter([
-            $request->input('address'),
-            $request->input('kelurahan'),
-            $request->input('kecamatan'),
-            'Banjarbaru, Kalimantan Selatan, Indonesia',
-        ])));
+        $citySuffix = 'Banjarbaru, Kalimantan Selatan, Indonesia';
+        $queries = array_filter([
+            trim(implode(', ', array_filter([$request->input('address'), $request->input('kelurahan'), $request->input('kecamatan'), $citySuffix]))),
+            trim(implode(', ', array_filter([$request->input('address'), $request->input('kecamatan'), $citySuffix]))),
+            trim(implode(', ', array_filter([$request->input('kelurahan'), $request->input('kecamatan'), $citySuffix]))),
+            trim(implode(', ', array_filter([$request->input('kecamatan'), $citySuffix]))),
+        ]);
 
-        $geo = $this->geocoder->geocode($query);
+        $geo = $this->geocoder->geocodeFirstInBanjarbaru($queries);
 
         if (!$geo || !$this->geocoder->isInBanjarbaru($geo)) {
             throw ValidationException::withMessages([

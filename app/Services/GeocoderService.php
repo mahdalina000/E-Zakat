@@ -59,6 +59,31 @@ class GeocoderService
     }
 
     /**
+     * Coba beberapa query secara berurutan dan kembalikan hasil geocode
+     * PERTAMA yang berada di dalam Kota Banjarbaru. Berguna ketika alamat
+     * lengkap terlalu rinci untuk Nominatim, sehingga perlu fallback ke
+     * versi yang lebih ringkas (kelurahan/kecamatan).
+     */
+    public function geocodeFirstInBanjarbaru(array $queries): ?array
+    {
+        $seen = [];
+        foreach ($queries as $q) {
+            $q = trim((string) $q);
+            if ($q === '' || isset($seen[strtolower($q)])) {
+                continue;
+            }
+            $seen[strtolower($q)] = true;
+
+            $geo = $this->geocode($q);
+            if ($geo !== null && $this->isInBanjarbaru($geo)) {
+                return $geo;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Cek apakah hasil geocode mengarah ke dalam Kota Banjarbaru.
      */
     public function isInBanjarbaru(array $geo): bool
@@ -73,6 +98,16 @@ class GeocoderService
         // Tolak dua kota tetangga yang sering tertukar.
         if (str_contains($display, 'kotabaru') || str_contains($display, 'banjarmasin')) {
             return false;
+        }
+
+        // Fallback: jika display_name tidak menyebut kota, periksa koordinat
+        // berada di dalam area Kota Banjarbaru (perkiraan bounding box).
+        $lat = $geo['lat'] ?? null;
+        $lng = $geo['lng'] ?? null;
+        if ($lat !== null && $lng !== null) {
+            if ($lat >= -3.55 && $lat <= -3.38 && $lng >= 114.70 && $lng <= 114.96) {
+                return true;
+            }
         }
 
         return false;
