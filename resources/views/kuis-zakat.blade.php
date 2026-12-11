@@ -67,8 +67,8 @@
 
     <div class="kuis-card rounded-3xl p-5 sm:p-7">
 
-        {{-- LAYAR MULAI --}}
-        <div id="qStart" class="text-center py-8 sm:py-10 relative bg-emerald-500/5 border border-emerald-500/30 rounded-3xl shadow-2xl overflow-hidden">
+        {{-- TAMPILAN 1: LAYAR PEMILIHAN LEVEL --}}
+        <div id="qStart" class="text-center p-6 sm:p-10 relative bg-emerald-500/5 border border-emerald-500/30 rounded-3xl shadow-2xl overflow-hidden">
             {{-- Aksen cahaya di pojok kartu --}}
             <div class="absolute -left-10 -top-10 w-32 h-32 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
             <div class="absolute -right-10 -bottom-10 w-32 h-32 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none"></div>
@@ -77,25 +77,63 @@
                 {{-- Badge piala/bintang emas bercahaya --}}
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 text-emerald-950 flex items-center justify-center text-3xl ring-4 ring-amber-400/20 shadow-lg shadow-amber-500/30 mb-5"><i class="fa-solid fa-star"></i></div>
 
-                <div class="text-sm text-olive/70">{{ __('Baca soal dengan teliti, lalu pilih jawaban terbaikmu.') }}</div>
+                <div class="text-sm text-olive/70">{{ __('Pilih tingkat kesulitan untuk memulai.') }}</div>
 
-                {{-- Pilih tingkat kesulitan --}}
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
-                    <button type="button" onclick="kuisStart(1)" class="kuis-level-btn rounded-2xl p-4 text-center cursor-pointer">
+                {{-- 3 kartu level (klik langsung → briefing) --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-7">
+                    <button type="button" onclick="showBriefing(1)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-seedling"></i></div>
                         <div class="font-black text-sm">Level 1</div>
                         <div class="text-[10px] opacity-70 mt-0.5">Mudah · 10 Soal</div>
                     </button>
-                    <button type="button" onclick="kuisStart(2)" class="kuis-level-btn rounded-2xl p-4 text-center cursor-pointer">
+                    <button type="button" onclick="showBriefing(2)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-book-open"></i></div>
                         <div class="font-black text-sm">Level 2</div>
                         <div class="text-[10px] opacity-70 mt-0.5">Sedang · 10 Soal</div>
                     </button>
-                    <button type="button" onclick="kuisStart(3)" class="kuis-level-btn rounded-2xl p-4 text-center cursor-pointer">
+                    <button type="button" onclick="showBriefing(3)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-star"></i></div>
                         <div class="font-black text-sm">Level 3</div>
                         <div class="text-[10px] opacity-70 mt-0.5">Sulit · 10 Soal</div>
                     </button>
+                </div>
+
+                {{-- Tombol Logout (kembali ke Beranda) --}}
+                <div class="mt-6 flex justify-start">
+                    <a href="{{ url('/beranda') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-red-600 hover:text-red-700 transition border border-red-200 hover:border-red-300 rounded-full px-4 py-2.5"><i class="fa-solid fa-arrow-left text-xs"></i> {{ __('Logout') }}</a>
+                </div>
+            </div>
+        </div>
+
+        {{-- TAMPILAN 2: LAYAR PERSIAPAN (BRIEFING) LEVEL TERPILIH --}}
+        <div id="qBriefing" class="hidden text-center p-6 sm:p-10 relative bg-emerald-500/5 border border-emerald-500/30 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="absolute -left-10 -top-10 w-32 h-32 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute -right-10 -bottom-10 w-32 h-32 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+                {{-- Lencana level --}}
+                <div id="briefingBadge" class="inline-flex items-center gap-2 bg-gold/15 border border-gold/40 font-extrabold text-[10px] tracking-[0.22em] px-4 py-1.5 rounded-full mb-5"></div>
+
+                {{-- Judul sambutan --}}
+                <div id="briefingTitle" class="font-black text-oliveDark text-xl"></div>
+
+                {{-- 2 kotak info singkat --}}
+                <div class="grid grid-cols-2 gap-4 mt-7 max-w-md mx-auto">
+                    <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                        <div class="font-black text-oliveDark text-base">10 Soal</div>
+                        <div class="text-[10px] text-olive/60 mt-0.5">Pilihan Ganda</div>
+                    </div>
+                    <div id="briefingLevel" class="rounded-xl bg-white/5 border border-white/10 p-3">
+                        <div id="briefingLevelName" class="font-black text-oliveDark text-sm"></div>
+                        <div class="text-[10px] text-olive/60 mt-0.5">Tingkat Kesulitan</div>
+                    </div>
+                </div>
+
+                {{-- Tombol aksi utama --}}
+                <button id="briefingStartBtn" type="button" onclick="kuisStart(selectedLevel)" class="mt-8 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-base px-8 py-3.5 rounded-xl shadow-lg shadow-amber-500/25 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 btn-press"><i class="fa-solid fa-play"></i> {{ __('Mulai Kuis') }}</button>
+
+                <div class="mt-4">
+                    <button type="button" onclick="showLevelSelect()" class="inline-flex items-center gap-2 text-xs font-semibold text-olive/70 hover:text-olive transition border border-cream3 rounded-full px-4 py-2.5"><i class="fa-solid fa-arrow-left text-xs"></i> {{ __('Ganti Level') }}</button>
                 </div>
             </div>
         </div>
@@ -116,7 +154,7 @@
             <div id="qFeedback" class="kuis-feedback hidden mt-8 rounded-2xl p-4 text-sm"></div>
 
             <div class="flex items-center justify-between mt-6">
-                <a href="{{ url('/beranda') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-red-600 hover:text-red-700 transition border border-red-200 hover:border-red-300 rounded-full px-4 py-2.5"><i class="fa-solid fa-arrow-left text-xs"></i> {{ __('Logout') }}</a>
+                <button type="button" onclick="keluarKuis()" class="inline-flex items-center gap-2 text-xs font-semibold text-red-600 hover:text-red-700 transition border border-red-200 hover:border-red-300 rounded-full px-4 py-2.5"><i class="fa-solid fa-arrow-left text-xs"></i> {{ __('Logout') }}</button>
                 <button id="qNextBtn" onclick="kuisNext()" class="hidden inline-flex items-center gap-2 bg-olive text-white font-bold px-6 py-2.5 rounded-full hover:bg-olive2 transition shadow active:scale-95 btn-press">{{ __('Lanjut') }} <i class="fa-solid fa-arrow-right text-xs"></i></button>
             </div>
         </div>
@@ -173,43 +211,43 @@
 
 @section('scripts')
 <script>
-// ============ DATA SOAL (10 soal, kunci & penjelasan) ============
+// ============ DATA SOAL (3 level × 10 soal, kunci & pembahasan lengkap) ============
 const KUIS_SOAL = {
   1: [
-    { t: "Zakat termasuk rukun Islam yang ke berapa?", o: ["Kedua","Ketiga","Keempat","Kelima"], k: "Ketiga", e: "Rukun Islam ke-3 setelah Syahadat dan Shalat." },
-    { t: "Membayar zakat fitrah paling lambat dilakukan sebelum...", o: ["Shalat Tarawih","Shalat Idul Fitri","Shalat Idul Adha","Buka Puasa"], k: "Shalat Idul Fitri", e: "Wajib ditunaikan sebelum Shalat Idul Fitri." },
-    { t: "Arti kata 'Zakat' secara bahasa adalah...", o: ["Suci, bersih, dan berkah","Kaya raya","Berpuasa","Menahan diri"], k: "Suci, bersih, dan berkah", e: "Menyucikan harta dan jiwa." },
-    { t: "Petugas resmi yang mengurus pengumpulan dan pembagian zakat (seperti BAZNAS) disebut...", o: ["Muzakki","Amil","Muallaf","Gharimin"], k: "Amil", e: "Amil adalah panitia/lembaga pengelola zakat." },
-    { t: "Bayi yang lahir pada malam takbiran sebelum Idul Fitri, apakah wajib dibayarkan zakat fitrahnya?", o: ["Wajib","Tidak wajib","Makruh","Sunnah saja"], k: "Wajib", e: "Wajib karena sudah hidup sebelum Idul Fitri." },
-    { t: "Zakat dari hasil panen padi atau buah-buahan disebut zakat...", o: ["Zakat Fitrah","Zakat Pertanian","Zakat Profesi","Zakat Emas"], k: "Zakat Pertanian", e: "Dikeluarkan saat panen mencapai nisab." },
-    { t: "Zakat dari harta simpanan atau kekayaan yang sudah mencapai batas tertentu disebut...", o: ["Zakat Fitrah","Zakat Maal","Fidyah","Sedekah"], k: "Zakat Maal", e: "Zakat atas harta kekayaan yang memenuhi nisab dan haul." },
-    { t: "Jika tidak mampu berpuasa Ramadhan karena tua renta atau sakit menahun, wajib menggantinya dengan membayar...", o: ["Zakat Profesi","Fidyah","Qurban","Wakaf"], k: "Fidyah", e: "Tebusan memberi makan fakir miskin." },
-    { t: "Zakat Fitrah mulai diwajibkan kepada umat Islam pada bulan...", o: ["Syawal","Muharram","Ramadhan","Dzulhijjah"], k: "Ramadhan", e: "Kewajiban khusus di bulan Ramadhan." },
-    { t: "Berapa jumlah total golongan orang yang berhak menerima zakat (Asnaf) menurut Al-Qur'an?", o: ["5 golongan","6 golongan","8 golongan","10 golongan"], k: "8 golongan", e: "Terdapat 8 asnaf dalam QS. At-Taubah ayat 60." }
+    { t: "Zakat termasuk rukun Islam yang ke berapa?", o: ["Kedua","Ketiga","Keempat","Kelima"], k: "Ketiga", e: "Jawaban yang benar adalah Ketiga. Zakat menempati rukun Islam ke-3 setelah Syahadat dan Shalat. Ini menegaskan bahwa zakat bukan sekadar anjuran, melainkan pilar utama yang wajib ditunaikan bagi setiap muslim yang telah memenuhi syaratnya." },
+    { t: "Membayar zakat fitrah paling lambat dilakukan sebelum...", o: ["Shalat Tarawih","Shalat Idul Fitri","Shalat Idul Adha","Buka Puasa"], k: "Shalat Idul Fitri", e: "Jawaban yang benar adalah Shalat Idul Fitri. Zakat fitrah wajib ditunaikan sebelum shalat Idul Fitri; jika ditunda hingga sesudah shalat, maka dihukumi sebagai sedekah biasa, bukan zakat fitrah yang sempurna." },
+    { t: "Arti kata 'Zakat' secara bahasa adalah...", o: ["Suci, bersih, dan berkah","Kaya raya","Berpuasa","Menahan diri"], k: "Suci, bersih, dan berkah", e: "Jawaban yang benar adalah Suci, bersih, dan berkah. Secara bahasa, zakat berasal dari kata 'zakaa' yang berarti suci, tumbuh, dan berkah. Dengan berzakat, harta dan jiwa seseorang mensucikan diri sekaligus menumbuhkan berkah." },
+    { t: "Petugas resmi yang mengurus pengumpulan dan pembagian zakat (seperti BAZNAS) disebut...", o: ["Muzakki","Amil","Muallaf","Gharimin"], k: "Amil", e: "Jawaban yang benar adalah Amil. Amil adalah panitia atau lembaga resmi yang bertugas mengumpulkan dan menyalurkan zakat, seperti BAZNAS. Mereka termasuk salah satu dari delapan golongan penerima zakat (asnaf)." },
+    { t: "Bayi yang lahir pada malam takbiran sebelum Idul Fitri, apakah wajib dibayarkan zakat fitrahnya?", o: ["Wajib","Tidak wajib","Makruh","Sunnah saja"], k: "Wajib", e: "Jawaban yang benar adalah Wajib. Bayi yang lahir sebelum terbenam matahari di hari terakhir Ramadhan (malam takbiran) sudah dianggap hidup pada momen wajibnya zakat fitrah, sehingga wajib dizakati oleh walinya." },
+    { t: "Zakat dari hasil panen padi atau buah-buahan disebut zakat...", o: ["Zakat Fitrah","Zakat Pertanian","Zakat Profesi","Zakat Emas"], k: "Zakat Pertanian", e: "Jawaban yang benar adalah Zakat Pertanian. Zakat pertanian dikeluarkan dari hasil panen (padi, buah-buahan, dan sejenisnya) begitu panen mencapai nisab, tanpa menunggu haul satu tahun. Kadarnya 5% jika memakai irigasi berbayar dan 10% jika tadah hujan." },
+    { t: "Zakat dari harta simpanan atau kekayaan yang sudah mencapai batas tertentu disebut...", o: ["Zakat Fitrah","Zakat Maal","Fidyah","Sedekah"], k: "Zakat Maal", e: "Jawaban yang benar adalah Zakat Maal. Zakat maal adalah zakat atas harta kekayaan (emas, perak, tabungan, dan harta produktif) yang telah mencapai nisab dan haul satu tahun. Kadarnya umumnya 2,5%." },
+    { t: "Jika tidak mampu berpuasa Ramadhan karena tua renta atau sakit menahun, wajib menggantinya dengan membayar...", o: ["Zakat Profesi","Fidyah","Qurban","Wakaf"], k: "Fidyah", e: "Jawaban yang benar adalah Fidyah. Orang yang tidak mampu berpuasa karena tua renta atau sakit menahun wajib membayar fidyah, yaitu memberi makan satu orang miskin untuk setiap hari puasa yang ditinggalkan (±0,75 kg makanan pokok)." },
+    { t: "Zakat Fitrah mulai diwajibkan kepada umat Islam pada bulan...", o: ["Syawal","Muharram","Ramadhan","Dzulhijjah"], k: "Ramadhan", e: "Jawaban yang benar adalah Ramadhan. Zakat fitrah disyariatkan pada tahun ke-2 Hijriah, bertepatan dengan diwajibkannya puasa Ramadhan. Hikmahnya adalah menyucikan jiwa dan membantu fakir miskin menyambut Idul Fitri." },
+    { t: "Berapa jumlah total golongan orang yang berhak menerima zakat (Asnaf) menurut Al-Qur'an?", o: ["5 golongan","6 golongan","8 golongan","10 golongan"], k: "8 golongan", e: "Jawaban yang benar adalah 8 golongan. Al-Qur'an Surat At-Taubah ayat 60 menyebutkan delapan asnaf: fakir, miskin, amil, muallaf, budak (riqab), gharimin, fisabilillah, dan ibnu sabil." }
   ],
   2: [
-    { t: "Besaran zakat fitrah yang umum dibayarkan per jiwa adalah...", o: ["1,5 kg","2,5 kg","3,5 kg","4 kg"], k: "2,5 kg", e: "Zakat fitrah dibayarkan setara 2,5 kg (atau 3,5 liter) makanan pokok per jiwa." },
-    { t: "Seseorang yang wajib membayar zakat disebut...", o: ["Amil","Muzakki","Mustahik","Muallaf"], k: "Muzakki", e: "Muzakki adalah orang yang menunaikan zakat harta." },
-    { t: "Orang yang berhak menerima zakat disebut...", o: ["Muzakki","Mustahik","Amil","Sa'i"], k: "Mustahik", e: "Mustahik adalah golongan yang berhak menerima zakat." },
-    { t: "Nisab zakat emas adalah...", o: ["65 gram","85 gram","100 gram","200 gram"], k: "85 gram", e: "Nisab emas adalah 85 gram; jika telah mencapai haul, dikeluarkan 2,5%." },
-    { t: "Zakat pertanian dikeluarkan saat panen mencapai...", o: ["500 kg","653 kg","850 kg","1 ton"], k: "653 kg", e: "Nisab hasil pertanian adalah 5 wasaq (±653 kg)." },
-    { t: "Zakat maal diwajibkan setelah harta tersimpan selama...", o: ["1 bulan","6 bulan","1 tahun (haul)","2 tahun"], k: "1 tahun (haul)", e: "Syarat haul adalah satu tahun (Hijriah) harta mencapai nisab." },
-    { t: "Orang yang berhak menerima zakat untuk melunasi utang disebut...", o: ["Fakir","Miskin","Gharimin","Ibnu Sabil"], k: "Gharimin", e: "Gharimin adalah orang yang berutang untuk kebutuhan yang dibenarkan." },
-    { t: "Fidyah dibayarkan dengan memberi makan orang miskin sebanyak...", o: ["1/2 mud","1 mud makanan pokok","2 mud","1 kg"], k: "1 mud makanan pokok", e: "Fidyah untuk 1 hari puasa = memberi makan 1 mud (±0,75 kg) makanan pokok." },
-    { t: "Zakat profesi (penghasilan) dikeluarkan sebesar...", o: ["1%","2,5%","5%","10%"], k: "2,5%", e: "Zakat penghasilan umumnya 2,5% dari penghasilan bruto yang memenuhi nisab." },
-    { t: "Hukum menunaikan zakat bagi yang telah memenuhi syarat adalah...", o: ["Sunnah","Wajib","Makruh","Mubah"], k: "Wajib", e: "Zakat hukumnya wajib bagi yang telah memenuhi syarat (nisab & haul)." }
+    { t: "Besaran zakat fitrah yang umum dibayarkan per jiwa adalah...", o: ["1,5 kg","2,5 kg","3,5 kg","4 kg"], k: "2,5 kg", e: "Jawaban yang benar adalah 2,5 kg. Zakat fitrah dibayarkan setara 1 sha' (±2,5 kg atau 3,5 liter) makanan pokok per jiwa. Ukuran ini berdasarkan hadits Nabi SAW dan umum dipakai di Indonesia, termasuk BAZNAS." },
+    { t: "Seseorang yang wajib membayar zakat disebut...", o: ["Amil","Muzakki","Mustahik","Muallaf"], k: "Muzakki", e: "Jawaban yang benar adalah Muzakki. Muzakki adalah orang muslim yang memenuhi syarat harta (nisab dan haul), sehingga wajib mengeluarkan zakat. Sedangkan mustahik adalah yang menerima, dan amil adalah pengelolanya." },
+    { t: "Orang yang berhak menerima zakat disebut...", o: ["Muzakki","Mustahik","Amil","Sa'i"], k: "Mustahik", e: "Jawaban yang benar adalah Mustahik. Mustahik adalah golongan yang berhak menerima zakat sesuai delapan asnaf dalam Al-Qur'an. Mereka adalah sasaran penyaluran zakat, bukan pihak yang menunaikannya." },
+    { t: "Nisab zakat emas adalah...", o: ["65 gram","85 gram","100 gram","200 gram"], k: "85 gram", e: "Jawaban yang benar adalah 85 gram. Nisab zakat emas adalah 85 gram (setara 20 dinar). Bila emas mencapai 85 gram dan tersimpan selama satu tahun (haul), maka wajib dikeluarkan zakat 2,5% darinya." },
+    { t: "Zakat pertanian dikeluarkan saat panen mencapai...", o: ["500 kg","653 kg","850 kg","1 ton"], k: "653 kg", e: "Jawaban yang benar adalah 653 kg. Nisab hasil pertanian adalah 5 wasaq (±653 kg beras). Zakat pertanian dikeluarkan saat panen, tanpa menunggu haul, dengan kadar 5% (irigasi berbayar) atau 10% (tadah hujan)." },
+    { t: "Zakat maal diwajibkan setelah harta tersimpan selama...", o: ["1 bulan","6 bulan","1 tahun (haul)","2 tahun"], k: "1 tahun (haul)", e: "Jawaban yang benar adalah 1 tahun (haul). Salah satu syarat wajib zakat maal adalah haul, yaitu harta telah tersimpan selama satu tahun Hijriah (±354 hari) dalam jumlah yang mencapai nisab." },
+    { t: "Orang yang berhak menerima zakat untuk melunasi utang disebut...", o: ["Fakir","Miskin","Gharimin","Ibnu Sabil"], k: "Gharimin", e: "Jawaban yang benar adalah Gharimin. Gharimin adalah orang yang berutang untuk kebutuhan yang dibenarkan syariat dan tidak mampu melunasinya. Mereka termasuk salah satu dari delapan asnaf penerima zakat." },
+    { t: "Fidyah dibayarkan dengan memberi makan orang miskin sebanyak...", o: ["1/2 mud","1 mud makanan pokok","2 mud","1 kg"], k: "1 mud makanan pokok", e: "Jawaban yang benar adalah 1 mud makanan pokok. Fidyah untuk satu hari puasa yang ditinggalkan adalah memberi makan satu orang miskin sebanyak 1 mud (±0,75 kg) makanan pokok, sesuai ketentuan ulama." },
+    { t: "Zakat profesi (penghasilan) dikeluarkan sebesar...", o: ["1%","2,5%","5%","10%"], k: "2,5%", e: "Jawaban yang benar adalah 2,5%. Zakat penghasilan (profesi) umumnya dikeluarkan 2,5% dari penghasilan bruto yang telah mencapai nisab (setara 85 gram emas). Ini mengikuti qiyas zakat maal." },
+    { t: "Hukum menunaikan zakat bagi yang telah memenuhi syarat adalah...", o: ["Sunnah","Wajib","Makruh","Mubah"], k: "Wajib", e: "Jawaban yang benar adalah Wajib. Zakat hukumnya wajib bagi muslim yang telah memenuhi syarat (nisab dan haul). Meninggalkannya termasuk dosa besar, karena zakat adalah rukun Islam." }
   ],
   3: [
-    { t: "Zakat hasil pertanian yang diairi air hujan (tadah hujan) kadar zakatnya adalah...", o: ["5%","10%","2,5%","20%"], k: "10%", e: "Pertanian tadah hujan zakatnya 10%." },
-    { t: "Zakat hasil pertanian yang menggunakan irigasi berbayar kadar zakatnya adalah...", o: ["10%","5%","2,5%","15%"], k: "5%", e: "Jika menggunakan irigasi berbayar, zakatnya 5%." },
-    { t: "Zakat atas barang temuan (rikaz) kadar zakatnya adalah...", o: ["2,5%","10%","20%","5%"], k: "20%", e: "Rikaz dikenakan 20% (seperlima), tanpa menunggu haul." },
-    { t: "Masa haul untuk zakat harta dihitung berdasarkan...", o: ["1 tahun Masehi","1 tahun Hijriah","12 bulan Masehi","2 tahun"], k: "1 tahun Hijriah", e: "Haul memakai kalender Hijriah (±354 hari)." },
-    { t: "Seseorang memiliki emas 90 gram selama 1 tahun. Zakat maal yang wajib ia keluarkan adalah...", o: ["2 gram","2,25 gram","3 gram","4,5 gram"], k: "2,25 gram", e: "2,5% × 90 = 2,25 gram emas." },
-    { t: "Golongan 'Ibnu Sabil' yang berhak menerima zakat adalah...", o: ["Orang yang berutang","Musafir yang kehabisan bekal","Panitia zakat","Orang kaya yang terlilit utang"], k: "Musafir yang kehabisan bekal", e: "Ibnu sabil = musafir yang terputus perjalanan/bekal." },
-    { t: "Waktu paling utama (afdhal) membayar zakat fitrah adalah...", o: ["Setelah shalat Idul Fitri","Sebelum shalat Idul Fitri","Awal Ramadhan","Bebas kapan saja"], k: "Sebelum shalat Idul Fitri", e: "Sunnah ditunaikan sebelum shalat Idul Fitri." },
-    { t: "Berbeda dengan zakat maal, zakat fitrah diwajibkan terkait dengan...", o: ["Mencapai haul","Kedatangan Idul Fitri/Ramadhan","Memiliki emas","Penghasilan tetap"], k: "Kedatangan Idul Fitri/Ramadhan", e: "Zakat fitrah terkait akhir Ramadhan menjelang Idul Fitri." },
-    { t: "Salah satu golongan asnaf penerima zakat selain fakir dan miskin adalah...", o: ["Fisabilillah","Muzakki","Amil dari keluarga sendiri","Tetangga kaya"], k: "Fisabilillah", e: "Asnaf antara lain fisabilillah (pejuang di jalan Allah)." },
-    { t: "Zakat atas harta perniagaan/dagang dikeluarkan sebesar...", o: ["2,5%","5%","10%","20%"], k: "2,5%", e: "Zakat perniagaan: 2,5% dari nilai dagangan setelah mencapai nisab & haul." }
+    { t: "Zakat hasil pertanian yang diairi air hujan (tadah hujan) kadar zakatnya adalah...", o: ["5%","10%","2,5%","20%"], k: "10%", e: "Jawaban yang benar adalah 10%. Jika tanaman diairi dengan air hujan secara alami (tadah hujan), zakatnya 10%. Ini sesuai hadits Nabi, karena tidak ada biaya irigasi, sehingga kadar zakatnya lebih besar." },
+    { t: "Zakat hasil pertanian yang menggunakan irigasi berbayar kadar zakatnya adalah...", o: ["10%","5%","2,5%","15%"], k: "5%", e: "Jawaban yang benar adalah 5%. Jika pertanian menggunakan irigasi yang memerlukan biaya, kadar zakatnya 5% karena ada pengurangan biaya pengairan. Ini sejalan dengan kaidah syariat tentang zakat pertanian." },
+    { t: "Zakat atas barang temuan (rikaz) kadar zakatnya adalah...", o: ["2,5%","10%","20%","5%"], k: "20%", e: "Jawaban yang benar adalah 20%. Rikaz (harta terpendam/barang temuan) dikenakan zakat 20% (seperlima) dan tidak menunggu haul, karena ia diperoleh tanpa usaha yang bersifat tambahan." },
+    { t: "Masa haul untuk zakat harta dihitung berdasarkan...", o: ["1 tahun Masehi","1 tahun Hijriah","12 bulan Masehi","2 tahun"], k: "1 tahun Hijriah", e: "Jawaban yang benar adalah 1 tahun Hijriah. Masa haul zakat harta dihitung berdasarkan kalender Hijriah (±354 hari), bukan Masehi. Ini sesuai ketentuan syariat yang menggunakan perhitungan tahun Hijriah." },
+    { t: "Seseorang memiliki emas 90 gram selama 1 tahun. Zakat maal yang wajib ia keluarkan adalah...", o: ["2 gram","2,25 gram","3 gram","4,5 gram"], k: "2,25 gram", e: "Jawaban yang benar adalah 2,25 gram. Karena 90 gram melebihi nisab (85 gram) dan telah haul, zakat yang wajib adalah 2,5% × 90 gram = 2,25 gram emas. Ini menunjukkan penerapan kadar zakat maal." },
+    { t: "Golongan 'Ibnu Sabil' yang berhak menerima zakat adalah...", o: ["Orang yang berutang","Musafir yang kehabisan bekal","Panitia zakat","Orang kaya yang terlilit utang"], k: "Musafir yang kehabisan bekal", e: "Jawaban yang benar adalah Musafir yang kehabisan bekal. Ibnu sabil adalah musafir yang terputus perjalanan atau bekalnya di perjalanan, bukan orang yang berutang. Mereka berhak menerima zakat sebagai salah satu asnaf." },
+    { t: "Waktu paling utama (afdhal) membayar zakat fitrah adalah...", o: ["Setelah shalat Idul Fitri","Sebelum shalat Idul Fitri","Awal Ramadhan","Bebas kapan saja"], k: "Sebelum shalat Idul Fitri", e: "Jawaban yang benar adalah Sebelum shalat Idul Fitri. Waktu paling utama membayar zakat fitrah adalah di pagi hari sebelum shalat Idul Fitri. Jika dibayar setelah shalat, ia hanya terhitung sedekah biasa, bukan zakat fitrah." },
+    { t: "Berbeda dengan zakat maal, zakat fitrah diwajibkan terkait dengan...", o: ["Mencapai haul","Kedatangan Idul Fitri/Ramadhan","Memiliki emas","Penghasilan tetap"], k: "Kedatangan Idul Fitri/Ramadhan", e: "Jawaban yang benar adalah Kedatangan Idul Fitri/Ramadhan. Zakat fitrah diwajibkan terkait dengan berakhirnya Ramadhan menjelang Idul Fitri, bukan berdasarkan nisab dan haul seperti zakat maal. Ini yang membedakan keduanya." },
+    { t: "Salah satu golongan asnaf penerima zakat selain fakir dan miskin adalah...", o: ["Fisabilillah","Muzakki","Amil dari keluarga sendiri","Tetangga kaya"], k: "Fisabilillah", e: "Jawaban yang benar adalah Fisabilillah. Fisabilillah adalah orang yang berjuang di jalan Allah dan termasuk delapan asnaf penerima zakat. Muzakki tidak berhak menerima, dan amil harus dari orang yang sah mengelolanya." },
+    { t: "Zakat atas harta perniagaan/dagang dikeluarkan sebesar...", o: ["2,5%","5%","10%","20%"], k: "2,5%", e: "Jawaban yang benar adalah 2,5%. Zakat perniagaan dikeluarkan 2,5% dari nilai barang dagangan (aset usaha) setelah mencapai nisab dan haul satu tahun. Ini mengikuti ketentuan zakat maal pada umumnya." }
   ]
 };
 
@@ -232,11 +270,45 @@ function acak(arr) {
 function $id(id) { return document.getElementById(id); }
 
 // ============ MULAI ============
+let selectedLevel = 1;
+
+const LEVEL_META = {
+    1: { label: 'Mudah', badge: 'LEVEL 1 • MUDAH' },
+    2: { label: 'Sedang', badge: 'LEVEL 2 • SEDANG' },
+    3: { label: 'Sulit', badge: 'LEVEL 3 • SULIT' },
+};
+
+// Tampilan 1 → Tampilan 2: pilih level, tampilkan briefing
+function showBriefing(level) {
+    selectedLevel = level;
+    const meta = LEVEL_META[level] || LEVEL_META[1];
+    $id('qStart').classList.add('hidden');
+    $id('qBriefing').classList.remove('hidden');
+    $id('briefingBadge').textContent = meta.badge;
+    $id('briefingTitle').textContent = 'Siap Menguji Pemahamanmu di Level ' + level + '?';
+    $id('briefingLevelName').textContent = meta.label;
+    $id('briefingStartBtn').innerHTML = '<i class="fa-solid fa-play"></i> Mulai Kuis Level ' + level + ' →';
+}
+
+// Tampilan 2 → Tampilan 1: kembali ke pilih level
+function showLevelSelect() {
+    $id('qBriefing').classList.add('hidden');
+    $id('qStart').classList.remove('hidden');
+}
+
+// Tombol keluar saat mengerjakan soal: reset progres → kembali ke briefing level
+function keluarKuis() {
+    idx = 0; skor = 0; review = []; sudahJawab = false;
+    $id('qGame').classList.add('hidden');
+    $id('qBriefing').classList.remove('hidden');
+}
+
 function kuisStart(level) {
     const bank = KUIS_SOAL[level] || KUIS_SOAL[1];
     soalAktif = acak(bank).map(q => ({ ...q, o: acak(q.o) }));
     idx = 0; skor = 0; review = [];
     $id('qStart').classList.add('hidden');
+    $id('qBriefing').classList.add('hidden');
     $id('qEnd').classList.add('hidden');
     $id('qGame').classList.remove('hidden');
     $id('qCounter').textContent = '1/' + soalAktif.length;
@@ -382,11 +454,20 @@ function rayakanConfetti() {
     }, durasi);
 }
 
-// Kembali ke layar pilih level
+// Kembali ke layar pilih level (dari hasil akhir)
 function kembaliKeMenu() {
     $id('qEnd').classList.add('hidden');
     $id('qGame').classList.add('hidden');
+    $id('qBriefing').classList.add('hidden');
     $id('qStart').classList.remove('hidden');
 }
+
+// Inisialisasi: default ke Tampilan 1 (pilih level)
+document.addEventListener('DOMContentLoaded', function () {
+    $id('qStart').classList.remove('hidden');
+    $id('qBriefing').classList.add('hidden');
+    $id('qGame').classList.add('hidden');
+    $id('qEnd').classList.add('hidden');
+});
 </script>
 @endsection

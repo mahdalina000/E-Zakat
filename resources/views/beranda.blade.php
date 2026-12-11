@@ -34,10 +34,8 @@
     body > div > div[class*="amber"],
     body > div > div[class*="yellow"],
     body > div > div[class*="earth"],
-    [class*="bg-amber"],
     [class*="bg-yellow-500"],
     [class*="bg-earth/"],
-    [class*="from-amber"],
     [class*="from-yellow"] {
         display: none !important;
         opacity: 0 !important;
@@ -353,21 +351,21 @@
         </div>
 
         {{-- BANNER AJAKAN KUIS ZAKAT --}}
-        <a href="{{ url('/kuis-zakat') }}" class="group block shrink-0 anim-smooth delay-4 eze-up bg-gradient-to-br from-olive via-olive to-olive2 text-white rounded-3xl p-5 sm:p-6 relative overflow-hidden shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl active:scale-95">
+        <div class="block shrink-0 anim-smooth delay-4 eze-up bg-gradient-to-br from-olive via-olive to-olive2 text-white rounded-3xl p-5 sm:p-6 relative overflow-hidden border border-transparent shadow-lg">
             <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-gold2/20 pointer-events-none z-0"></div>
             <div class="absolute right-10 bottom-0 text-white/10 text-6xl pointer-events-none z-0"><i class="fa-solid fa-circle-question"></i></div>
-            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
                 <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-12 h-12 shrink-0 bg-gold2 text-oliveDark rounded-2xl flex items-center justify-center text-xl shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-medal"></i></div>
+                    <div class="w-12 h-12 shrink-0 bg-gold2 text-oliveDark rounded-2xl flex items-center justify-center text-xl shadow-md"><i class="fa-solid fa-medal"></i></div>
                     <div class="min-w-0">
                         <div class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-gold2">{{ __('Coba Asah Pengetahuanmu') }}</div>
                         <div class="font-black text-base sm:text-lg mt-0.5">{{ __('Kuis Zakat Interaktif') }}</div>
                         <div class="text-xs text-cream/85 mt-0.5">{{ __('10 soal pilihan ganda. Ketahui seberapa paham kamu tentang zakat!') }}</div>
                     </div>
                 </div>
-                <span class="inline-flex items-center gap-2 shrink-0 relative z-20 bg-amber-400 hover:bg-amber-300 text-emerald-950 text-base font-bold px-7 py-3.5 rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95"><i class="fa-solid fa-play w-5 h-5"></i> {{ __('Mulai Kuis →') }}</span>
+                <a href="{{ url('/kuis-zakat') }}" class="inline-flex items-center gap-2 shrink-0 relative z-20 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-amber-500/25 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-play w-5 h-5"></i> {{ __('Mulai Kuis →') }}</a>
             </div>
-        </a>
+        </div>
 
         <!-- BANNER UCAPAN SELAMAT HARI RAYA & PENGINGAT ZAKAT -->
         <section class="shrink-0 anim-smooth delay-5 eze-up mt-6">
