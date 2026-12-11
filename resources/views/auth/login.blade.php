@@ -270,6 +270,34 @@
         .neu-container.right-panel-active .sign-up-container { display: block; transform: none; }
         .overlay-container { display: none !important; }
     }
+
+    /* Lapisan pratinjau beranda penuh layar saat keluar dari /login.
+       Muncul HANYA saat click "← Kembali ke beranda", bukan saat hover. */
+    .zy-back-home-preview {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        opacity: 1;
+        background: #F0EBDF;
+        overflow: hidden;
+        display: none;
+    }
+    body.dark-mode .zy-back-home-preview { background: #14261C; }
+    .zy-back-home-preview.open { display: block; }
+    .zy-bh-shim {
+        border-radius: 18px;
+        background: linear-gradient(90deg, rgba(0,0,0,.05) 25%, rgba(255,255,255,.7) 50%, rgba(0,0,0,.05) 75%);
+        background-size: 200% 100%;
+        animation: zyBhShim 1.2s ease infinite;
+    }
+    body.dark-mode .zy-bh-shim {
+        background: linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.05) 75%);
+        background-size: 200% 100%;
+    }
+    @keyframes zyBhShim {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
 </style>
 @endsection
 
@@ -372,7 +400,7 @@
             </div>
 
             <div class="pb-3 px-5 sm:px-6">
-                <a href="{{ route('beranda') }}" class="text-[10px] text-olive/70 hover:text-oliveDark font-semibold transition flex items-center gap-1">
+                <a href="{{ route('beranda') }}" class="js-back-home text-[10px] text-olive/70 hover:text-oliveDark font-semibold transition flex items-center gap-1">
                     <i class="fa-solid fa-arrow-left text-[9px]"></i> {{ __('Kembali ke beranda') }}
                 </a>
                 <button type="button" id="mobGoRegister" class="sm:hidden mt-2 text-[10px] text-olive font-semibold underline inline-flex items-center gap-1">
@@ -445,7 +473,7 @@
             </div>
 
             <div class="pb-3">
-                <a href="{{ route('beranda') }}" class="text-[10px] text-olive/70 hover:text-oliveDark font-semibold transition flex items-center gap-1">
+                <a href="{{ route('beranda') }}" class="js-back-home text-[10px] text-olive/70 hover:text-oliveDark font-semibold transition flex items-center gap-1">
                     <i class="fa-solid fa-arrow-left text-[9px]"></i> {{ __('Kembali ke beranda') }}
                 </a>
                 <button type="button" id="mobGoLogin" class="sm:hidden mt-2 text-[10px] text-olive font-semibold underline inline-flex items-center gap-1">
@@ -597,6 +625,42 @@ document.addEventListener('DOMContentLoaded', () => {
     @if(old('is_register'))
         if (container) container.classList.add('right-panel-active');
     @endif
+
+    // Tombol "← Kembali ke beranda": sembunyikan kartu form (display:none)
+    // lalu tampilkan lapisan pratinjau beranda penuh layar (z-50, opacity-100)
+    // sebelum redirect ke /beranda. Tidak ada preview saat hover.
+    function showBackHomePreview(href) {
+        var authContainer = document.getElementById('authContainer');
+        if (authContainer) authContainer.style.display = 'none';
+        var ov = document.getElementById('zy-back-home-preview');
+        if (!ov) {
+            ov = document.createElement('div');
+            ov.id = 'zy-back-home-preview';
+            ov.className = 'zy-back-home-preview';
+            ov.innerHTML =
+                '<div style="width:100%;padding:24px 32px;height:100vh;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;">' +
+                '  <div class="zy-bh-shim" style="height:200px;flex:0 0 auto;"></div>' +
+                '  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:0 0 auto;">' +
+                '    <div class="zy-bh-shim" style="height:150px;"></div>' +
+                '    <div class="zy-bh-shim" style="height:150px;"></div>' +
+                '    <div class="zy-bh-shim" style="height:150px;"></div>' +
+                '  </div>' +
+                '  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;flex:1 1 auto;">' +
+                '    <div class="zy-bh-shim" style="height:100%;"></div>' +
+                '    <div class="zy-bh-shim" style="height:100%;"></div>' +
+                '  </div>' +
+                '</div>';
+            document.body.appendChild(ov);
+        }
+        ov.classList.add('open');
+        setTimeout(function () { window.location.href = href; }, 650);
+    }
+    document.querySelectorAll('.js-back-home').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            showBackHomePreview(link.getAttribute('href'));
+        });
+    });
 });
 </script>
 <script>

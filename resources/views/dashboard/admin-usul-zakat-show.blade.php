@@ -74,7 +74,13 @@
                 {{ __('Tandai Lokasi') }}
             </h3>
             <p class="text-[11px] text-olive/60 dark:text-white/60 mb-3">{{ __('Klik peta untuk menandai titik lokasi warga. Lokasi ini yang akan muncul di peta penyaluran setelah diverifikasi.') }}</p>
-            <div class="vz-map" id="verifyMap"></div>
+            <div class="relative">
+                <div class="vz-map" id="verifyMap"></div>
+                <div class="absolute top-2 right-2 z-[500] flex gap-1 text-[11px] shadow-sm" id="vzLayerCtrl">
+                    <button type="button" id="vzBtnStreet" class="px-3 py-1.5 bg-white text-olive rounded-l-xl">Jalan</button>
+                    <button type="button" id="vzBtnSat" class="px-3 py-1.5 bg-cream text-olive/60 rounded-r-xl">Satelit</button>
+                </div>
+            </div>
             <p class="text-[10px] text-olive/50 dark:text-white/50 mt-1" id="vzHint">{{ $proposal->latitude && $proposal->longitude ? __('Koordinat sudah tercatat — klik untuk menyesuaikan.') : __('Klik peta untuk menandai titik lokasi.') }}</p>
         </div>
     </div>
@@ -127,21 +133,41 @@ window.ezOnReady(function () {
     };
 
     var map = L.map(mapEl).setView(cityCenter, 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    var streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap'
     }).addTo(map);
+    var satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: '&copy; Esri'
+    });
 
     var marker = null;
     function setMarker(lat, lng, zoom) {
         if (marker) map.removeLayer(marker);
-        marker = L.marker([lat, lng]).addTo(map);
+        marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+        marker.on('dragend', function () {
+            var p = marker.getLatLng();
+            setMarker(p.lat, p.lng, map.getZoom());
+        });
         latInput.value = lat.toFixed(7);
         lngInput.value = lng.toFixed(7);
         hint.textContent = 'Koordinat: ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
-        map.setView([lat, lng], zoom || 15);
+        map.flyTo([lat, lng], zoom || 17, { duration: 0.6 });
     }
     map.on('click', function (e) { setMarker(e.latlng.lat, e.latlng.lng); });
+
+    // Toggle Jalan ⇄ Satelit
+    var btnSt = document.getElementById('vzBtnStreet');
+    var btnSat = document.getElementById('vzBtnSat');
+    if (btnSt && btnSat) {
+        function setLayer(sat) {
+            if (sat) { map.removeLayer(streetLayer); satLayer.addTo(map); btnSat.className = 'px-3 py-1.5 bg-white text-olive'; btnSt.className = 'px-3 py-1.5 bg-cream text-olive/60'; }
+            else { map.removeLayer(satLayer); streetLayer.addTo(map); btnSt.className = 'px-3 py-1.5 bg-white text-olive'; btnSat.className = 'px-3 py-1.5 bg-cream text-olive/60'; }
+        }
+        btnSt.addEventListener('click', function () { setLayer(false); });
+        btnSat.addEventListener('click', function () { setLayer(true); });
+    }
 
     var address = @json($proposal->address ?? '');
     var kel = @json($proposal->kelurahan ?? '');
@@ -153,7 +179,7 @@ window.ezOnReady(function () {
         return;
     }
 
-    // 2) Auto-geocoding alamat warga (Nominatim/OSM) → 3) fallback kecamatan → 4) kota
+    // 2) Auto-geocoding alamat warga (route server + fallback bertingkat)
     var placedFallback = false;
     function placeFallback() {
         if (placedFallback) return;
@@ -162,23 +188,24 @@ window.ezOnReady(function () {
         var fb = kecamatanFallback[key] || cityCenter;
         setMarker(fb[0], fb[1], 13);
         hint.textContent = 'Lokasi diperkirakan dari ' + (kec || 'kota Banjarbaru') + ' — klik peta untuk menyesuaikan';
+        latInput.value = fb[0].toFixed(7);
+        lngInput.value = fb[1].toFixed(7);
     }
 
-    var query = [address, kel, kec, 'Banjarbaru', 'Kalimantan Selatan', 'Indonesia']
-        .filter(Boolean).join(', ');
-
-    if (query) {
+    if (address || kel || kec) {
         var ctrl = new AbortController();
-        var timer = setTimeout(function () { ctrl.abort(); }, 6000);
-        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query), {
-            headers: { 'Accept-Language': 'id' },
+        var timer = setTimeout(function () { ctrl.abort(); }, 8000);
+        fetch('{{ route("admin.locations.geocode") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            body: JSON.stringify({ address: address, kelurahan: kel, kecamatan: kec }),
             signal: ctrl.signal
         })
             .then(function (r) { return r.json(); })
-            .then(function (data) {
+            .then(function (j) {
                 clearTimeout(timer);
-                if (data && data.length && data[0].lat && data[0].lon) {
-                    setMarker(parseFloat(data[0].lat), parseFloat(data[0].lon), 15);
+                if (j.ok) {
+                    setMarker(parseFloat(j.lat), parseFloat(j.lng), 17);
                 } else {
                     placeFallback();
                 }
