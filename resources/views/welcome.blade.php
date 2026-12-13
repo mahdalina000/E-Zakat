@@ -461,7 +461,11 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
     }
     function next(){idx=(idx+1)%hadiths.length;render();}
     function prev(){idx=(idx-1+hadiths.length)%hadiths.length;render();}
-    function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(!paused)next();},3000);}
+    // Ekspos next untuk koordinasi audio auto-play
+    window.__hadithNext = next;
+    window.__hadithAudioActive = false;
+    // Timer fallback (dipakai jika audio tidak aktif / gagal). 6 detik sebagai pengaman.
+    function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(!paused&&!window.__hadithAudioActive)next();},6000);}
     hadiths.forEach((_,i)=>{const b=document.createElement('button');b.addEventListener('click',()=>{idx=i;render();startTimer();});dots.appendChild(b);});
     document.getElementById('nextBtn')?.addEventListener('click',()=>{next();startTimer();});
     document.getElementById('prevBtn')?.addEventListener('click',()=>{prev();startTimer();});
@@ -508,9 +512,17 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
         }
 
         let audioEl = null;
+        let audioAdvanceTimer = null;
+
+        // Hentikan timer jeda & reset flag audio
+        function clearAudioAdvance() {
+            if (audioAdvanceTimer) { clearTimeout(audioAdvanceTimer); audioAdvanceTimer = null; }
+            window.__hadithAudioActive = false;
+        }
 
         function speakHadith(){
             synth.cancel();
+            clearAudioAdvance();
             if(audioEl){ audioEl.pause(); audioEl = null; }
 
             const h = hadiths[idx];
@@ -523,15 +535,29 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
                 const a = new Audio(audioSrc);
                 audioEl = a;
                 a.preload = 'metadata';
+                window.__hadithAudioActive = true;
                 a.play().then(() => {
                     speaking = true;
                     showStop();
                 }).catch(() => {
                     audioEl = null;
+                    clearAudioAdvance();
                     speakViaSpeech();
                 });
-                a.addEventListener('ended', () => { speaking = false; audioEl = null; resetIcon(); });
-                a.addEventListener('error', () => { audioEl = null; speakViaSpeech(); });
+                a.addEventListener('ended', () => {
+                    speaking = false; audioEl = null; resetIcon();
+                    // Selesai audio -> jeda 3 detik -> slide berikutnya (jika autoplay aktif)
+                    window.__hadithAudioActive = false;
+                    if (!paused) {
+                        audioAdvanceTimer = setTimeout(() => {
+                            if (typeof window.__hadithNext === 'function' && !paused) {
+                                window.__hadithNext();
+                                speakHadith();
+                            }
+                        }, 3000);
+                    }
+                });
+                a.addEventListener('error', () => { audioEl = null; clearAudioAdvance(); speakViaSpeech(); });
             };
 
             const speakViaSpeech = () => {
@@ -543,10 +569,22 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
                 uId.rate = 0.95;
                 uId.pitch = 1.0;
                 uId.volume = 1.0;
-                uId.onend = () => { speaking = false; resetIcon(); };
-                uId.onerror = () => { speaking = false; resetIcon(); };
+                uId.onend = () => {
+                    speaking = false; resetIcon();
+                    window.__hadithAudioActive = false;
+                    if (!paused) {
+                        audioAdvanceTimer = setTimeout(() => {
+                            if (typeof window.__hadithNext === 'function' && !paused) {
+                                window.__hadithNext();
+                                speakHadith();
+                            }
+                        }, 3000);
+                    }
+                };
+                uId.onerror = () => { speaking = false; resetIcon(); clearAudioAdvance(); };
                 synth.speak(uId);
                 speaking = true;
+                window.__hadithAudioActive = true;
                 showStop();
             };
 
@@ -560,6 +598,7 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
         speakBtn.addEventListener('click', () => {
             if(speaking){
                 synth.cancel();
+                clearAudioAdvance();
                 if(audioEl){ audioEl.pause(); audioEl = null; }
                 speaking = false;
                 resetIcon();
@@ -570,15 +609,17 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
 
         // Berhenti saat pindah hadis (next/prev/dots/keyboard)
         const stopAll = () => {
+            clearAudioAdvance();
             if(speaking){ synth.cancel(); if(audioEl){ audioEl.pause(); audioEl = null; } speaking = false; resetIcon(); }
         };
         document.getElementById('nextBtn')?.addEventListener('click', stopAll);
         document.getElementById('prevBtn')?.addEventListener('click', stopAll);
         document.getElementById('dots')?.addEventListener('click', stopAll);
+        document.getElementById('pauseBtn')?.addEventListener('click', stopAll);
         document.addEventListener('keydown', e => {
             if(e.key === 'ArrowRight' || e.key === 'ArrowLeft') stopAll();
         });
-        window.addEventListener('pagehide', () => synth.cancel());
+        window.addEventListener('pagehide', () => { clearAudioAdvance(); synth.cancel(); });
     })();
 
     </script>

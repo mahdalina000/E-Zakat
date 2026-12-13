@@ -84,17 +84,17 @@
                     <button type="button" onclick="showBriefing(1)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-seedling"></i></div>
                         <div class="font-black text-sm">Level 1</div>
-                        <div class="text-[10px] opacity-70 mt-0.5">Mudah · 10 Soal</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">{{ __('Mudah') }} · {{ __('10 Soal') }}</div>
                     </button>
                     <button type="button" onclick="showBriefing(2)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-book-open"></i></div>
                         <div class="font-black text-sm">Level 2</div>
-                        <div class="text-[10px] opacity-70 mt-0.5">Sedang · 10 Soal</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">{{ __('Sedang') }} · {{ __('10 Soal') }}</div>
                     </button>
                     <button type="button" onclick="showBriefing(3)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-star"></i></div>
                         <div class="font-black text-sm">Level 3</div>
-                        <div class="text-[10px] opacity-70 mt-0.5">Sulit · 10 Soal</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">{{ __('Sulit') }} · {{ __('10 Soal') }}</div>
                     </button>
                 </div>
 
@@ -120,12 +120,12 @@
                 {{-- 2 kotak info singkat --}}
                 <div class="grid grid-cols-2 gap-4 mt-7 max-w-md mx-auto">
                     <div class="rounded-xl bg-white/5 border border-white/10 p-3">
-                        <div class="font-black text-oliveDark text-base">10 Soal</div>
-                        <div class="text-[10px] text-olive/60 mt-0.5">Pilihan Ganda</div>
+                        <div class="font-black text-oliveDark text-base">{{ __('10 Soal') }}</div>
+                        <div class="text-[10px] text-olive/60 mt-0.5">{{ __('Pilihan Ganda') }}</div>
                     </div>
                     <div id="briefingLevel" class="rounded-xl bg-white/5 border border-white/10 p-3">
                         <div id="briefingLevelName" class="font-black text-oliveDark text-sm"></div>
-                        <div class="text-[10px] text-olive/60 mt-0.5">Tingkat Kesulitan</div>
+                        <div class="text-[10px] text-olive/60 mt-0.5">{{ __('Tingkat Kesulitan') }}</div>
                     </div>
                 </div>
 
@@ -167,7 +167,7 @@
             <div id="qEndIcon" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl ring-4 ring-amber-400/30 bg-gradient-to-br from-amber-400 to-yellow-600 text-emerald-950 shadow-lg shadow-amber-500/30 mb-5"></div>
 
             {{-- Predikat — lencana pill emas (kontras light/dark, dikontrol JS) --}}
-            <div class="inline-flex items-center gap-2 bg-gold/15 border border-gold/40 font-extrabold text-[10px] tracking-[0.2em] px-4 py-1.5 rounded-full mb-3" id="qPredikatWrap">PREDIKAT: <span id="qPredikat"></span></div>
+            <div class="inline-flex items-center gap-2 bg-gold/15 border border-gold/40 font-extrabold text-[10px] tracking-[0.2em] px-4 py-1.5 rounded-full mb-3" id="qPredikatWrap">{{ __('PREDIKAT') }}: <span id="qPredikat"></span></div>
 
             {{-- Badge ucapan khusus skor tinggi --}}
             <div id="qCongrats" class="hidden mt-3 inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 text-emerald-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg shadow-amber-500/30 kuis-congrats">MasyaAllah, Luar Biasa! 🎉</div>
@@ -179,15 +179,15 @@
             {{-- 3 kotak statistik --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
                 <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Benar</div>
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{{ __('Benar') }}</div>
                     <div id="qStatBenar" class="font-black text-2xl text-emerald-700 dark:text-emerald-400 mt-1"></div>
                 </div>
                 <div class="rounded-2xl bg-rose-500/10 border border-rose-400/30 p-3">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Salah</div>
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">{{ __('Salah') }}</div>
                     <div id="qStatSalah" class="font-black text-2xl text-rose-600 dark:text-rose-400 mt-1"></div>
                 </div>
                 <div class="rounded-2xl bg-gold/15 border border-gold/40 p-3">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-gold kuis-akurasi">Akurasi</div>
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-gold kuis-akurasi">{{ __('Akurasi') }}</div>
                     <div id="qStatAkurasi" class="font-black text-2xl mt-1 kuis-akurasi"></div>
                 </div>
             </div>
@@ -211,6 +211,37 @@
 
 @section('scripts')
 <script>
+// ============ TERJEMAHAN UI (sinkron dengan bahasa aktif) ============
+const I18N = {
+    easy: @json(__('Mudah')),
+    medium: @json(__('Sedang')),
+    hard: @json(__('Sulit')),
+    questions: @json(__('10 Soal')),
+    choice: @json(__('Pilihan Ganda')),
+    difficulty: @json(__('Tingkat Kesulitan')),
+    predicate: @json(__('PREDIKAT')),
+    correct: @json(__('Benar')),
+    wrong: @json(__('Salah')),
+    accuracy: @json(__('Akurasi')),
+    next: @json(__('Lanjut')),
+    start: @json(__('Mulai Kuis')),
+    changeLevel: @json(__('Ganti Level')),
+    chooseLevel: @json(__('Pilih Level')),
+    finalResult: @json(__('Hasil Akhir')),
+    review: @json(__('Ulasan Jawaban')),
+    logout: @json(__('Logout')),
+    correctFeedback: @json(__('Tepat!')),
+    wrongFeedback: @json(__('Belum tepat.')),
+    of: @json(__('dari')),
+    readyAt: @json(__('Siap Menguji Pemahamanmu di Level')),
+    startLevel: @json(__('Mulai Kuis Level')),
+    predExpert: @json(__('Ahli Zakat')),
+    predGreat: @json(__('Pemahaman Sangat Baik')),
+    predGood: @json(__('Pemahaman Baik')),
+    predEnough: @json(__('Cukup — Terus Belajar')),
+    predRead: @json(__('Perlu Baca Panduan Dulu')),
+};
+
 // ============ DATA SOAL (3 level × 10 soal, kunci & pembahasan lengkap) ============
 const KUIS_SOAL = {
   1: [
@@ -273,9 +304,9 @@ function $id(id) { return document.getElementById(id); }
 let selectedLevel = 1;
 
 const LEVEL_META = {
-    1: { label: 'Mudah', badge: 'LEVEL 1 • MUDAH' },
-    2: { label: 'Sedang', badge: 'LEVEL 2 • SEDANG' },
-    3: { label: 'Sulit', badge: 'LEVEL 3 • SULIT' },
+    1: { label: I18N.easy, badge: 'LEVEL 1 • ' + I18N.easy.toUpperCase() },
+    2: { label: I18N.medium, badge: 'LEVEL 2 • ' + I18N.medium.toUpperCase() },
+    3: { label: I18N.hard, badge: 'LEVEL 3 • ' + I18N.hard.toUpperCase() },
 };
 
 // Tampilan 1 → Tampilan 2: pilih level, tampilkan briefing
@@ -285,9 +316,9 @@ function showBriefing(level) {
     $id('qStart').classList.add('hidden');
     $id('qBriefing').classList.remove('hidden');
     $id('briefingBadge').textContent = meta.badge;
-    $id('briefingTitle').textContent = 'Siap Menguji Pemahamanmu di Level ' + level + '?';
+    $id('briefingTitle').textContent = I18N.readyAt + ' ' + level + '?';
     $id('briefingLevelName').textContent = meta.label;
-    $id('briefingStartBtn').innerHTML = '<i class="fa-solid fa-play"></i> Mulai Kuis Level ' + level + ' →';
+    $id('briefingStartBtn').innerHTML = '<i class="fa-solid fa-play"></i> ' + I18N.startLevel + ' ' + level + ' →';
 }
 
 // Tampilan 2 → Tampilan 1: kembali ke pilih level
@@ -353,7 +384,7 @@ function pilihJawaban(q, pilihanTeks, btn) {
     $id('qFeedback').innerHTML =
         '<div class="flex items-start gap-2.5">' +
         '<i class="fa-solid ' + (benar ? 'fa-circle-check' : 'fa-circle-xmark') + ' mt-0.5"></i>' +
-        '<div><div class="font-bold">' + (benar ? 'Benar!' : 'Belum tepat.') + '</div>' +
+        '<div><div class="font-bold">' + (benar ? I18N.correctFeedback : I18N.wrongFeedback) + '</div>' +
         '<div class="mt-0.5 opacity-90">' + q.e + '</div></div></div>';
 
     tombol.forEach(b => b.disabled = true);
@@ -362,7 +393,7 @@ function pilihJawaban(q, pilihanTeks, btn) {
     if (idx < soalAktif.length - 1) {
         const lanjut = $id('qNextBtn');
         lanjut.classList.remove('hidden');
-        lanjut.innerHTML = 'Lanjut <i class="fa-solid fa-arrow-right text-xs"></i>';
+        lanjut.innerHTML = I18N.next + ' <i class="fa-solid fa-arrow-right text-xs"></i>';
     } else {
         const lanjut = $id('qNextBtn');
         lanjut.classList.remove('hidden');
@@ -382,11 +413,11 @@ function kuisNext() {
 // ============ HASIL AKHIR ============
 function predikat(n, total) {
     const pct = (n / total) * 100;
-    if (pct === 100) return { label: 'Ahli Zakat', icon: 'fa-star' };
-    if (pct >= 80) return { label: 'Pemahaman Sangat Baik', icon: 'fa-medal' };
-    if (pct >= 60) return { label: 'Pemahaman Baik', icon: 'fa-trophy' };
-    if (pct >= 40) return { label: 'Cukup — Terus Belajar', icon: 'fa-book-open' };
-    return { label: 'Perlu Baca Panduan Dulu', icon: 'fa-seedling' };
+    if (pct === 100) return { label: I18N.predExpert, icon: 'fa-star' };
+    if (pct >= 80) return { label: I18N.predGreat, icon: 'fa-medal' };
+    if (pct >= 60) return { label: I18N.predGood, icon: 'fa-trophy' };
+    if (pct >= 40) return { label: I18N.predEnough, icon: 'fa-book-open' };
+    return { label: I18N.predRead, icon: 'fa-seedling' };
 }
 
 function tampilkanHasil() {
@@ -407,7 +438,7 @@ function tampilkanHasil() {
     $id('qEndIcon').innerHTML = '<i class="fa-solid ' + p.icon + '"></i>';
     $id('qPredikat').textContent = p.label;
     $id('qScore').textContent = skor + ' / ' + total;
-    $id('qScoreSub').textContent = 'Benar ' + skor + ' dari ' + total + ' soal';
+    $id('qScoreSub').textContent = I18N.correct + ' ' + skor + ' ' + I18N.of + ' ' + total + ' ' + I18N.questions.toLowerCase();
     $id('qStatBenar').textContent = skor;
     $id('qStatSalah').textContent = salah;
     $id('qStatAkurasi').textContent = pct + '%';

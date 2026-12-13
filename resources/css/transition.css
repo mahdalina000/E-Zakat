@@ -287,13 +287,37 @@ body.dark-mode .zy-skeleton-line {
     border-radius: 1rem;
 }
 
+/* Template Kuis: badge level + 3 kartu level + tombol mulai */
+.zy-skel-kuis-badge {
+    height: 40px;
+    width: 60%;
+    max-width: 320px;
+    margin: 0 auto 20px;
+    border-radius: 9999px;
+}
+.zy-skel-kuis-level {
+    min-height: 190px;
+    border-radius: 1.25rem;
+}
+.zy-skel-kuis-btn {
+    height: 56px;
+    width: 70%;
+    max-width: 360px;
+    margin: 24px auto 0;
+    border-radius: 9999px;
+}
+.zy-skel-grid .zy-skeleton-card.zy-skel-kuis-level {
+    min-height: 190px;
+}
+
 /* Memanjangkan bagian bawah penuh sampai tepi bawah layar (tanpa ruang kosong) */
 .zy-skel-grid,
 .zy-skel-cols,
 .zy-skel-table,
 .zy-skel-choice4,
 .zy-skel-choice2,
-.zy-skel-guide-row {
+.zy-skel-guide-row,
+.zy-skel-kuis-level {
     flex: 1;
 }
 @keyframes zyShimmer {

@@ -127,33 +127,32 @@
 
     /* CUSTOM PIN MARKER MAP */
     .custom-pin {
-        width: 28px;
-        height: 28px;
+        width: 34px;
+        height: 34px;
         border-radius: 50% 50% 50% 0;
         position: absolute;
         transform: rotate(-45deg);
         left: 50%;
         top: 50%;
-        margin: -20px 0 0 -14px;
-        box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        margin: -24px 0 0 -17px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.35);
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 2px solid #FFFFFF;
+        border: 2.5px solid #FFFFFF;
     }
-    .custom-pin::after {
-        content: '';
-        width: 10px;
-        height: 10px;
-        margin: 0;
-        background: #FFFFFF;
-        position: absolute;
-        border-radius: 50%;
+    .custom-pin-icon {
+        transform: rotate(45deg);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3));
     }
-    .pin-baznas { background: #246c42; }
-    .pin-upz { background: #2563EB; }
-    .pin-warga { background: #F43F5E; }
-    .pin-usul { background: #F59E0B; }
+    .pin-baznas { background: #d4a017; }
+    .pin-upz { background: #059669; }
+    .pin-warga { background: #2563EB; }
+    .pin-usul { background: #8b5cf6; }
 </style>
 @endsection
 
@@ -172,7 +171,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-panel-2 rounded-2xl px-4 py-3 border flex items-center justify-between shadow-sm" style="border-color: rgba(36,108,66,0.35);">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-3.5 h-3.5 rounded-full bg-olive shrink-0"></div>
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-4h6v4M9 10h.01M12 10h.01M15 10h.01M9 14h.01M12 14h.01M15 14h.01"/></svg>
                     <div class="min-w-0">
                         <div class="font-extrabold text-xs text-oliveDark truncate">BAZNAS</div>
                         <div class="text-[10px] text-black/70 truncate">{{ __('Resmi • Kota Banjarbaru') }}</div>
@@ -181,37 +180,37 @@
                 <span id="countBaznas" class="font-black text-sm bg-olive text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
 
-            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-blue-500/30 flex items-center justify-between shadow-sm">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-emerald-500/30 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-3.5 h-3.5 rounded-full bg-blue-600 shrink-0"></div>
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 1.8 4 4.5 4 7.5H8c0-3 1.5-5.7 4-7.5zM4 21h16M6 21v-8h12v8M12 12v3M12 15v6"/></svg>
                     <div class="min-w-0">
                         <div class="font-extrabold text-xs text-oliveDark truncate">{{ __('UPZ / Masjid') }}</div>
                         <div class="text-[10px] text-black/70 truncate">{{ __('Menerima zakat fitrah & maal') }}</div>
                     </div>
                 </div>
-                <span id="countUpz" class="font-black text-sm bg-blue-600 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
+                <span id="countUpz" class="font-black text-sm bg-emerald-600 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
 
-            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-rose-500/30 flex items-center justify-between shadow-sm">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-blue-500/30 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></div>
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>
                     <div class="min-w-0">
                         <div class="font-extrabold text-xs text-oliveDark truncate">{{ __('Rumah Warga') }}</div>
                         <div class="text-[10px] text-black/70 truncate">{{ __('Terdeteksi membutuhkan') }}</div>
                     </div>
                 </div>
-                <span id="countWarga" class="font-black text-sm bg-rose-500 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
+                <span id="countWarga" class="font-black text-sm bg-blue-600 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
 
-            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-amber-500/30 flex items-center justify-between shadow-sm">
+            <div class="bg-panel-2 rounded-2xl px-4 py-3 border border-purple-500/30 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></div>
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.4-5.5-2.9-5.5 2.9 1-6.4L3 8.9 9 8l3-6z"/></svg>
                     <div class="min-w-0">
                         <div class="font-extrabold text-xs text-oliveDark truncate">{{ __('Usulan Warga') }}</div>
                         <div class="text-[10px] text-black/70 truncate">{{ __('Diusulkan & terverifikasi') }}</div>
                     </div>
                 </div>
-                <span id="countUsul" class="font-black text-sm bg-amber-500 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
+                <span id="countUsul" class="font-black text-sm bg-purple-600 text-white px-2.5 py-0.5 rounded-full shrink-0">0</span>
             </div>
         </div>
     </div>
@@ -247,16 +246,16 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                     <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-olive shrink-0 border border-white"></span>
-                        <span class="text-black/80 font-semibold">{{ __('Hijau:') }} <span class="font-normal">{{ __('Kantor BAZNAS Resmi') }}</span></span>
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-4h6v4M9 10h.01M12 10h.01M15 10h.01M9 14h.01M12 14h.01M15 14h.01"/></svg>
+                        <span class="text-black/80 font-semibold">{{ __('Kantor BAZNAS Resmi') }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-blue-600 shrink-0 border border-white"></span>
-                        <span class="text-black/80 font-semibold">{{ __('Biru:') }} <span class="font-normal">{{ __('UPZ / Masjid / Musholla') }}</span></span>
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 1.8 4 4.5 4 7.5H8c0-3 1.5-5.7 4-7.5zM4 21h16M6 21v-8h12v8M12 12v3M12 15v6"/></svg>
+                        <span class="text-black/80 font-semibold">{{ __('Masjid / Musholla / UPZ') }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0 border border-white"></span>
-                        <span class="text-black/80 font-semibold">{{ __('Merah:') }} <span class="font-normal">{{ __('Rumah Warga Membutuhkan') }}</span></span>
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>
+                        <span class="text-black/80 font-semibold">{{ __('Rumah Warga Membutuhkan') }}</span>
                     </div>
                 </div>
             </div>
@@ -320,18 +319,33 @@ window.ezOnReady(function () {
         window.addEventListener('resize', fixMapSize);
     }
 
-    function createCustomIcon(category) {
-        let pinClass = 'pin-baznas';
-        if (category === 'upz') pinClass = 'pin-upz';
-        if (category === 'warga') pinClass = 'pin-warga';
-        if (category === 'usul') pinClass = 'pin-usul';
+    function categoryIcon(category) {
+        switch (category) {
+            case 'baznas':
+                // Gedung bertingkat (kantor resmi)
+                return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-4h6v4M9 10h.01M12 10h.01M15 10h.01M9 14h.01M12 14h.01M15 14h.01"/></svg>';
+            case 'warga':
+                // Rumah warga
+                return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>';
+            case 'usul':
+                // Usulan warga: bintang
+                return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.4-5.5-2.9-5.5 2.9 1-6.4L3 8.9 9 8l3-6z"/></svg>';
+            case 'upz':
+            default:
+                // Kubah masjid / musholla
+                return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 1.8 4 4.5 4 7.5H8c0-3 1.5-5.7 4-7.5zM4 21h16M6 21v-8h12v8M12 12v3M12 15v6"/></svg>';
+        }
+    }
 
+    function createCustomIcon(category) {
+        const catClass = category === 'baznas' ? 'pin-baznas' : (category === 'warga' ? 'pin-warga' : (category === 'usul' ? 'pin-usul' : 'pin-upz'));
+        const svg = categoryIcon(category);
         return L.divIcon({
             className: 'custom-pin-wrapper',
-            html: `<div class="custom-pin ${pinClass}"></div>`,
-            iconSize: [28, 28],
-            iconAnchor: [14, 28],
-            popupAnchor: [0, -28]
+            html: `<div class="custom-pin ${catClass}"><span class="custom-pin-icon">${svg}</span></div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 34],
+            popupAnchor: [0, -34]
         });
     }
 
@@ -381,14 +395,15 @@ window.ezOnReady(function () {
                 const item = document.createElement('div');
                 item.className = 'bg-panel-2 rounded-xl p-2.5 border border-panel-border hover:border-olive cursor-pointer transition text-xs flex items-center justify-between';
                 
-                let dotColor = 'bg-olive';
-                if (loc.cat === 'upz') dotColor = 'bg-blue-600';
-                if (loc.cat === 'warga') dotColor = 'bg-rose-500';
-                if (loc.cat === 'usul') dotColor = 'bg-amber-500';
+                let iconSvg = '<svg viewBox="0 0 24 24" class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-4h6v4M9 10h.01M12 10h.01M15 10h.01M9 14h.01M12 14h.01M15 14h.01"/></svg>';
+                let iconColor = 'text-amber-400';
+                if (loc.cat === 'upz') { iconSvg = '<svg viewBox="0 0 24 24" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 1.8 4 4.5 4 7.5H8c0-3 1.5-5.7 4-7.5zM4 21h16M6 21v-8h12v8M12 12v3M12 15v6"/></svg>'; iconColor = 'text-emerald-400'; }
+                if (loc.cat === 'warga') { iconSvg = '<svg viewBox="0 0 24 24" class="w-5 h-5 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>'; iconColor = 'text-blue-400'; }
+                if (loc.cat === 'usul') { iconSvg = '<svg viewBox="0 0 24 24" class="w-5 h-5 text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.4-5.5-2.9-5.5 2.9 1-6.4L3 8.9 9 8l3-6z"/></svg>'; iconColor = 'text-purple-400'; }
 
                 item.innerHTML = `
                     <div class="flex items-start gap-2.5 overflow-hidden">
-                        <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0 mt-1"></span>
+                        ${iconSvg}
                         <div class="truncate flex-1">
                             <div class="font-extrabold text-oliveDark truncate">${loc.name}</div>
                             <div class="text-[10px] text-black/70 truncate mt-0.5">${loc.address}</div>

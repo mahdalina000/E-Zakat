@@ -74,6 +74,7 @@
         if (p.indexOf('kalkulator') > -1 || p.indexOf('calculator') > -1) return 'calculator';
         if (p.indexOf('lokasi') > -1 || p.indexOf('locations') > -1) return 'lokasi';
         if (p.indexOf('panduan') > -1) return 'panduan';
+        if (p.indexOf('kuis') > -1 || p.indexOf('kuis-zakat') > -1) return 'kuis';
         if (p.indexOf('/admin') > -1 || p.indexOf('/super') > -1 || p.indexOf('dashboard') > -1) return 'dashboard';
         if (p.indexOf('profil') > -1 || p.indexOf('profile') > -1) return 'profil';
         if (p.indexOf('pengaturan') > -1 || p.indexOf('settings') > -1) return 'settings';
@@ -136,6 +137,14 @@
                 for (i = 0; i < 7; i++) {
                     html += '<div class="zy-skel-card ' + fill + ' zy-skel-guide-row"></div>';
                 }
+                break;
+            case 'kuis':
+                html += '<div class="zy-skel-head ' + fill + '"></div>';
+                html += '<div class="zy-skel-card ' + fill + ' zy-skel-kuis-badge"></div>';
+                html += '<div class="zy-skel-grid">';
+                for (i = 0; i < 3; i++) html += '<div class="' + card + ' zy-skel-kuis-level">' + linesHtml(2) + '</div>';
+                html += '</div>';
+                html += '<div class="zy-skel-card ' + fill + ' zy-skel-kuis-btn"></div>';
                 break;
             case 'dashboard':
                 html += '<div class="zy-skel-stats">';

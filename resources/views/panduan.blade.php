@@ -83,6 +83,23 @@
         pointer-events: none;
         position: absolute;
     }
+
+    /* LIGHT MODE: teks kuning/amber terang -> cokelat amber gelap agar kontras di latar hijau muda.
+       Dark Mode tetap mempertahankan kuning cerah (body.dark-mode override). */
+    .text-gold2,
+    .bg-niat-box .text-gold2 {
+        color: #78350F !important;
+    }
+    body.dark-mode .text-gold2,
+    body.dark-mode .bg-niat-box .text-gold2 {
+        color: #D4AF37 !important;
+    }
+    .bg-niat-box .font-amiri {
+        color: #0c1f14 !important;
+    }
+    body.dark-mode .bg-niat-box .font-amiri {
+        color: #d7f0dc !important;
+    }
 </style>
 @endsection
 
@@ -253,4 +270,74 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // --- Tombol speaker untuk tiap kartu bacaan niat ---
+    if (!('speechSynthesis' in window)) return;
+    var synth = window.speechSynthesis;
+    var currentUtterance = null;
+    var currentBtn = null;
+
+    // Muat voice Arab sesegera mungkin (Chrome/Edge sering kosong saat awal)
+    var arVoice = null;
+    function loadVoices() {
+        var voices = synth.getVoices() || [];
+        arVoice = voices.find(function (v) { return /ar[-_]?sa/i.test(v.lang); })
+               || voices.find(function (v) { return /ar[-_]?eg/i.test(v.lang); })
+               || voices.find(function (v) { return /arabic/i.test(v.name); })
+               || null;
+    }
+    loadVoices();
+    if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+
+    function stopSpeaking() {
+        if (currentUtterance) { synth.cancel(); currentUtterance = null; }
+        if (currentBtn) {
+            var ic = currentBtn.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-volume-high';
+            currentBtn.classList.remove('bg-gold2', 'text-oliveDark');
+            currentBtn = null;
+        }
+    }
+
+    function speakArabic(text, btn) {
+        stopSpeaking();
+        if (!text) return;
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ar-SA';
+        if (arVoice) u.voice = arVoice;
+        u.rate = 0.7;
+        u.volume = 1.0;
+        u.onend = function () { currentUtterance = null; if (currentBtn) { var ic = currentBtn.querySelector('i'); if (ic) ic.className = 'fa-solid fa-volume-high'; currentBtn.classList.remove('bg-gold2','text-oliveDark'); currentBtn = null; } };
+        currentUtterance = u;
+        currentBtn = btn;
+        var ic = btn.querySelector('i');
+        if (ic) ic.className = 'fa-solid fa-stop';
+        btn.classList.add('bg-gold2', 'text-oliveDark');
+        synth.speak(u);
+    }
+
+    document.querySelectorAll('.bg-niat-box').forEach(function (card) {
+        var arab = card.querySelector('.font-amiri');
+        if (!arab) return;
+        // Buat tombol speaker
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'niat-speaker absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/15 hover:bg-gold2 hover:text-oliveDark text-white transition flex items-center justify-center text-xs';
+        btn.title = 'Putar bacaan niat';
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+        card.classList.add('relative');
+        card.appendChild(btn);
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            // Jika sedang memutar kartu ini -> hentikan
+            if (currentBtn === btn) { stopSpeaking(); return; }
+            speakArabic(arab.textContent.trim(), btn);
+        });
+    });
+});
+</script>
 @endsection
