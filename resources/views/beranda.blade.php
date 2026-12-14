@@ -220,7 +220,6 @@
 
                 <div class="relative flex items-center gap-3 shrink-0">
                     <span id="holidayCountdownBadge" class="hidden items-center gap-2 bg-white/10 border border-amber-400/30 text-amber-200 font-extrabold text-xs px-3.5 py-2 rounded-full whitespace-nowrap"></span>
-                    <a href="{{ url('/kalkulator') }}" class="hidden sm:inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-lg shadow-amber-500/20 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 shrink-0"><i class="fa-solid fa-calculator"></i> Hitung Zakat →</a>
                     <button id="holidayBannerClose" type="button" aria-label="Tutup pengingat" class="z-20 cursor-pointer w-7 h-7 rounded-full hover:opacity-70 transition flex items-center justify-center shrink-0 text-sm bg-black/20 text-white" title="Sembunyikan pengingat">
                         <i class="fa-solid fa-xmark"></i>
                     </button>

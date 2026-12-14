@@ -492,12 +492,11 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
         // Cari voice Arab & Indonesia, dengan fallback ke voice default
         function pickVoices(){
             const v = voices.length ? voices : synth.getVoices();
-            const idVoice = v.find(x => /id[-_]?id/i.test(x.lang))
+            const idVoice = v.find(x => /^id([-_]|$)/i.test(x.lang))
                          || v.find(x => /indonesia/i.test(x.name));
-            const arVoice = v.find(x => /ar[-_]?sa/i.test(x.lang))
-                         || v.find(x => /ar[-_]?eg/i.test(x.lang))
+            const arVoice = v.find(x => /^ar([-_]|$)/i.test(x.lang))
                          || v.find(x => /arabic/i.test(x.name));
-            return {id: idVoice || null, ar: arVoice || null, any: v[0] || null};
+            return {id: idVoice || null, ar: arVoice || null};
         }
 
         function resetIcon(){
@@ -518,6 +517,19 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
         function clearAudioAdvance() {
             if (audioAdvanceTimer) { clearTimeout(audioAdvanceTimer); audioAdvanceTimer = null; }
             window.__hadithAudioActive = false;
+        }
+
+        // Setelah bacaan selesai: jeda 3 detik lalu slide berikutnya (bukan pakai timer fallback)
+        function advanceAfterRead() {
+            window.__hadithAudioActive = false;
+            if (!paused) {
+                audioAdvanceTimer = setTimeout(() => {
+                    if (typeof window.__hadithNext === 'function' && !paused) {
+                        window.__hadithNext();
+                        speakHadith();
+                    }
+                }, 3000);
+            }
         }
 
         function speakHadith(){
@@ -546,46 +558,37 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
                 });
                 a.addEventListener('ended', () => {
                     speaking = false; audioEl = null; resetIcon();
-                    // Selesai audio -> jeda 3 detik -> slide berikutnya (jika autoplay aktif)
-                    window.__hadithAudioActive = false;
-                    if (!paused) {
-                        audioAdvanceTimer = setTimeout(() => {
-                            if (typeof window.__hadithNext === 'function' && !paused) {
-                                window.__hadithNext();
-                                speakHadith();
-                            }
-                        }, 3000);
-                    }
+                    advanceAfterRead();
                 });
                 a.addEventListener('error', () => { audioEl = null; clearAudioAdvance(); speakViaSpeech(); });
             };
 
             const speakViaSpeech = () => {
-                const {id, any} = pickVoices();
-                const chosenVoice = id || any;
-                const uId = new SpeechSynthesisUtterance('Artinya: ' + h.indo + '. ' + h.sumber + '.');
-                uId.lang = 'id-ID';
-                if(chosenVoice) uId.voice = chosenVoice;
-                uId.rate = 0.95;
-                uId.pitch = 1.0;
-                uId.volume = 1.0;
-                uId.onend = () => {
-                    speaking = false; resetIcon();
-                    window.__hadithAudioActive = false;
-                    if (!paused) {
-                        audioAdvanceTimer = setTimeout(() => {
-                            if (typeof window.__hadithNext === 'function' && !paused) {
-                                window.__hadithNext();
-                                speakHadith();
-                            }
-                        }, 3000);
-                    }
+                const {id, ar} = pickVoices();
+                const speakMeaning = () => {
+                    const uId = new SpeechSynthesisUtterance('Artinya: ' + h.indo + '. ' + h.sumber + '.');
+                    uId.lang = 'id-ID';
+                    if(id) uId.voice = id;
+                    uId.rate = 0.95;
+                    uId.pitch = 1.0;
+                    uId.volume = 1.0;
+                    uId.onend = () => { speaking = false; resetIcon(); advanceAfterRead(); };
+                    uId.onerror = () => { speaking = false; resetIcon(); clearAudioAdvance(); };
+                    window.__hadithAudioActive = true;
+                    synth.speak(uId);
                 };
-                uId.onerror = () => { speaking = false; resetIcon(); clearAudioAdvance(); };
-                synth.speak(uId);
+                // Baca teks Arab dulu, lalu artinya
+                const uAr = new SpeechSynthesisUtterance(h.arab);
+                uAr.lang = 'ar-SA';
+                if(ar) uAr.voice = ar;
+                uAr.rate = 0.7;
+                uAr.volume = 1.0;
+                uAr.onend = speakMeaning;
+                uAr.onerror = speakMeaning;
                 speaking = true;
                 window.__hadithAudioActive = true;
                 showStop();
+                synth.speak(uAr);
             };
 
             // Cek ketersediaan file dulu, lalu putar / fallback
@@ -620,6 +623,34 @@ const hadiths = @json($hadiths, JSON_UNESCAPED_UNICODE);
             if(e.key === 'ArrowRight' || e.key === 'ArrowLeft') stopAll();
         });
         window.addEventListener('pagehide', () => { clearAudioAdvance(); synth.cancel(); });
+
+        // ==== AUTO-PLAY HADIS (otomatis saat halaman dibuka) ====
+        // Perpindahan slide hanya terjadi setelah bacaan selesai (ended/onend)
+        // + jeda 3 detik (lihat advanceAfterRead di atas).
+        let attemptMade = false;
+        function tryAutoStart() {
+            if (attemptMade) return;
+            attemptMade = true;
+            // Jeda kecil agar slider hadis pertama tampil sebelum suara mulai
+            setTimeout(function () { if (!speaking) speakHadith(); }, 400);
+        }
+        // Coba putar otomatis sedini mungkin (DOM siap + saat load)
+        if (document.readyState !== 'complete') {
+            document.addEventListener('DOMContentLoaded', function () { setTimeout(tryAutoStart, 400); });
+        }
+        setTimeout(tryAutoStart, 600);
+        window.addEventListener('load', function () { setTimeout(tryAutoStart, 500); });
+        // Fallback: jika autoplay diblokir browser (kebijakan autoplay),
+        // mulai pada interaksi pertama user (klik/sentuh/tombol).
+        function unlockOnGesture(e) {
+            if (!speaking) speakHadith();
+            document.removeEventListener('pointerdown', unlockOnGesture);
+            document.removeEventListener('touchstart', unlockOnGesture);
+            document.removeEventListener('keydown', unlockOnGesture);
+        }
+        document.addEventListener('pointerdown', unlockOnGesture);
+        document.addEventListener('touchstart', unlockOnGesture);
+        document.addEventListener('keydown', unlockOnGesture);
     })();
 
     </script>

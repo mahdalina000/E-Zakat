@@ -280,47 +280,104 @@ document.addEventListener('DOMContentLoaded', function () {
     var synth = window.speechSynthesis;
     var currentUtterance = null;
     var currentBtn = null;
+    var currentAudio = null;
 
-    // Muat voice Arab sesegera mungkin (Chrome/Edge sering kosong saat awal)
+    // Muat voice Arab & Indonesia (Chrome/Edge sering kosong saat awal)
     var arVoice = null;
+    var idVoice = null;
     function loadVoices() {
         var voices = synth.getVoices() || [];
-        arVoice = voices.find(function (v) { return /ar[-_]?sa/i.test(v.lang); })
-               || voices.find(function (v) { return /ar[-_]?eg/i.test(v.lang); })
-               || voices.find(function (v) { return /arabic/i.test(v.name); })
-               || null;
+        arVoice = voices.find(function (v) { return /^ar([-_]|$)/i.test(v.lang); })
+              || voices.find(function (v) { return /arabic/i.test(v.name); })
+              || null;
+        idVoice = voices.find(function (v) { return /^id([-_]|$)/i.test(v.lang); })
+              || voices.find(function (v) { return /indonesia/i.test(v.name); })
+              || null;
     }
     loadVoices();
     if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
 
-    function stopSpeaking() {
-        if (currentUtterance) { synth.cancel(); currentUtterance = null; }
+    function resetBtn() {
         if (currentBtn) {
             var ic = currentBtn.querySelector('i');
             if (ic) ic.className = 'fa-solid fa-volume-high';
             currentBtn.classList.remove('bg-gold2', 'text-oliveDark');
             currentBtn = null;
         }
+        currentUtterance = null;
     }
 
-    function speakArabic(text, btn) {
-        stopSpeaking();
-        if (!text) return;
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ar-SA';
-        if (arVoice) u.voice = arVoice;
-        u.rate = 0.7;
-        u.volume = 1.0;
-        u.onend = function () { currentUtterance = null; if (currentBtn) { var ic = currentBtn.querySelector('i'); if (ic) ic.className = 'fa-solid fa-volume-high'; currentBtn.classList.remove('bg-gold2','text-oliveDark'); currentBtn = null; } };
-        currentUtterance = u;
+    function stopSpeaking() {
+        synth.cancel();
+        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+        resetBtn();
+    }
+
+    // Baca teks Arab (ar-SA) lalu artinya (id-ID) berurutan; fallback voice default.
+    function speakCard(card, btn) {
+        synth.cancel();
+        resetBtn();
+
+        // Muat ulang daftar voice saat klik (Chrome/Edge sering baru siap setelah aj)
+        loadVoices();
+
+        var arab = card.querySelector('.font-amiri');
+        if (!arab) return;
+        var meaning = card.querySelector('.text-black\\/70');
+        var meaningText = meaning ? meaning.textContent.trim() : '';
+        var arabText = arab.textContent.trim();
+
+        var u1 = new SpeechSynthesisUtterance(arabText);
+        u1.lang = 'ar-SA';
+        if (arVoice) u1.voice = arVoice;
+        u1.rate = 0.7;
+        u1.volume = 1.0;
+
         currentBtn = btn;
         var ic = btn.querySelector('i');
         if (ic) ic.className = 'fa-solid fa-stop';
         btn.classList.add('bg-gold2', 'text-oliveDark');
+
+        u1.onend = function () {
+            if (meaningText) {
+                var u2 = new SpeechSynthesisUtterance(meaningText);
+                u2.lang = 'id-ID';
+                if (idVoice) u2.voice = idVoice;
+                u2.rate = 0.95;
+                u2.volume = 1.0;
+                u2.onend = function () { resetBtn(); };
+                u2.onerror = function () { resetBtn(); };
+                currentUtterance = u2;
+                // Jeda kecil agar utterance Arab benar-benar selesai sebelum baca arti
+                setTimeout(function () { synth.speak(u2); }, 60);
+            } else {
+                resetBtn();
+            }
+        };
+        u1.onerror = function () { resetBtn(); };
+
+        currentUtterance = u1;
+        synth.speak(u1);
+    }
+
+    // Baca arti saja (id-ID) setelah MP3 Arab selesai
+    function speakMeaningOnly(card, btn) {
+        var meaning = card.querySelector('.text-black\\/70');
+        var text = meaning ? meaning.textContent.trim() : '';
+        if (!text) { resetBtn(); return; }
+        loadVoices();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'id-ID';
+        if (idVoice) u.voice = idVoice;
+        u.rate = 0.95;
+        u.volume = 1.0;
+        u.onend = function () { resetBtn(); };
+        u.onerror = function () { resetBtn(); };
+        currentUtterance = u;
         synth.speak(u);
     }
 
-    document.querySelectorAll('.bg-niat-box').forEach(function (card) {
+    document.querySelectorAll('.bg-niat-box').forEach(function (card, idx) {
         var arab = card.querySelector('.font-amiri');
         if (!arab) return;
         // Buat tombol speaker
@@ -335,7 +392,33 @@ document.addEventListener('DOMContentLoaded', function () {
             e.stopPropagation();
             // Jika sedang memutar kartu ini -> hentikan
             if (currentBtn === btn) { stopSpeaking(); return; }
-            speakArabic(arab.textContent.trim(), btn);
+
+            // Utamakan MP3 bacaan Arab (dijamin berbunyi di semua perangkat).
+            // Bila file belum ada / gagal -> fallback ke TTS (Arab lalu arti).
+            var src = '/audio/niat/n' + String(idx + 1).padStart(2, '0') + '.mp3';
+            var a = new Audio(src);
+            var started = false;
+            function fallback() {
+                if (started) return;
+                started = true;
+                if (currentAudio) { currentAudio = null; }
+                speakCard(card, btn);
+            }
+            currentAudio = a;
+            currentBtn = btn;
+            var ic = btn.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-stop';
+            btn.classList.add('bg-gold2', 'text-oliveDark');
+
+            a.play().catch(fallback);
+            a.addEventListener('error', fallback);
+            a.addEventListener('ended', function () {
+                if (!started) {
+                    currentAudio = null;
+                    // Setelah Arab selesai -> baca artinya (id-ID)
+                    setTimeout(function () { speakMeaningOnly(card, btn); }, 200);
+                }
+            });
         });
     });
 });

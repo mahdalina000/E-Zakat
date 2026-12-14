@@ -79,8 +79,8 @@
 
                 <div class="text-sm text-olive/70">{{ __('Pilih tingkat kesulitan untuk memulai.') }}</div>
 
-                {{-- 3 kartu level (klik langsung → briefing) --}}
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-7">
+                {{-- 5 kartu level (klik langsung → briefing) --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 mt-7">
                     <button type="button" onclick="showBriefing(1)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
                         <div class="w-11 h-11 mx-auto rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-seedling"></i></div>
                         <div class="font-black text-sm">Level 1</div>
@@ -95,6 +95,16 @@
                         <div class="w-11 h-11 mx-auto rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-star"></i></div>
                         <div class="font-black text-sm">Level 3</div>
                         <div class="text-[10px] opacity-70 mt-0.5">{{ __('Sulit') }} · {{ __('10 Soal') }}</div>
+                    </button>
+                    <button type="button" onclick="showBriefing(4)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
+                        <div class="w-11 h-11 mx-auto rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-fire"></i></div>
+                        <div class="font-black text-sm">Level 4</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">{{ __('Ahli') }} · {{ __('10 Soal') }}</div>
+                    </button>
+                    <button type="button" onclick="showBriefing(5)" class="kuis-level-btn rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:border-amber-400">
+                        <div class="w-11 h-11 mx-auto rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-400 flex items-center justify-center text-base mb-2"><i class="fa-solid fa-crown"></i></div>
+                        <div class="font-black text-sm">Level 5</div>
+                        <div class="text-[10px] opacity-70 mt-0.5">{{ __('Master') }} · {{ __('10 Soal') }}</div>
                     </button>
                 </div>
 
@@ -216,6 +226,8 @@ const I18N = {
     easy: @json(__('Mudah')),
     medium: @json(__('Sedang')),
     hard: @json(__('Sulit')),
+    expert: @json(__('Ahli')),
+    master: @json(__('Master')),
     questions: @json(__('10 Soal')),
     choice: @json(__('Pilihan Ganda')),
     difficulty: @json(__('Tingkat Kesulitan')),
@@ -242,7 +254,7 @@ const I18N = {
     predRead: @json(__('Perlu Baca Panduan Dulu')),
 };
 
-// ============ DATA SOAL (3 level × 10 soal, kunci & pembahasan lengkap) ============
+// ============ DATA SOAL (5 level × 10 soal, kunci & pembahasan lengkap) ============
 const KUIS_SOAL = {
   1: [
     { t: "Zakat termasuk rukun Islam yang ke berapa?", o: ["Kedua","Ketiga","Keempat","Kelima"], k: "Ketiga", e: "Jawaban yang benar adalah Ketiga. Zakat menempati rukun Islam ke-3 setelah Syahadat dan Shalat. Ini menegaskan bahwa zakat bukan sekadar anjuran, melainkan pilar utama yang wajib ditunaikan bagi setiap muslim yang telah memenuhi syaratnya." },
@@ -279,6 +291,30 @@ const KUIS_SOAL = {
     { t: "Berbeda dengan zakat maal, zakat fitrah diwajibkan terkait dengan...", o: ["Mencapai haul","Kedatangan Idul Fitri/Ramadhan","Memiliki emas","Penghasilan tetap"], k: "Kedatangan Idul Fitri/Ramadhan", e: "Jawaban yang benar adalah Kedatangan Idul Fitri/Ramadhan. Zakat fitrah diwajibkan terkait dengan berakhirnya Ramadhan menjelang Idul Fitri, bukan berdasarkan nisab dan haul seperti zakat maal. Ini yang membedakan keduanya." },
     { t: "Salah satu golongan asnaf penerima zakat selain fakir dan miskin adalah...", o: ["Fisabilillah","Muzakki","Amil dari keluarga sendiri","Tetangga kaya"], k: "Fisabilillah", e: "Jawaban yang benar adalah Fisabilillah. Fisabilillah adalah orang yang berjuang di jalan Allah dan termasuk delapan asnaf penerima zakat. Muzakki tidak berhak menerima, dan amil harus dari orang yang sah mengelolanya." },
     { t: "Zakat atas harta perniagaan/dagang dikeluarkan sebesar...", o: ["2,5%","5%","10%","20%"], k: "2,5%", e: "Jawaban yang benar adalah 2,5%. Zakat perniagaan dikeluarkan 2,5% dari nilai barang dagangan (aset usaha) setelah mencapai nisab dan haul satu tahun. Ini mengikuti ketentuan zakat maal pada umumnya." }
+  ],
+  4: [
+    { t: "Nisab zakat perak adalah...", o: ["543 gram","595 gram","634 gram","700 gram"], k: "595 gram", e: "Jawaban yang benar adalah 595 gram. Nisab zakat perak adalah 595 gram (setara 200 dirham). Jika perak mencapai nisab dan haul satu tahun, wajib dikeluarkan zakat sebesar 2,5%." },
+    { t: "Utang yang dipotong dari harta sebelum menghitung zakat maal adalah...", o: ["Semua utang apa pun","Hanya utang yang sudah jatuh tempo & harus dibayar","Tidak ada utang yang memotong","Utang untuk konsumsi semata"], k: "Hanya utang yang sudah jatuh tempo & harus dibayar", e: "Jawaban yang benar adalah Hanya utang yang sudah jatuh tempo dan harus dibayar. Utang yang belum jatuh tempo tidak mengurangi harta saat perhitungan zakat, karena masih menjadi hak pemanfaatan muzakki." },
+    { t: "Zakat TIDAK boleh disalurkan kepada...", o: ["Anak yatim fakir","Fakir miskin","Orang yang wajib kita nafkahi (anak, istri, orang tua)","Muallaf"], k: "Orang yang wajib kita nafkahi (anak, istri, orang tua)", e: "Jawaban yang benar adalah Orang yang wajib kita nafkahi. Zakat tidak boleh diberikan kepada orang yang sudah menjadi tanggungan nafkah kita (anak, istri, orang tua), karena menyalurkan kepada mereka hanya mengembalikan nafkah yang memang sudah menjadi kewajiban kita." },
+    { t: "Golongan 'muallaf' yang berhak menerima zakat adalah...", o: ["Orang yang sangat kaya","Orang yang baru masuk Islam atau dilunakkan hatinya","Panitia masjid","Muzakki"], k: "Orang yang baru masuk Islam atau dilunakkan hatinya", e: "Jawaban yang benar adalah Orang yang baru masuk Islam atau dilunakkan hatinya. Muallaf termasuk asnaf penerima zakat, yaitu orang yang diharapkan makin mantap keislamannya atau dilembutkan hatinya." },
+    { t: "Zakat fitrah diwajibkan atas...", o: ["Setiap muslim yang mampu, untuk dirinya dan orang yang ia tanggung nafkahnya","Hanya kepala keluarga laki-laki","Hanya yang sudah baligh","Hanya pemilik harta"], k: "Setiap muslim yang mampu, untuk dirinya dan orang yang ia tanggung nafkahnya", e: "Jawaban yang benar adalah Setiap muslim yang mampu, untuk dirinya dan orang yang ia tanggung nafkahnya. Termasuk bayi, anak-anak, dan istri yang menjadi tanggungan — walinya membayarkan zakat fitrah untuk mereka." },
+    { t: "Kadar zakat harta perniagaan/perdagangan adalah...", o: ["2,5%","5%","10%","20%"], k: "2,5%", e: "Jawaban yang benar adalah 2,5%. Zakat perniagaan dikenakan 2,5% dari nilai barang dagangan setelah mencapai nisab dan haul, mengikuti ketentuan zakat maal." },
+    { t: "Orang yang berutang untuk maksiat (mis. judi) termasuk gharimin?..", o: ["Ya, tetap berhak","Tidak, karena utang untuk hal haram","Hanya jika ia telah bertobat","Selalu berhak tanpa syarat"], k: "Tidak, karena utang untuk hal haram", e: "Jawaban yang benar adalah Tidak, karena utang untuk hal haram. Gharimin yang berhak menerima zakat adalah yang berutang untuk kebutuhan yang dibolehkan syariat dan tidak mampu melunasinya, bukan utang untuk maksiat." },
+    { t: "Berbeda dengan zakat maal, zakat atas barang temuan (rikaz) sifatnya...", o: ["Wajib menunggu haul","Tidak menunggu haul dan tidak mensyaratkan nisab","Harus mencapai nisab lebih dulu","Cukup dibayar sekali seumur hidup"], k: "Tidak menunggu haul dan tidak mensyaratkan nisab", e: "Jawaban yang benar adalah Tidak menunggu haul dan tidak mensyaratkan nisab. Rikaz dizakati sebesar 20% segera setelah ditemukan, karena diperoleh tanpa usaha tambahan dan dianggap langsung memenuhi syarat." },
+    { t: "Tanaman yang sebagian diairi air hujan dan sebagian irigasi berbayar, zakatnya dihitung...", o: ["Tetap 10%","Tetap 5%","Sesuai bagian masing-masing metode pengairan","Tidak wajib zakat"], k: "Sesuai bagian masing-masing metode pengairan", e: "Jawaban yang benar adalah Sesuai bagian masing-masing metode pengairan. Bagian yang diairi air hujan dizakati 10%, sedangkan bagian yang memakai irigasi berbayar dizakati 5%, sesuai proporsi pengairannya." },
+    { t: "Membayar zakat fitrah lebih awal (diajukan) sejak awal Ramadhan hukumnya...", o: ["Boleh diajukan","Tidak sah sama sekali","Makruh","Wajib tepat di hari raya"], k: "Boleh diajukan", e: "Jawaban yang benar adalah Boleh diajukan. Mayoritas ulama memperbolehkan menunaikan zakat fitrah sejak awal Ramadhan, karena kewajibannya terkait dengan bulan Ramadhan; yang terbaik adalah dekat dengan shalat Idul Fitri." }
+  ],
+  5: [
+    { t: "Jika harta mencapai nisab pada akhir haul meski sempat turun di tengah tahun, maka...", o: ["Tidak wajib zakat","Wajib zakat karena dihitung berdasarkan kondisi akhir haul","Wajib separuh","Sunnah saja"], k: "Wajib zakat karena dihitung berdasarkan kondisi akhir haul", e: "Jawaban yang benar adalah Wajib zakat karena dihitung berdasarkan kondisi akhir haul. Yang menjadi acuan adalah kondisi harta pada akhir masa haul; bila saat itu mencapai nisab, zakat tetap wajib." },
+    { t: "Pemberian zakat kepada muallaf bertujuan...", o: ["Menambah kekayaan mereka","Melunakkan hati agar makin mantap dalam Islam","Membayar utang mereka","Menggaji panitia"], k: "Melunakkan hati agar makin mantap dalam Islam", e: "Jawaban yang benar adalah Melunakkan hati agar makin mantap dalam Islam. Muallaf dibantu agar hatinya semakin mantap dan nyaman dalam Islam, sehingga termasuk salah satu sasaran penyaluran zakat." },
+    { t: "Zakat atas harta warisan yang belum dibagi kepada ahli waris...", o: ["Wajib segera dizakati","Belum wajib sampai diterima penerimanya dan mencapai nisab + haul","Tidak pernah wajib","Wajib separuh dulu"], k: "Belum wajib sampai diterima penerimanya dan mencapai nisab + haul", e: "Jawaban yang benar adalah Belum wajib sampai diterima penerimanya dan mencapai nisab + haul. Harta warisan yang belum dibagi belum menjadi milik penuh seseorang, sehingga kewajiban zakat baru berlaku setelah diterima dan memenuhi ketentuan nisab serta haul." },
+    { t: "Menunaikan zakat fitrah dalam bentuk uang menurut banyak organisasi (mis. BAZNAS)...", o: ["Tidak diperbolehkan sama sekali","Diperbolehkan sepanjang senilai makanan pokok","Harus selalu berupa beras","Wajib dalam bentuk emas"], k: "Diperbolehkan sepanjang senilai makanan pokok", e: "Jawaban yang benar adalah Diperbolehkan sepanjang senilai makanan pokok. Banyak lembaga seperti BAZNAS memperbolehkan zakat fitrah dalam bentuk uang yang nilainya setara makanan pokok (mis. 2,5 kg beras) demi kemaslahatan mustahik." },
+    { t: "Niat zakat yang benar dilakukan...", o: ["Setelah harta diserahkan","Saat mengeluarkan/menyerahkan zakat","Sebelum memiliki harta","Tidak perlu niat sama sekali"], k: "Saat mengeluarkan/menyerahkan zakat", e: "Jawaban yang benar adalah Saat mengeluarkan/menyerahkan zakat. Niat merupakan rukun zakat dan harus menyertai proses pengeluaran, dengan menetapkan jenis serta wajibnya zakat tersebut." },
+    { t: "Prioritas penyaluran zakat sebaiknya didahulukan kepada...", o: ["Fakir miskin terdekat yang sangat membutuhkan","Pejabat daerah","Disimpan untuk masa depan","Dibagi rata tanpa pertimbangan"], k: "Fakir miskin terdekat yang sangat membutuhkan", e: "Jawaban yang benar adalah Fakir miskin terdekat yang sangat membutuhkan. Syariat menganjurkan mendahulukan kerabat atau mustahik terdekat yang paling membutuhkan, agar manfaat zakat lebih cepat terasa." },
+    { t: "Objek zakat maal antara lain...", o: ["Emas, perak, tabungan, dan hasil perdagangan","Kebutuhan pokok sehari-hari","Utang jatuh tempo","Harta warisan yang belum dibagi"], k: "Emas, perak, tabungan, dan hasil perdagangan", e: "Jawaban yang benar adalah Emas, perak, tabungan, dan hasil perdagangan. Kebutuhan pokok serta harta yang belum menjadi milik penuh bukan objek zakat maal." },
+    { t: "Jika seorang muzakki wafat sebelum menunaikan zakat yang sudah wajib, maka...", o: ["Tanggung jawabnya gugur","Wajib dikeluarkan dari hartanya sebelum dibagi warisan","Tidak ada kewajiban sama sekali","Cukup dibayar oleh ahli waris secara sukarela"], k: "Wajib dikeluarkan dari hartanya sebelum dibagi warisan", e: "Jawaban yang benar adalah Wajib dikeluarkan dari hartanya sebelum dibagi warisan. Zakat yang sudah menjadi kewajiban merupakan hutang kepada Allah yang harus ditunaikan dari harta peninggalan sebelum warisan dibagikan." },
+    { t: "Untuk 40 ekor kambing yang telah mencapai nisab selama satu tahun, zakatnya adalah...", o: ["1 ekor kambing umur 1 tahun","2 ekor kambing","1/10 dari nilainya","Uang tunai sebesar 10%"], k: "1 ekor kambing umur 1 tahun", e: "Jawaban yang benar adalah 1 ekor kambing umur 1 tahun. Pada nisab 40–120 ekor kambing, zakatnya satu ekor kambing berumur minimal satu tahun, sebagaimana ketentuan zakat hewan ternak." },
+    { t: "Fidyah untuk satu hari puasa yang ditinggalkan dibayarkan kepada...", o: ["Hanya anggota keluarga sendiri","Satu orang miskin untuk setiap hari puasa","Hanya amil","Orang yang berkecukupan"], k: "Satu orang miskin untuk setiap hari puasa", e: "Jawaban yang benar adalah Satu orang miskin untuk setiap hari puasa. Fidyah berupa memberi makan satu orang miskin (±0,75 kg makanan pokok) untuk setiap hari puasa yang tidak mampu dijalankan." }
   ]
 };
 
@@ -307,6 +343,8 @@ const LEVEL_META = {
     1: { label: I18N.easy, badge: 'LEVEL 1 • ' + I18N.easy.toUpperCase() },
     2: { label: I18N.medium, badge: 'LEVEL 2 • ' + I18N.medium.toUpperCase() },
     3: { label: I18N.hard, badge: 'LEVEL 3 • ' + I18N.hard.toUpperCase() },
+    4: { label: I18N.expert, badge: 'LEVEL 4 • ' + I18N.expert.toUpperCase() },
+    5: { label: I18N.master, badge: 'LEVEL 5 • ' + I18N.master.toUpperCase() },
 };
 
 // Tampilan 1 → Tampilan 2: pilih level, tampilkan briefing
