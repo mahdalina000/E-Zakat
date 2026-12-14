@@ -12,6 +12,12 @@ html.dark select option, body.dark-mode select option {
     background-color: #14261C !important;
     color: #FFFFFF !important;
 }
+/* Mode Terang: latar krem terang + border emas lembut + teks gelap (dipaksakan agar terbaca) */
+html:not(.dark) .kz-box {
+    background-color: #F4F1EA !important;
+    border: 1px solid rgba(194,178,128,0.6) !important;
+    color: #14261C !important;
+}
 /* Dark mode: sub-blok Kategori Zakat lebih tegas (tidak menyatu dengan kartu) */
 body.dark-mode .kz-box {
     background-color: #1C3527 !important;
