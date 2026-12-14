@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SkmResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class SkmController extends Controller
 {
@@ -20,13 +21,85 @@ class SkmController extends Controller
         '10. Bagaimana penilaian Anda secara keseluruhan terhadap layanan E-Zakat?',
     ];
 
+    private const QUARTER_LABELS = [
+        1 => 'Jan–Mar',
+        2 => 'Apr–Jun',
+        3 => 'Jul–Sep',
+        4 => 'Okt–Des',
+    ];
+
+    public static function quarterLabel(int $quarter): string
+    {
+        return self::QUARTER_LABELS[$quarter] ?? '';
+    }
+
+    public static function currentQuarter(): int
+    {
+        return intdiv(now()->month - 1, 3) + 1;
+    }
+
+    public static function activeYear(): int
+    {
+        return (int) now()->year;
+    }
+
+    public static function nextOpen(): Carbon
+    {
+        $year = self::activeYear();
+        $quarter = self::currentQuarter();
+
+        $nextYear = $year;
+        $nextQuarter = $quarter + 1;
+        if ($nextQuarter > 4) {
+            $nextQuarter = 1;
+            $nextYear++;
+        }
+
+        return Carbon::create($nextYear, ($nextQuarter - 1) * 3 + 1, 1);
+    }
+
     public function index()
     {
-        return view('skm.index', ['questions' => self::QUESTIONS]);
+        $year = self::activeYear();
+        $quarter = self::currentQuarter();
+
+        $alreadySubmitted = auth()->check()
+            ? SkmResponse::where('user_id', auth()->id())
+                ->where('year', $year)
+                ->where('quarter', $quarter)
+                ->exists()
+            : false;
+
+        return view('skm.index', [
+            'questions' => self::QUESTIONS,
+            'year' => $year,
+            'quarter' => $quarter,
+            'quarterLabel' => self::quarterLabel($quarter),
+            'alreadySubmitted' => $alreadySubmitted,
+            'nextOpen' => self::nextOpen(),
+        ]);
     }
 
     public function store(Request $request)
     {
+        abort_unless(auth()->check(), 403);
+
+        $year = self::activeYear();
+        $quarter = self::currentQuarter();
+
+        // Validasi backend: satu user hanya boleh mengisi 1x per triwulan.
+        $alreadySubmitted = SkmResponse::where('user_id', auth()->id())
+            ->where('year', $year)
+            ->where('quarter', $quarter)
+            ->exists();
+
+        if ($alreadySubmitted) {
+            return back()
+                ->withInput()
+                ->with('info', __('Anda sudah mengisi survei pada periode triwulan ini.'))
+                ->withErrors(['answers' => __('Anda hanya dapat mengisi survei 1 kali per triwulan.')]);
+        }
+
         $data = $request->validate([
             'answers' => ['required', 'array', 'size:10'],
             'answers.*' => ['required', 'integer', 'between:1,5'],
@@ -37,14 +110,29 @@ class SkmController extends Controller
             'user_id' => auth()->id(),
             'answers' => array_values($data['answers']),
             'comment' => $data['comment'] ?? null,
+            'year' => $year,
+            'quarter' => $quarter,
         ]);
 
         return redirect()->route('skm.index')->with('success', __('Terima kasih! Jawaban survei Anda telah tersimpan.'));
     }
 
-    public function adminSummary()
+    public function adminSummary(Request $request)
     {
-        $responses = SkmResponse::with('user')->orderByDesc('created_at')->get();
+        $years = SkmResponse::query()
+            ->selectRaw('DISTINCT `year`')
+            ->whereNotNull('year')
+            ->orderByDesc('year')
+            ->pluck('year');
+
+        $filterYear = $request->filled('year') ? (int) $request->input('year') : null;
+        $filterQuarter = $request->filled('quarter') ? (int) $request->input('quarter') : null;
+
+        $responses = SkmResponse::with('user')
+            ->forPeriod($filterYear, $filterQuarter)
+            ->orderByDesc('created_at')
+            ->get();
+
         $count = $responses->count();
         $averages = [];
         $dist = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
@@ -57,7 +145,6 @@ class SkmController extends Controller
                 }
                 $averages[$i] = $n ? round($sum / $n, 2) : 0;
             }
-            // Distribusi seluruh jawaban (skala 1–5)
             foreach ($responses as $rsp) {
                 foreach ($rsp->answers as $a) {
                     $a = (int) $a;
@@ -74,18 +161,29 @@ class SkmController extends Controller
             'questions' => self::QUESTIONS,
             'overall' => $overall,
             'dist' => $dist,
+            'years' => $years,
+            'filterYear' => $filterYear,
+            'filterQuarter' => $filterQuarter,
         ]);
     }
 
     /**
      * Export hasil SKM ke Excel (2 sheet: ringkasan + detail responden).
      */
-    public function export()
+    public function export(Request $request)
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
 
+        $filterYear = $request->filled('year') ? (int) $request->input('year') : null;
+        $filterQuarter = $request->filled('quarter') ? (int) $request->input('quarter') : null;
+
+        $responses = SkmResponse::with('user')
+            ->forPeriod($filterYear, $filterQuarter)
+            ->orderByDesc('created_at')
+            ->get();
+
         return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Services\SkmExport(),
+            new \App\Services\SkmExport($responses),
             'rekap-skm-' . now()->format('Y-m-d') . '.xlsx'
         );
     }

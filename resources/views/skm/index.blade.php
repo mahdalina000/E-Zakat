@@ -56,48 +56,91 @@
 
 @section('content')
 <div class="p-5 lg:p-8 max-w-6xl mx-auto w-full">
+
     @if($errors->any())
         <div class="mb-4 rounded-xl border border-red-400/50 bg-red-500/10 text-red-200 px-4 py-3 text-sm">
-            {{ __('Mohon isi penilaian untuk semua pertanyaan.') }}
+            {{ __('Anda hanya dapat mengisi survei 1 kali per triwulan.') }}
         </div>
     @endif
 
-    <form method="POST" action="{{ route('skm.store') }}">
-        @csrf
+    @if(session('success'))
+        <div class="mb-4 rounded-xl border border-emerald-400/50 bg-emerald-500/10 text-emerald-200 px-4 py-3 text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
 
-        <!-- Bar informasi ringkas -->
-        <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mb-6 flex flex-wrap items-center justify-between gap-3 dark:bg-[#14261C]/95 dark:border-white/10">
-            <div class="flex items-center gap-2 text-sm skm-title text-[#14261C] dark:text-white">
-                <i class="fa-solid fa-list-check text-gold2"></i>
-                <span class="font-semibold">{{ __('10 Pertanyaan Penilaian') }}</span>
+    @if(session('info'))
+        <div class="mb-4 rounded-xl border border-amber-400/50 bg-amber-500/10 text-amber-200 px-4 py-3 text-sm">
+            {{ session('info') }}
+        </div>
+    @endif
+
+    {{-- Kartu info periode triwulan aktif --}}
+    <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center gap-4 dark:bg-[#14261C]/95 dark:border-white/10">
+        <div class="w-11 h-11 rounded-full bg-gold/20 text-gold flex items-center justify-center shrink-0"><i class="fa-solid fa-calendar-week"></i></div>
+        <div class="flex-1">
+            <div class="text-sm font-semibold skm-title text-[#14261C] dark:text-white">
+                {{ __('Periode Aktif') }}: {{ __('Triwulan') }} {{ $quarter }} ({{ $quarterLabel }} {{ $year }})
             </div>
-            <div class="text-[11px] skm-muted text-slate-600 dark:text-white/75">{{ __('Klik angka 1–5 sesuai pengalaman Anda (1 = sangat buruk, 5 = sangat baik)') }}</div>
+            <div class="text-[11px] mt-1 skm-muted text-slate-600 dark:text-white/75">
+                {{ __('Setiap user hanya dapat mengisi survei 1 kali per triwulan (Jan–Mar, Apr–Jun, Jul–Sep, Okt–Des).') }}
+            </div>
         </div>
+    </div>
 
-        <!-- Dua kolom kiri–kanan pada layar lebar, kartu tinggi seragam -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            @foreach($questions as $i => $q)
-                <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 min-h-[128px] flex flex-col justify-between dark:bg-[#14261C]/95 dark:border-white/10">
-                    <div class="font-semibold text-sm skm-title text-[#14261C] dark:text-white mb-3">{{ $q }}</div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        @for($v = 1; $v <= 5; $v++)
-                            <label class="rating-label">
-                                <input type="radio" name="answers[{{ $i }}]" value="{{ $v }}" required>
-                                <span class="bg-[#F4F1EA] text-[#14261C] border border-[#C2B280]/70 dark:bg-white/10 dark:text-white dark:border-white/15">{{ $v }}</span>
-                            </label>
-                        @endfor
-                    </div>
+    @if($alreadySubmitted)
+        {{-- Kartu terkunci: sudah mengisi triwulan ini --}}
+        <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-10 text-center dark:bg-[#14261C]/95 dark:border-white/10">
+            <div class="mx-auto w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center mb-4">
+                <i class="fa-solid fa-circle-check text-3xl"></i>
+            </div>
+            <h2 class="text-lg font-extrabold skm-title text-[#14261C] dark:text-white mb-2">{{ __('Terima kasih!') }}</h2>
+            <p class="text-sm skm-muted text-slate-600 dark:text-white/75 mb-4">
+                {{ __('Anda sudah mengisi survei pada periode triwulan ini.') }}
+            </p>
+            <div class="inline-flex items-center gap-2 text-xs font-bold skm-title text-[#14261C] dark:text-white bg-gold/15 border border-[#C2B280]/50 rounded-full px-4 py-2">
+                <i class="fa-solid fa-clock"></i>
+                {{ __('Periode berikutnya dibuka pada') }} <b>{{ $nextOpen->locale('id')->translatedFormat('d F Y') }}</b>
+            </div>
+        </div>
+    @else
+        <form method="POST" action="{{ route('skm.store') }}">
+            @csrf
+
+            <!-- Bar informasi ringkas -->
+            <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mb-6 flex flex-wrap items-center justify-between gap-3 dark:bg-[#14261C]/95 dark:border-white/10">
+                <div class="flex items-center gap-2 text-sm skm-title text-[#14261C] dark:text-white">
+                    <i class="fa-solid fa-list-check text-gold2"></i>
+                    <span class="font-semibold">{{ __('10 Pertanyaan Penilaian') }}</span>
                 </div>
-            @endforeach
-        </div>
+                <div class="text-[11px] skm-muted text-slate-600 dark:text-white/75">{{ __('Klik angka 1–5 sesuai pengalaman Anda (1 = sangat buruk, 5 = sangat baik)') }}</div>
+            </div>
 
-        <!-- Komentar -->
-        <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mt-6 mb-6 dark:bg-[#14261C]/95 dark:border-white/10">
-            <label class="block text-sm font-semibold skm-title text-[#14261C] dark:text-white mb-2">{{ __('Komentar / Saran (opsional)') }}</label>
-            <textarea name="comment" rows="3" placeholder="{{ __('Tulis saran atau masukan Anda...') }}" class="skm-textarea"></textarea>
-        </div>
+            <!-- Dua kolom kiri–kanan pada layar lebar, kartu tinggi seragam -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                @foreach($questions as $i => $q)
+                    <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 min-h-[128px] flex flex-col justify-between dark:bg-[#14261C]/95 dark:border-white/10">
+                        <div class="font-semibold text-sm skm-title text-[#14261C] dark:text-white mb-3">{{ $q }}</div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            @for($v = 1; $v <= 5; $v++)
+                                <label class="rating-label">
+                                    <input type="radio" name="answers[{{ $i }}]" value="{{ $v }}" required>
+                                    <span class="bg-[#F4F1EA] text-[#14261C] border border-[#C2B280]/70 dark:bg-white/10 dark:text-white dark:border-white/15">{{ $v }}</span>
+                                </label>
+                            @endfor
+                        </div>
+                    </div>
+                @endforeach
+            </div>
 
-        <button class="bg-gold text-oliveDark font-bold text-sm px-7 py-3 rounded-full shadow hover:brightness-110 transition active:scale-[0.98]">{{ __('Kirim Survei') }}</button>
-    </form>
+            <!-- Komentar -->
+            <div class="skm-card-box bg-white border border-[#C2B280]/50 rounded-2xl p-6 mt-6 mb-6 dark:bg-[#14261C]/95 dark:border-white/10">
+                <label class="block text-sm font-semibold skm-title text-[#14261C] dark:text-white mb-2">{{ __('Komentar / Saran (opsional)') }}</label>
+                <textarea name="comment" rows="3" placeholder="{{ __('Tulis saran atau masukan Anda...') }}" class="skm-textarea"></textarea>
+            </div>
+
+            <button class="bg-gold text-oliveDark font-bold text-sm px-7 py-3 rounded-full shadow hover:brightness-110 transition active:scale-[0.98]">{{ __('Kirim Survei') }}</button>
+        </form>
+    @endif
 </div>
 @endsection

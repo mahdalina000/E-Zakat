@@ -8,11 +8,13 @@
 <style>
 @keyframes hermSpinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .role-spin { animation: hermSpinOnce 1.8s ease-in-out 1; }
+/* Kontainer utama dashboard Super Admin: padding merata p-6 (1.5rem) di semua breakpoint */
+.anim-dashboard.super-page { padding: 1.5rem !important; }
 </style>
 @section('content')
 
 {{-- Stat Cards --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
     @php
         $cards = [
             ['Total Admin UPZ/BAZNAS', $totalAdmins, 'fa-user-tie', 'olive', 'BAZNAS '.$totalBaznasAdmin.' • UPZ '.$totalUpz],
@@ -35,7 +37,7 @@
 </div>
 
 {{-- Charts --}}
-<div class="grid lg:grid-cols-2 gap-4 mt-4">
+<div class="grid lg:grid-cols-2 gap-5 mt-5">
     <div class="rounded-[20px] border border-cream3/30 p-5">
         <div class="flex items-center justify-between">
             <div>
@@ -70,16 +72,16 @@
     </div>
 </div>
 
-<div class="grid lg:grid-cols-3 gap-4 mt-4">
+<div class="grid lg:grid-cols-3 gap-5 mt-5">
     {{-- Statistik sistem --}}
     <div class="rounded-[20px] border border-cream3/30 p-5">
         <div class="font-bold text-oliveDark text-sm mb-3"><i class="fa-solid fa-chart-simple text-olive mr-2"></i> {{ __('Ringkasan Sistem') }}</div>
         <div class="space-y-3 text-sm">
-            <div class="flex justify-between border-b border-cream3 pb-2 sys-row"><span class="text-olive/60">{{ __('Total semua akun') }}</span><b>{{ \App\Models\User::count() }}</b></div>
-            <div class="flex justify-between border-b border-cream3 pb-2 sys-row"><span class="text-olive/60">{{ __('Pernah login') }}</span><b>{{ $everLoggedIn }}</b></div>
-            <div class="flex justify-between border-b border-cream3 pb-2 sys-row"><span class="text-olive/60">{{ __('Login hari ini') }}</span><b>{{ $loginsToday }}</b></div>
-            <div class="flex justify-between border-b border-cream3 pb-2 sys-row"><span class="text-olive/60">{{ __('Total lokasi aktif') }}</span><b>{{ \App\Models\Location::where('is_active',true)->count() }}</b></div>
-            <div class="flex justify-between sys-row"><span class="text-olive/60">{{ __('Total login tercatat') }}</span><b>{{ \App\Models\LoginActivity::count() }}</b></div>
+            <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10 sys-row"><span class="text-olive/60">{{ __('Total semua akun') }}</span><b>{{ \App\Models\User::count() }}</b></div>
+            <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10 sys-row"><span class="text-olive/60">{{ __('Pernah login') }}</span><b>{{ $everLoggedIn }}</b></div>
+            <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10 sys-row"><span class="text-olive/60">{{ __('Login hari ini') }}</span><b>{{ $loginsToday }}</b></div>
+            <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10 sys-row"><span class="text-olive/60">{{ __('Total lokasi aktif') }}</span><b>{{ \App\Models\Location::where('is_active',true)->count() }}</b></div>
+            <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10 sys-row"><span class="text-olive/60">{{ __('Total login tercatat') }}</span><b>{{ \App\Models\LoginActivity::count() }}</b></div>
         </div>
     </div>
 
@@ -101,7 +103,7 @@
         <div class="font-bold text-oliveDark text-sm mb-3"><i class="fa-solid fa-user-plus text-olive mr-2"></i> {{ __('Pengguna Terbaru') }}</div>
         <div class="space-y-2">
             @foreach($latestUsers as $lu)
-            <div class="flex items-center gap-3 user-row">
+            <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10 user-row">
                 <span class="w-8 h-8 rounded-full bg-cream text-olive flex items-center justify-center font-bold text-xs">{{ strtoupper(substr($lu->name,0,1)) }}</span>
                 <div class="min-w-0 flex-1">
                     <div class="text-xs font-semibold truncate">{{ $lu->name }}</div>
@@ -123,15 +125,15 @@
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead><tr class="text-left text-xs text-olive/50 border-b border-cream3">
-                <th class="py-2 pr-3">{{ __('Pengguna') }}</th><th class="py-2 pr-3">{{ __('Role') }}</th><th class="py-2 pr-3">{{ __('IP') }}</th><th class="py-2">{{ __('Waktu') }}</th>
+                <th class="px-4 py-3">{{ __('Pengguna') }}</th><th class="px-4 py-3">{{ __('Role') }}</th><th class="px-4 py-3">{{ __('IP') }}</th><th class="px-4 py-3">{{ __('Waktu') }}</th>
             </tr></thead>
             <tbody>
             @forelse($recentActivity as $a)
                 <tr class="border-b border-cream2">
-                    <td class="py-2 pr-3 font-medium">{{ $a->user->name ?? __('Tidak dikenal') }}</td>
-                    <td class="py-2 pr-3"><span class="text-[10px] px-2 py-0.5 rounded-full bg-cream text-olive">{{ $a->user?->roleLabel() ?? '-' }}</span></td>
-                    <td class="py-2 pr-3 text-xs text-olive/60">{{ $a->ip_address }}</td>
-                    <td class="py-2 text-xs text-olive/60">{{ $a->logged_in_at?->translatedFormat('d M, H:i') }}</td>
+                    <td class="px-4 py-3 font-medium">{{ $a->user->name ?? __('Tidak dikenal') }}</td>
+                    <td class="px-4 py-3"><span class="text-[10px] px-2 py-0.5 rounded-full bg-cream text-olive">{{ $a->user?->roleLabel() ?? '-' }}</span></td>
+                    <td class="px-4 py-3 text-xs text-olive/60">{{ $a->ip_address }}</td>
+                    <td class="px-4 py-3 text-xs text-olive/60">{{ $a->logged_in_at?->translatedFormat('d M, H:i') }}</td>
                 </tr>
             @empty
                 <tr><td colspan="4" class="py-6 text-center text-olive/40 text-xs">{{ __('Belum ada aktivitas login.') }}</td></tr>
