@@ -687,11 +687,35 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
         <h2 class="font-extrabold text-oliveDark flex items-center gap-2 text-base"><i class="fa-solid fa-coins text-olive"></i> {{ __('Zakat Maal (Harta)') }}</h2>
         <p class="text-xs text-olive/70 mt-1">{{ __('2,5% dari harta yang telah mencapai nisab (85 gr emas) dan haul 1 tahun.') }}</p>
 
-        <label class="block mt-5 text-xs font-bold text-oliveDark">{{ __('Total Harta (Rp)') }}</label>
-        <input id="maalHarta" type="text" data-money value="{{ number_format(100000000,0,'','.') }}" class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
+        <div class="mt-4 p-3.5 rounded-2xl border-2 border-gold/50 bg-gold/10">
+            <label class="block text-xs font-extrabold text-oliveDark mb-1">
+                <i class="fa-solid fa-ring mr-1 text-amber-500"></i> {{ __('Emas Milik Pribadi — Hitung Otomatis ke Rupiah') }}
+            </label>
+            <div class="flex items-center gap-2">
+                <input id="gramEmasInput" type="number" min="0" step="0.1" value="100" class="w-full min-w-0 border border-cream3 rounded-full px-3.5 py-2 text-xs font-bold bg-cream2">
+                <span class="text-[10px] text-olive/60 shrink-0">gram</span>
+            </div>
+            <div id="emasKonsiBox" class="mt-2.5 rounded-xl bg-cream2 border border-cream3 p-3">
+                <div class="text-[10px] text-olive/70 font-semibold uppercase tracking-wider">{{ __('Nilai Emas Anda (otomatis, tanpa tombol)') }}</div>
+                <div class="flex items-baseline gap-2 flex-wrap mt-1">
+                    <span class="text-sm font-black text-oliveDark" id="emasKonsiTotal">Rp 130.000.000</span>
+                    <span class="text-[10px] text-olive/60">= <span id="emasKonsiGramLabel">100</span> gr × <span id="emasKonsiHarga">Rp 1.300.000</span>/gr</span>
+                </div>
+                <div class="text-[10px] text-olive/70 mt-1.5 leading-relaxed">
+                    {{ __('Nilai ini otomatis masuk ke kolom') }} <b>"{{ __('Total Harta') }}"</b> {{ __('di atas. Ubah gram atau harga emas → nilai & zakat-nya langsung terhitung. Cek status wajib di panel hasil (kanan).') }}
+                </div>
+            </div>
+            <div class="text-[10px] text-olive/60 mt-2">
+                <i class="fa-solid fa-circle-info mr-1"></i> {{ __('Nisab BAZNAS 2026:') }} <b>{{ __('85 gr emas') }}</b> {{ __('Gram ≥ 85 →') }} <b>{{ __('Wajib Zakat') }}</b> {{ __('(2,5%).') }}
+            </div>
+        </div>
 
         <label class="block mt-4 text-xs font-bold text-oliveDark">{{ __('Harga Emas per gram (Rp)') }}</label>
-        <input id="maalEmas" type="text" data-money value="{{ number_format(1300000,0,'','.') }}" class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
+        <div class="mt-1.5 flex items-center gap-2">
+            <span class="text-xs font-bold text-olive shrink-0">Rp</span>
+            <input id="maalEmas" type="text" data-money value="{{ number_format(1300000,0,'','.') }}" class="flex-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
+            <span class="text-[10px] text-olive/60 shrink-0">/gram</span>
+        </div>
 
         <label class="block mt-4 text-xs font-bold text-oliveDark">{{ __('Sudah haul 1 tahun?') }}</label>
         <div class="mt-2 flex gap-2">
@@ -699,9 +723,12 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
             <label class="flex-1 cursor-pointer"><input type="radio" name="haul" value="belum" class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Belum') }}</div></label>
         </div>
 
-        <div class="mt-4 bg-cream2/70 border border-cream3 rounded-2xl p-4 text-xs text-oliveDark leading-relaxed">
-            <div class="font-extrabold text-olive flex items-center gap-2"><i class="fa-solid fa-book-open"></i> {{ __('Cara pakai:') }}</div>
-            <p class="mt-1">{{ __('Masukkan total harta (tabungan, deposito, emas, barang dagang). Status berubah') }} <b>{{ __('Wajib') }}</b> {{ __('jika harta ≥ nisab (85 gr) & sudah haul 1 tahun. Zakat = 2,5% dari harta.') }}</p>
+        <div class="mt-5 pt-4 border-t border-cream3">
+            <label class="block text-xs font-extrabold text-oliveDark">{{ __('Total Harta (Rp)') }}</label>
+            <input id="maalHarta" type="text" data-money value="{{ number_format(130000000,0,'','.') }}" class="mt-1.5 w-full border-2 border-olive/40 rounded-full px-4 py-2.5 text-sm bg-cream2 font-black text-oliveDark">
+            <p class="text-[10px] text-olive/60 mt-1">
+                <i class="fa-solid fa-circle-info mr-1"></i> {{ __('Otomatis terisi dari gram emas di atas. Bisa juga diketik manual untuk menambah tabungan, deposito, atau harta lain.') }}
+            </p>
         </div>
         <button type="button" data-save-calc="zakat_maal" class="mt-5 w-full bg-olive text-white font-bold py-3 rounded-full hover:bg-olive2 transition text-sm shadow-md btn-press"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan ke Riwayat</button>
     </div>
@@ -719,7 +746,8 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
                 </div>
                 <div class="mt-4 bg-olive text-white rounded-xl p-3.5 text-center shadow-md">
                     <div class="text-[10px] text-cream/80">{{ __('Zakat yang harus dibayar (2,5%)') }}</div>
-                    <div id="maalZakat" class="font-black text-xl">Rp 0</div>
+                    <div id="maalZakat" class="font-black text-xl">Rp 3.250.000</div>
+                    <div id="maalZakatGram" class="text-[10px] text-cream/80 mt-0.5">Setara 2,5 gram emas</div>
                 </div>
             </div>
 
@@ -1486,7 +1514,23 @@ function calcMaal() {
     $('maalStatus').className = 'font-extrabold ' + (wajib ? 'text-emerald-600' : 'text-amber-600') + ' text-sm';
     $('maalKet').textContent = wajib ? 'Harta mencapai nisab & haul.' : (haul!=='ya' ? 'Tunggu genap 1 tahun hijriah.' : 'Harta masih di bawah nisab.');
     $('maalZakat').textContent = fmt(zakat);
+    $('maalZakatGram').textContent = emas>0 ? 'Setara ' + (zakat/emas).toLocaleString('id-ID',{minimumFractionDigits:1, maximumFractionDigits:1}) + ' gram emas' : '';
 }
+// ---- KONVERSI OTOMATIS gram emas → rupiah (tanpa tombol) ----
+function calcGramEmasOtomatis() {
+    const gram = parseFloat($('gramEmasInput').value || 0);
+    const emas = parseRupiah($('maalEmas').value);
+    const totalNilai = Math.round(gram * emas);
+    $('emasKonsiTotal').textContent = fmt(totalNilai);
+    $('emasKonsiGramLabel').textContent = gram || 0;
+    $('emasKonsiHarga').textContent = 'Rp ' + Number(emas).toLocaleString('id-ID');
+    $('maalHarta').value = totalNilai ? totalNilai.toLocaleString('id-ID') : '';
+    calcMaal();
+}
+$('gramEmasInput').addEventListener('input', calcGramEmasOtomatis);
+$('maalEmas').addEventListener('input', calcGramEmasOtomatis);
+$('maalHarta').addEventListener('input', calcMaal);
+document.querySelectorAll('input[name=haul]').forEach(r=>r.addEventListener('change', calcMaal));
 function calcFidyah() {
     const hari = Math.max(1, parseInt($('fidyahHari').value||1));
     const harga = parseRupiah($('fidyahHarga').value);
