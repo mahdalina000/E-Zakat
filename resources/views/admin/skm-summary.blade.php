@@ -35,6 +35,25 @@
     /* Light Mode: jamin semua teks detail accordion gelap & terbaca (walau OS gelap) */
     html:not(.dark) body:not(.dark) #skm-detail-accordions :is(h2, h3, h4, p, span, svg) { color:#14261C !important; }
     html:not(.dark) body:not(.dark) #skm-detail-accordions .skm-acc-badge { background:#F4F1EA !important; color:#14261C !important; border:1px solid rgba(194,178,128,.7) !important; }
+    /* Light Mode: jaga dropdown filter Tahun/Triwulan & tombol Reset tetap kontras di atas kartu putih */
+    html:not(.dark) body:not(.dark) #skm-filter-form select.skm-filter-select,
+    html:not(.dark) body:not(.dark) #skm-filter-form select.skm-filter-select option {
+        background-color: #F4F1EA !important;
+        border: 1px solid rgba(194, 178, 128, 0.7) !important;
+        color: #14261C !important;
+    }
+    html:not(.dark) body:not(.dark) #skm-filter-form .skm-filter-reset {
+        background-color: #F4F1EA !important;
+        border: 1px solid rgba(194, 178, 128, 0.7) !important;
+        color: #14261C !important;
+    }
+    html:not(.dark) body:not(.dark) #skm-filter-form .skm-filter-reset i {
+        background-color: transparent !important;
+        color: #14261C !important;
+    }
+    html:not(.dark) body:not(.dark) #skm-filter-form .skm-filter-reset:hover {
+        background-color: #EAE4D7 !important;
+    }
 </style>
 @endsection
 
@@ -55,10 +74,10 @@
     </div>
 
     {{-- FILTER TRIWULAN & TAHUN --}}
-    <form method="GET" action="{{ route('admin.skm') }}" class="rounded-xl bg-white border border-[#C2B280]/40 p-4 mb-6 dark:bg-[#163022] dark:border-white/10 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+    <form id="skm-filter-form" method="GET" action="{{ route('admin.skm') }}" class="rounded-xl bg-white border border-[#C2B280]/40 p-4 mb-6 dark:bg-[#163022] dark:border-white/10 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
         <div>
             <label class="block text-xs font-semibold skm-stat-label mb-1" style="color:#14261C">{{ __('Tahun') }}</label>
-            <select name="year" class="w-full border border-[#C2B280]/50 rounded-xl px-3 py-2 text-sm bg-white dark:bg-[#163022] dark:border-white/10 text-[#14261C] dark:text-white outline-none focus:border-gold">
+            <select name="year" class="skm-filter-select w-full border border-[#C2B280]/70 rounded-xl px-3 py-2 text-sm bg-[#F4F1EA] text-[#14261C] dark:bg-[#163022] dark:border-white/10 dark:text-white outline-none focus:border-gold">
                 <option value="">{{ __('Semua Tahun') }}</option>
                 @foreach($years as $y)
                     <option value="{{ $y }}" @selected($filterYear === $y)>{{ $y }}</option>
@@ -67,7 +86,7 @@
         </div>
         <div>
             <label class="block text-xs font-semibold skm-stat-label mb-1" style="color:#14261C">{{ __('Triwulan') }}</label>
-            <select name="quarter" class="w-full border border-[#C2B280]/50 rounded-xl px-3 py-2 text-sm bg-white dark:bg-[#163022] dark:border-white/10 text-[#14261C] dark:text-white outline-none focus:border-gold">
+            <select name="quarter" class="skm-filter-select w-full border border-[#C2B280]/70 rounded-xl px-3 py-2 text-sm bg-[#F4F1EA] text-[#14261C] dark:bg-[#163022] dark:border-white/10 dark:text-white outline-none focus:border-gold">
                 <option value="">{{ __('Semua Triwulan') }}</option>
                 @for($q = 1; $q <= 4; $q++)
                     <option value="{{ $q }}" @selected($filterQuarter === $q)>{{ __('Triwulan') }} {{ $q }} ({{ \App\Http\Controllers\SkmController::quarterLabel($q) }})</option>
@@ -77,7 +96,7 @@
         <button type="submit" class="inline-flex items-center justify-center gap-2 bg-olive hover:bg-olive2 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-md transition active:scale-[0.98]">
             <i class="fa-solid fa-filter"></i> {{ __('Terapkan') }}
         </button>
-        <a href="{{ route('admin.skm') }}" class="inline-flex items-center justify-center gap-2 border border-[#C2B280]/60 text-xs font-bold px-4 py-2.5 rounded-full transition hover:bg-[#F4F1EA] dark:border-white/15 dark:text-white dark:hover:bg-white/10">
+        <a href="{{ route('admin.skm') }}" class="skm-filter-reset inline-flex items-center justify-center gap-2 bg-[#F4F1EA] border border-[#C2B280]/70 text-[#14261C] text-xs font-bold px-4 py-2.5 rounded-full transition hover:bg-[#EAE4D7] dark:bg-transparent dark:border-white/15 dark:text-white dark:hover:bg-white/10">
             <i class="fa-solid fa-rotate-left"></i> {{ __('Reset') }}
         </a>
     </form>

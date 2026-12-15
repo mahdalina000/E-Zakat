@@ -303,11 +303,18 @@ class WarisCalculator
         $hasilAkhir = [];
         foreach ($hasil as $h) {
             $porsi = $totalPorsi > 0 ? $h['porsi'] / $totalPorsi : 0;
+            $jumlah = 1;
+            if (preg_match('/\((\d+)\)/', $h['ahli'], $m)) {
+                $jumlah = max(1, (int) $m[1]);
+            }
+            $nilai = $porsi * $hartaBersih;
             $hasilAkhir[] = [
                 'ahli' => $h['ahli'],
+                'jumlah' => $jumlah,
                 'porsi' => round($porsi, 6),
                 'persen' => round($porsi * 100, 2),
-                'nilai' => round($porsi * $hartaBersih, 2),
+                'nilai' => round($nilai, 2),
+                'nilai_perorang' => round($nilai / $jumlah, 2),
             ];
         }
 

@@ -264,7 +264,7 @@
     <header class="w-full px-4 sm:px-6 lg:px-8 pt-4 shrink-0 sticky top-0 z-50 zy-header">
         <div class="bg-olive text-white rounded-full px-6 h-[56px] flex items-center justify-between shadow-lg border border-white/10 hover-smooth">
         <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-            <div class="w-10 h-10 rounded-full bg-cream p-1 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 shrink-0 overflow-hidden">
+            <div class="ez-navbar-logo w-10 h-10 rounded-full bg-[#0B2818] ring-1 ring-amber-400/50 p-1 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 shrink-0 overflow-hidden">
                 <img src="{{ asset('images/logo.png') }}" alt="E-Zakat Logo" class="w-full h-full object-contain" fetchpriority="high" decoding="async">
             </div>
             <div class="leading-tight">

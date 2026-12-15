@@ -14,7 +14,7 @@ class SettingsController extends Controller
     public function updateLocale(Request $request)
     {
         $data = $request->validate([
-            'locale' => ['required', 'in:id,en,ar,ms'],
+            'locale' => ['required', 'in:id,en'],
         ]);
 
         $user = auth()->user();

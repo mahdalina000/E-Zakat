@@ -362,7 +362,7 @@
                         <div class="text-xs text-cream/85 mt-0.5">{{ __('10 soal pilihan ganda. Ketahui seberapa paham kamu tentang zakat!') }}</div>
                     </div>
                 </div>
-                <a href="{{ url('/kuis-zakat') }}" class="inline-flex items-center gap-2 shrink-0 relative z-20 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-amber-500/25 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-play w-5 h-5"></i> {{ __('Mulai Kuis →') }}</a>
+                <a href="{{ url('/kuis-zakat') }}" class="inline-flex items-center gap-2 shrink-0 relative z-20 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm px-5 py-2.5 rounded-lg shadow-lg shadow-amber-500/25 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 whitespace-nowrap cursor-pointer"><i class="fa-solid fa-play w-5 h-5"></i> {{ __('Mulai Kuis →') }}</a>
             </div>
         </div>
 

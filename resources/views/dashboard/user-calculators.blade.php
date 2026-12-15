@@ -824,7 +824,7 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
     <div class="bg-white/90 backdrop-blur-md rounded-[24px] border border-cream3 p-5 lg:p-6 shadow-xl">
         <h2 class="font-extrabold text-oliveDark flex items-center gap-2 text-base"><i class="fa-solid fa-money-bill-trend-up text-olive"></i> {{ __('Zakat Penghasilan') }}</h2>
-        <p class="text-xs text-olive/70 mt-1">{{ __('2,5% dari penghasilan bulanan (gaji, honor, dll). Nisab: Rp2.500.000/bulan (setara 85 gr emas konversi). Disetorkan setiap bulan.') }}</p>
+        <p class="text-xs text-olive/70 mt-1">{{ __('2,5% dari penghasilan bulanan (gaji, honor, dll). Nisab: Rp 7.640.144/bulan (BAZNAS 2026, setara 85 gr emas). Disetorkan setiap bulan.') }}</p>
 
         <label class="block mt-5 text-xs font-bold text-oliveDark">{{ __('Penghasilan per Bulan (Rp)') }}</label>
         <input id="penghasilanBulan" type="text" data-money value="" placeholder="{{ __('cth: 8500000') }}" class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
@@ -841,7 +841,7 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
         <div>
             <div class="text-[10px] tracking-[0.18em] font-extrabold text-earth uppercase">{{ __('HASIL ZAKAT PENGHASILAN') }}</div>
             <div class="mt-4 bg-white text-oliveDark rounded-2xl p-4 shadow-inner">
-                <div class="flex justify-between text-xs font-medium"><span class="text-olive/70">{{ __('Nisab / bulan') }}</span><span class="font-bold">Rp 2.500.000</span></div>
+                <div class="flex justify-between text-xs font-medium"><span class="text-olive/70">{{ __('Nisab / bulan') }}</span><span class="font-bold">Rp 7.640.144</span></div>
                 <div class="flex justify-between text-xs font-medium mt-2"><span class="text-olive/70">{{ __('Penghasilan Anda') }}</span><span id="penghasilanOut" class="font-bold">Rp 0</span></div>
                 <div class="mt-3 bg-cream2 rounded-xl p-3 text-center">
                     <div class="text-[10px] text-olive/70">{{ __('Status') }}</div>
@@ -1440,12 +1440,18 @@ async function calcWariq() {
               + '</div>'
             : '';
         let rows = (r.hasil||[]).map(h => {
-            // Tampilkan satu blok per kelompok ahli waris (tidak dipecah per individu)
+            // Tampilkan satu blok per kelompok ahli waris; angka besar = total kelompok, dan bila jumlah > 1
+            // keterangan di bawahnya menunjukkan pembagian per orang (÷ jumlah orang)
+            const jml = h.jumlah || 1;
+            const besar = h.nilai;
+            const sub = jml > 1
+                ? '<div class="text-[11px] text-olive/70">· ' + jml + ' orang = ' + fmt(h.nilai_perorang) + '/orang</div>'
+                : '<div class="text-[11px] text-olive/70">rupiah</div>';
             return '<div class="flex items-center justify-between border-b border-cream2 pb-2 mb-2">'
             + '<div class="min-w-0"><div class="font-bold text-sm text-oliveDark">' + h.ahli + '</div>'
             + '<div class="text-[10px] text-olive/70">' + h.persen + '% · porsi ' + (h.porsi * 24).toFixed(2) + '/24</div></div>'
-            + '<div class="text-right shrink-0 ml-2"><div class="font-black text-olive text-sm">' + fmt(h.nilai) + '</div>'
-            + '<div class="text-[9px] text-olive/60">rupiah</div></div></div>';
+            + '<div class="text-right shrink-0 ml-2"><div class="font-bold text-olive text-xs">' + fmt(besar) + '</div>'
+            + sub + '</div></div>';
         }).join('');
         let total = (r.hasil||[]).length
             ? '<div class="mt-2 pt-2 border-t-2 border-olive/20 flex justify-between items-center">'

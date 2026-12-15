@@ -126,7 +126,7 @@ Route::get('/notifications', [\App\Http\Controllers\NotificationController::clas
 Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'readAll'])->middleware('auth')->name('notifications.read-all');
 
 Route::get('/language/{locale}', function ($locale) {
-    if (in_array($locale, ['id', 'en', 'ar', 'ms'])) {
+    if (in_array($locale, ['id', 'en'])) {
         session(['locale' => $locale]);
         app()->setLocale($locale);
     }

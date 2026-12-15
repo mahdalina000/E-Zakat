@@ -9,13 +9,13 @@ namespace App\Services;
 class ZakatCalculator
 {
     /**
-     * Zakat penghasilan — 2,5% dari penghasilan bulanan (bila mencapai nisab 2,5 jt/bulan).
+     * Zakat penghasilan — 2,5% dari penghasilan bulanan (bila mencapai nisab 85 gr emas).
      *
      * @param float $penghasilanBulan
      */
     public function penghasilan(float $penghasilanBulan): array
     {
-        $nisab = 2_500_000;
+        $nisab = 7_640_144;
         $wajib = $penghasilanBulan >= $nisab;
         $zakat = $wajib ? round($penghasilanBulan * 0.025, 0) : 0;
         $zakatTahunan = $zakat * 12;
@@ -26,8 +26,8 @@ class ZakatCalculator
             'zakat_tahunan' => $zakatTahunan,
             'nisab' => $nisab,
             'keterangan' => $wajib
-                ? 'Penghasilan Anda di atas nisab Rp2.500.000/bulan. Zakat penghasilan 2,5% dari penghasilan setiap bulan.'
-                : 'Penghasilan Anda di bawah nisab Rp2.500.000/bulan, sehingga belum wajib zakat penghasilan.',
+                ? 'Penghasilan Anda di atas nisab Rp7.640.144/bulan. Zakat penghasilan 2,5% dari penghasilan setiap bulan.'
+                : 'Penghasilan Anda di bawah nisab Rp7.640.144/bulan, sehingga belum wajib zakat penghasilan.',
         ];
     }
 

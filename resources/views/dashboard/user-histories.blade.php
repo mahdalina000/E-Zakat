@@ -63,6 +63,7 @@
 
 <div id="histories-list-wrapper" class="space-y-4">
     @forelse($histories as $h)
+    @php $createdLocal = $h->created_at->setTimezone('Asia/Makassar'); @endphp
     <div class="history-card bg-white rounded-[20px] border border-cream3 shadow-sm hover:shadow-md transition overflow-hidden">
 
         {{-- HEADER: badge jenis + tanggal + ikon + tombol hapus --}}
@@ -74,9 +75,9 @@
                 <div class="min-w-0">
                     <div class="font-extrabold text-oliveDark text-sm truncate">{{ $h->calcTypeLabel() }}</div>
                     <div class="text-[11px] text-olive/50 flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
-                        <i class="fa-regular fa-calendar"></i>{{ $h->created_at->translatedFormat('d M Y') }}
+                        <i class="fa-regular fa-calendar"></i>{{ $createdLocal->translatedFormat('d M Y') }}
                         <span class="text-olive/30">·</span>
-                        <i class="fa-regular fa-clock"></i>{{ $h->created_at->translatedFormat('H:i') }}
+                        <i class="fa-regular fa-clock"></i>{{ $createdLocal->translatedFormat('H:i') }}
                     </div>
                 </div>
             </div>
@@ -153,10 +154,22 @@
                         <table class="w-full text-left text-xs">
                             <tbody>
                             @foreach($h->result_data['hasil'] as $item)
+                            @php
+                                $jmlItm = (int) ($item['jumlah'] ?? 1);
+                                $perOrang = $item['nilai_perorang'] ?? null;
+                                if ($perOrang === null && $jmlItm > 1) {
+                                    $perOrang = ((float) ($item['nilai'] ?? ($item['share_value'] ?? 0))) / $jmlItm;
+                                }
+                            @endphp
                             <tr class="border-b border-emerald-100 last:border-0 bg-white/60">
                                 <td class="py-2 px-3 font-semibold text-oliveDark">{{ $item['ahli'] ?? ($item['name'] ?? '-') }}</td>
                                 <td class="py-2 text-right text-olive/70">{{ $item['persen'] ?? ($item['porsiPersen'] ?? ($item['share_percentage'] ?? 0)) }}%</td>
-                                <td class="py-2 px-3 text-right font-black text-oliveDark whitespace-nowrap">Rp {{ number_format($item['nilai'] ?? ($item['share_value'] ?? 0), 0, ',', '.') }}</td>
+                                <td class="py-2 px-3 text-right whitespace-nowrap">
+                                    <div class="font-black text-oliveDark">Rp {{ number_format($item['nilai'] ?? ($item['share_value'] ?? 0), 0, ',', '.') }}</div>
+                                    @if($jmlItm > 1)
+                                    <div class="text-[10px] text-olive/60">· {{ $jmlItm }} orang · Rp {{ number_format((float)$perOrang, 0, ',', '.') }}/orang</div>
+                                    @endif
+                                </td>
                             </tr>
                             @endforeach
                             </tbody>

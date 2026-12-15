@@ -170,23 +170,30 @@
     /* ============================================================ */
     /* SAMAKAN DENGAN KALKULATOR USER (DARK MODE) — beras & input  */
     /* ============================================================ */
-    /* Tombol Beras Banjar (dipilih) → hijau #5D8736 (spt user) */
-    body.dark-mode input[name="beras"][value="banjar"]:checked + div {
-        background-color: #5D8736 !important;
-        border-color: #5D8736 !important;
-        color: #ffffff !important;
+    /* Kartu Pilihan Beras (Zakat Fitrah): aktif hijau + border hijau/emas menyala, nonaktif netral/gelap */
+    body:not(.dark-mode) input[name="beras"]:not(:checked) + div {
+        background-color: rgba(255, 255, 255, 0.72) !important;
+        border-color: rgba(194, 178, 128, 0.55) !important;
+        color: #14261C !important;
+        box-shadow: none !important;
     }
-    /* Tombol Beras Lain (dipilih) → gelap #1E293B (spt user) */
-    body.dark-mode input[name="beras"][value="lain"]:checked + div {
-        background-color: #1E293B !important;
-        border-color: rgba(255, 255, 255, 0.25) !important;
+    body:not(.dark-mode) input[name="beras"]:checked + div {
+        background-color: #4B8B3B !important;
+        border-color: #e2b356 !important;
         color: #ffffff !important;
+        box-shadow: 0 0 0 1px rgba(226, 179, 86, 0.7), 0 8px 18px -6px rgba(36, 108, 66, 0.45) !important;
     }
-    /* Tombol beras (belum dipilih) → gelap transparan (spt user) */
-    body.dark-mode label:has(input[name="beras"]) > div {
+    body.dark-mode input[name="beras"]:not(:checked) + div {
         background-color: rgba(255, 255, 255, 0.08) !important;
         border-color: rgba(255, 255, 255, 0.16) !important;
         color: #f1f5f9 !important;
+        box-shadow: none !important;
+    }
+    body.dark-mode input[name="beras"]:checked + div {
+        background-color: #5D8736 !important;
+        border-color: #e2b356 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 1px rgba(226, 179, 86, 0.65), 0 8px 18px -6px rgba(93, 135, 54, 0.45) !important;
     }
     /* Kotak jumlah jiwa & input harga beras → gelap transparan (spt user) */
     body.dark-mode #fitrahJiwa,
@@ -196,6 +203,25 @@
         background-color: rgba(255, 255, 255, 0.10) !important;
         border-color: rgba(255, 255, 255, 0.18) !important;
         color: #ffffff !important;
+    }
+
+    /* Zakat Perniagaan (Light Mode): kontras teks input & placeholder amber/cokelat tua (#78350F) */
+    body:not(.dark-mode) #panel-perniagaan input[type="text"],
+    body:not(.dark-mode) #panel-perniagaan input[type="number"] {
+        background-color: #FFFDF7 !important;
+        border-color: rgba(180, 132, 62, 0.6) !important;
+        color: #78350F !important;
+        -webkit-text-fill-color: #78350F !important;
+    }
+    body:not(.dark-mode) #panel-perniagaan input[type="text"]::placeholder,
+    body:not(.dark-mode) #panel-perniagaan input[type="number"]::placeholder,
+    body:not(.dark-mode) #niagaGramEmas::placeholder {
+        color: rgba(120, 53, 15, 0.7) !important;
+        -webkit-text-fill-color: rgba(120, 53, 15, 0.7) !important;
+        opacity: 1 !important;
+    }
+    body.dark-mode #niagaGramEmas::placeholder {
+        color: rgba(255, 255, 255, 0.55) !important;
     }
 </style>
 @endsection
@@ -514,7 +540,7 @@
                         <i class="fa-solid fa-ring text-emas-custom"></i> {{ __('Punya Emas? Hitung Gramnya') }}
                     </div>
                     <div class="flex items-center gap-2">
-                        <input id="niagaGramEmas" type="number" placeholder="{{ __('Jumlah gram (mis. 200)') }}" class="w-1/2 min-w-0 border border-cream3 rounded-full px-3 py-1.5 text-xs font-semibold">
+                        <input id="niagaGramEmas" type="number" placeholder="{{ __('Jumlah gram (mis. 200)') }}" class="w-1/2 min-w-0 bg-[#FFFDF7] border border-[#C2B280] text-[#78350F] placeholder-[#78350F]/70 rounded-full px-3 py-1.5 text-xs font-semibold">
                         <button type="button" id="btnNiagaEmas" class="bg-gold hover:bg-gold text-white text-xs font-bold px-4 py-1.5 rounded-full transition shadow-sm active:scale-95 shrink-0">{{ __('Tambah ke Modal') }}</button>
                     </div>
                     <div class="text-[10px] text-black/60 mt-1.5">{{ __('Gram × harga emas = nilai emas, otomatis ditambah ke') }} "{{ __('Modal Diputar') }}".</div>

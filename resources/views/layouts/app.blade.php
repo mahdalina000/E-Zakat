@@ -43,7 +43,8 @@
         }
     </script>
 <style>
-body.dark-mode header .rounded-full.bg-cream { background-color:#0d2417 !important; border:1px solid rgba(200,157,68,0.25) !important; }
+header .ez-navbar-logo,
+body.dark-mode header .ez-navbar-logo { background-color:#0B2818 !important; box-shadow:0 0 0 1px rgba(251,191,36,0.5) !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between relative overflow-x-hidden bg-zy-bg">
@@ -164,7 +165,7 @@ body.dark-mode header .rounded-full.bg-cream { background-color:#0d2417 !importa
         <div class="bg-olive text-white rounded-full px-6 h-[56px] flex items-center justify-between shadow-lg border border-white/10 hover-smooth">
             <!-- LOGO BRANDING -->
             <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-full bg-cream p-1 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 shrink-0 overflow-hidden">
+                <div class="ez-navbar-logo w-10 h-10 rounded-full bg-[#0B2818] ring-1 ring-amber-400/50 p-1 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 shrink-0 overflow-hidden">
                     <img src="{{ asset('images/logo.png') }}" alt="E-Zakat Logo" class="w-full h-full object-contain" fetchpriority="high" decoding="async">
                 </div>
                 <div class="leading-tight">
