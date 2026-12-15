@@ -42,13 +42,19 @@ class ZakatRecordExport implements FromCollection, WithHeadings, WithTitle, With
         if ($this->jenis) {
             $query->byType($this->jenis);
         }
-        if ($this->kategori) {
-            $query->where(function ($q) {
-                foreach ($this->kategori as $k) {
+        // "semuanya" / "semua" = tanpa filter (ambil semua catatan).
+        $kategoriAktif = array_values(array_diff($this->kategori, ['semuanya', 'semua']));
+
+        if (! empty($kategoriAktif)) {
+            $query->where(function ($q) use ($kategoriAktif) {
+                foreach ($kategoriAktif as $k) {
                     if ($k === 'gharimin') {
                         $q->orWhereHas('user.wargaProfile', fn ($inner) => $inner->where('zakat_category', 'penerima_gharimin'));
                     } elseif ($k === 'kurang_mampu') {
                         $q->orWhereHas('user.wargaProfile', fn ($inner) => $inner->whereIn('zakat_category', ['penerima_fakir', 'penerima_miskin']));
+                    } elseif ($k === 'penerima') {
+                        // Semua golongan penerima (fakir, miskin, gharimin, dst).
+                        $q->orWhereHas('user.wargaProfile', fn ($inner) => $inner->where('zakat_category', 'like', 'penerima%'));
                     } elseif ($k === 'pemberi') {
                         $q->orWhereHas('user.wargaProfile', fn ($inner) => $inner->where('zakat_category', 'pemberi'));
                     } elseif ($k === 'fakir') {
@@ -79,7 +85,6 @@ class ZakatRecordExport implements FromCollection, WithHeadings, WithTitle, With
             'Beras (kg)',
             'Emas (gram)',
             'Total Nilai (Rp)',
-            'Jatuh Tempo',
             'Tanggal Bayar',
             'Metode',
             'No. Referensi',
@@ -113,7 +118,6 @@ class ZakatRecordExport implements FromCollection, WithHeadings, WithTitle, With
             $record->beras_kg,
             $record->gold_gram,
             (float) $record->total_amount,
-            $record->due_date?->format('d M Y'),
             $record->payment_date?->format('d M Y'),
             $record->paymentMethodLabel(),
             $record->reference_number,

@@ -12,7 +12,7 @@ use App\Services\GeocoderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use Maatwebsite\Excel\FacadesadesExcel;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdminBaznasController extends Controller
 {
