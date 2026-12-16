@@ -10,6 +10,43 @@
 .role-spin { animation: hermSpinOnce 1.8s ease-in-out 1; }
 /* Kontainer utama dashboard Super Admin: padding merata p-6 (1.5rem) di semua breakpoint */
 .anim-dashboard.super-page { padding: 1.5rem !important; }
+
+/* ============================================================
+   KARTU HARGA BERAS — PERBAIKAN KHUSUS MODE TERANG
+   Aturan light `.super-page .rounded-[20px]{background:#fff}` membuat
+   latar kartu ini putih, sedangkan teksnya text-white/text-cream →
+   putih di atas putih. Dark Mode TIDAK diubah (dibatasi :not(.dark)).
+   ============================================================ */
+html:not(.dark) body:not(.dark) #superadmin-beras-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(194, 178, 128, 0.60) !important;
+    color: #14261C !important;
+}
+html:not(.dark) body:not(.dark) #superadmin-beras-card > * {
+    color: #14261C !important;
+}
+/* Judul kecil "HARGA BERAS BANJAR TERKINI" */
+html:not(.dark) body:not(.dark) #superadmin-beras-card > div:first-child {
+    color: #475569 !important;
+}
+/* Keterangan "per kilogram" & catatan bawah */
+html:not(.dark) body:not(.dark) #superadmin-beras-card > .text-cream\/70 {
+    color: #475569 !important;
+}
+/* Angka harga */
+html:not(.dark) body:not(.dark) #superadmin-beras-card > .text-4xl {
+    color: #14261C !important;
+}
+/* Kotak info Diperbarui / Oleh */
+html:not(.dark) body:not(.dark) #superadmin-beras-card .bg-white\/10 {
+    background: #F4F1EA !important;
+    border: 1px solid rgba(194, 178, 128, 0.60) !important;
+    color: #14261C !important;
+}
+html:not(.dark) body:not(.dark) #superadmin-beras-card .bg-white\/10,
+html:not(.dark) body:not(.dark) #superadmin-beras-card .bg-white\/10 * {
+    color: #14261C !important;
+}
 </style>
 @section('content')
 
@@ -86,7 +123,7 @@
     </div>
 
     {{-- Harga beras --}}
-    <div class="bg-olive rounded-[20px] p-5 text-white">
+    <div id="superadmin-beras-card" class="bg-olive rounded-[20px] p-5 text-white">
         <div class="text-xs tracking-[0.14em] font-semibold text-cream/80">{{ __('HARGA BERAS BANJAR TERKINI') }}</div>
         <div class="text-4xl font-black mt-2">Rp {{ number_format($beras->price ?? 16000,0,',','.') }}</div>
         <div class="text-cream/70 text-xs mt-1">{{ __('per kilogram') }}</div>

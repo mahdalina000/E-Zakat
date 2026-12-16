@@ -137,9 +137,11 @@ body.dark-mode .kz-box {
             <option value="">{{ __('Semua Jenis') }}</option>
             <option value="zakat_fitrah">{{ __('Zakat Fitrah') }}</option>
             <option value="zakat_maal">{{ __('Zakat Maal') }}</option>
+            <option value="zakat_penghasilan">{{ __('Zakat Penghasilan') }}</option>
+            <option value="zakat_pertanian">{{ __('Zakat Pertanian') }}</option>
+            <option value="zakat_perdagangan">{{ __('Zakat Perdagangan') }}</option>
             <option value="fidyah">{{ __('Fidyah') }}</option>
             <option value="infak_sedekah">{{ __('Infak & Sedekah') }}</option>
-            <option value="wariq">{{ __('Waris (Wariq)') }}</option>
         </select>
     </div>
 
@@ -206,9 +208,11 @@ body.dark-mode .kz-box {
                 <select name="zakat_type" id="f_zakat_type" required class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
                     <option value="zakat_fitrah">{{ __('Zakat Fitrah') }}</option>
                     <option value="zakat_maal">{{ __('Zakat Maal') }}</option>
+                    <option value="zakat_penghasilan">{{ __('Zakat Penghasilan') }}</option>
+                    <option value="zakat_pertanian">{{ __('Zakat Pertanian') }}</option>
+                    <option value="zakat_perdagangan">{{ __('Zakat Perdagangan') }}</option>
                     <option value="fidyah">{{ __('Fidyah') }}</option>
                     <option value="infak_sedekah">{{ __('Infak & Sedekah') }}</option>
-                    <option value="wariq">{{ __('Waris (Wariq)') }}</option>
                 </select>
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -375,7 +379,7 @@ function openEditModal(id) {
     const cells = row.querySelectorAll('td');
     if (cells.length >= 5) {
         const typeRaw = cells[0].querySelector('span')?.textContent.trim() || '';
-        const typeMap = {'Zakat Fitrah':'zakat_fitrah','Zakat Maal':'zakat_maal','Fidyah':'fidyah','Infak & Sedekah':'infak_sedekah','Waris (Wariq)':'wariq'};
+        const typeMap = {'Zakat Fitrah':'zakat_fitrah','Zakat Maal':'zakat_maal','Zakat Penghasilan':'zakat_penghasilan','Zakat Pertanian':'zakat_pertanian','Zakat Perdagangan':'zakat_perdagangan','Fidyah':'fidyah','Infak & Sedekah':'infak_sedekah'};
         const typeVal = Object.keys(typeMap).find(k => typeRaw.startsWith(k)) ? typeMap[Object.keys(typeMap).find(k => typeRaw.startsWith(k))] : 'zakat_fitrah';
         document.getElementById('f_zakat_type').value = typeVal;
         const jumlahText = cells[1].textContent.trim();

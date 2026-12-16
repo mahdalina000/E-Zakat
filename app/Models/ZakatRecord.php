@@ -48,6 +48,9 @@ class ZakatRecord extends Model
         return match ($this->zakat_type) {
             'zakat_fitrah' => 'Zakat Fitrah',
             'zakat_maal' => 'Zakat Maal',
+            'zakat_penghasilan' => 'Zakat Penghasilan',
+            'zakat_pertanian' => 'Zakat Pertanian',
+            'zakat_perdagangan' => 'Zakat Perdagangan',
             'fidyah' => 'Fidyah',
             'infak_sedekah' => 'Infak & Sedekah',
             'wariq' => 'Waris (Wariq)',

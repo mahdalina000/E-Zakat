@@ -33,8 +33,8 @@ Route::get('/beranda', function () {
             'day' => (int) $b->event_date->format('j'),
             'before' => $b->before_days,
             'after' => $b->after_days,
-            'icon' => $b->icon,
-            'color' => $b->color,
+            'icon' => \App\Models\HolidayBanner::normalizeIcon($b->icon),
+            'color' => strtolower((string) $b->color),
             'title' => $b->title,
             'text' => $b->text,
         ])->values()->all();

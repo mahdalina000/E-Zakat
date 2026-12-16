@@ -4,8 +4,9 @@ namespace App\Services;
 
 use App\Http\Controllers\SkmController;
 use App\Models\SkmResponse;
+use Illuminate\Support\Enumerable;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -16,11 +17,13 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
-class SkmExport implements WithMultipleSheets
+class SkmExport implements WithMultipleSheets, Export
 {
     protected $responses;
     protected $averages;
     protected $questions;
+    protected int $count = 0;
+    protected float $overall = 0.0;
 
     public function __construct($responses = null)
     {
@@ -29,6 +32,7 @@ class SkmExport implements WithMultipleSheets
 
         $this->averages = [];
         $count = $this->responses->count();
+        $this->count = $count;
         if ($count > 0) {
             foreach ($this->questions as $i => $q) {
                 $sum = 0; $n = 0;
@@ -37,27 +41,32 @@ class SkmExport implements WithMultipleSheets
                 }
                 $this->averages[$i] = $n ? round($sum / $n, 2) : 0;
             }
+            $this->overall = round(array_sum($this->averages) / max(1, count($this->averages)), 2);
         }
     }
 
     public function sheets(): array
     {
         return [
-            new SkmSummarySheet($this->questions, $this->averages),
+            new SkmSummarySheet($this->questions, $this->averages, $this->count, $this->overall),
             new SkmDetailSheet($this->responses, $this->questions),
         ];
     }
 }
 
-class SkmSummarySheet implements FromCollection, WithHeadings, WithMapping, WithTitle, ShouldAutoSize, WithEvents
+class SkmSummarySheet implements FromCollection, WithHeadings, WithMapping, WithTitle, WithEvents
 {
     protected $questions;
     protected $averages;
+    protected int $count;
+    protected float $overall;
 
-    public function __construct($questions, $averages)
+    public function __construct($questions, $averages, int $count = 0, float $overall = 0.0)
     {
         $this->questions = $questions;
         $this->averages = $averages;
+        $this->count = $count;
+        $this->overall = $overall;
     }
 
     public function title(): string
@@ -70,7 +79,7 @@ class SkmSummarySheet implements FromCollection, WithHeadings, WithMapping, With
         return ['No', 'Pertanyaan', 'Rata-rata Skor (1-5)'];
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
         return collect($this->questions)->map(function ($q, $i) {
             return [
@@ -91,23 +100,73 @@ class SkmSummarySheet implements FromCollection, WithHeadings, WithMapping, With
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $last = count($this->questions) + 1;
-                $sheet->getStyle('A1:C1')->applyFromArray([
-                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '246C42']],
+
+                // Judul di baris 1
+                $sheet->insertNewRowBefore(1, 3);
+                $sheet->mergeCells('A1:C1');
+                $sheet->setCellValue('A1', 'REKAP SURVEI KEPUASAN MASYARAKAT (SKM) — E-ZAKAT BANJARBARU');
+                $sheet->getStyle('A1')->applyFromArray([
+                    'font' => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '1B4332']],
+                    'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+                ]);
+                $sheet->getRowDimension(1)->setRowHeight(26);
+
+                $sheet->mergeCells('A2:C2');
+                $sheet->setCellValue('A2', 'Jumlah responden: ' . $this->count . ' · Nilai rata-rata keseluruhan: ' . number_format($this->overall, 2, ',', '.') . ' dari 5');
+                $sheet->getStyle('A2')->applyFromArray([
+                    'font' => ['size' => 10, 'color' => ['rgb' => '52645A']],
                     'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
                 ]);
-                $sheet->getStyle("A1:C{$last}")->applyFromArray([
-                    'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D0D5DD']]],
+
+                // Header tabel (baris 4 setelah 3 baris disisipkan)
+                $hdr = 4;
+                $sheet->getStyle("A{$hdr}:C{$hdr}")->applyFromArray([
+                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 11],
+                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1B4332']],
+                    'alignment' => [
+                        'horizontal' => Alignment::HORIZONTAL_CENTER,
+                        'vertical' => Alignment::VERTICAL_CENTER,
+                    ],
                 ]);
-                $sheet->getColumnDimension('B')->setWidth(70);
-                $sheet->getColumnDimension('C')->setWidth(22);
+                $sheet->getRowDimension($hdr)->setRowHeight(22);
+
+                $endRow = $hdr + count($this->questions);
+                $sheet->getStyle("A{$hdr}:C{$endRow}")->applyFromArray([
+                    'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'C8D3CB']]],
+                ]);
+
+                // Tebalkan garis pemisah header→data
+                $sheet->getStyle("A{$hdr}:C{$hdr}")->getBorders()->getBottom()
+                    ->setBorderStyle(Border::BORDER_MEDIUM)->getColor()->setRGB('1B4332');
+
+                // Striped baris + rata tengah kolom No & skor
+                for ($r = $hdr + 1; $r <= $endRow; $r++) {
+                    if (($r - $hdr) % 2 === 0) {
+                        $sheet->getStyle("A{$r}:C{$r}")->getFill()
+                            ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F2F7F3');
+                    }
+                    $sheet->getStyle("A{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle("C{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle("A{$r}:C{$r}")->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                    $sheet->getStyle("B{$r}")->getAlignment()->setWrapText(true);
+                }
+
+                // Format angka 2 desimal kolom C
+                $sheet->getStyle("C" . ($hdr + 1) . ":C{$endRow}")
+                    ->getNumberFormat()->setFormatCode('0.00');
+
+                $sheet->getColumnDimension('A')->setWidth(6);
+                $sheet->getColumnDimension('B')->setWidth(78);
+                $sheet->getColumnDimension('C')->setWidth(20);
+
+                // Bekukan judul + header agar tetap terlihat saat digulir
+                $sheet->freezePane('A' . ($hdr + 1));
             },
         ];
     }
 }
 
-class SkmDetailSheet implements FromCollection, WithHeadings, WithMapping, WithTitle, ShouldAutoSize, WithEvents
+class SkmDetailSheet implements FromCollection, WithHeadings, WithMapping, WithTitle, WithEvents
 {
     protected $responses;
     protected $questions;
@@ -133,7 +192,7 @@ class SkmDetailSheet implements FromCollection, WithHeadings, WithMapping, WithT
         return $head;
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
         return $this->responses->values();
     }
@@ -157,17 +216,76 @@ class SkmDetailSheet implements FromCollection, WithHeadings, WithMapping, WithT
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
+                $total = count($this->questions) + 4;
+                $lastCol = $this->col($total);
                 $last = $this->responses->count() + 1;
-                $total = count($this->questions) + 4; // No, Tanggal, Nama + Q1..Q10 + Komentar
-                $sheet->getStyle("A1:{$this->col($total)}1")->applyFromArray([
-                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '246C42']],
+
+                $sheet->getStyle("A1:{$lastCol}1")->applyFromArray([
+                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 11],
+                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1B4332']],
+                    'alignment' => [
+                        'horizontal' => Alignment::HORIZONTAL_CENTER,
+                        'vertical' => Alignment::VERTICAL_CENTER,
+                        'wrapText' => true,
+                    ],
                 ]);
+                $sheet->getRowDimension(1)->setRowHeight(34);
+
                 if ($last > 1) {
-                    $sheet->getStyle("A1:{$this->col($total)}{$last}")->applyFromArray([
-                        'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D0D5DD']]],
+                    $sheet->getStyle("A1:{$lastCol}{$last}")->applyFromArray([
+                        'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'C8D3CB']]],
                     ]);
+
+                    // Zebra striping agar baris mudah dibaca
+                    for ($r = 2; $r <= $last; $r++) {
+                        if ($r % 2 === 0) {
+                            $sheet->getStyle("A{$r}:{$lastCol}{$r}")->getFill()
+                                ->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F2F7F3');
+                        }
+                    }
+
+                    // Rata tengah untuk nomor & skor Q1..Q10
+                    $sheet->getStyle("A2:A{$last}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $qStart = 4; // kolom D
+                    $qEnd = $qStart + count($this->questions) - 1;
+                    $sheet->getStyle($this->col($qStart) . "2:" . $this->col($qEnd) . "{$last}")
+                        ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle("B2:B{$last}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 }
+
+                $sheet->getColumnDimension('A')->setWidth(6);
+                $sheet->getColumnDimension('B')->setWidth(18);
+                $sheet->getColumnDimension('C')->setWidth(26);
+                for ($i = 0; $i < count($this->questions); $i++) {
+                    $sheet->getColumnDimension($this->col(4 + $i))->setWidth(7);
+                }
+                $sheet->getColumnDimension($this->col(4 + count($this->questions)))->setWidth(42);
+
+                // Baris RATA-RATA di bawah data
+                if ($last > 1) {
+                    $avgRow = $last + 1;
+                    $sheet->mergeCells("A{$avgRow}:C{$avgRow}");
+                    $sheet->setCellValue("A{$avgRow}", 'RATA-RATA');
+                    $qStart = 4;
+                    $qEnd = $qStart + count($this->questions) - 1;
+                    for ($c = $qStart; $c <= $qEnd; $c++) {
+                        $col = $this->col($c);
+                        $sheet->setCellValue("{$col}{$avgRow}", "=IFERROR(ROUND(AVERAGE({$col}2:{$col}{$last}),2),0)");
+                    }
+                    $sheet->getStyle("A{$avgRow}:{$lastCol}{$avgRow}")->applyFromArray([
+                        'font' => ['bold' => true, 'color' => ['rgb' => '1B4332']],
+                        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E3EFE6']],
+                        'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'C8D3CB']]],
+                    ]);
+                    $sheet->getStyle("A{$avgRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+                    $sheet->getStyle($this->col($qStart) . "{$avgRow}:" . $this->col($qEnd) . "{$avgRow}")
+                        ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle($this->col($qStart) . "{$avgRow}:" . $this->col($qEnd) . "{$avgRow}")
+                        ->getNumberFormat()->setFormatCode('0.00');
+                }
+
+                // Bekukan kolom identitas + header agar tetap terlihat saat digulir
+                $sheet->freezePane('D2');
             },
         ];
     }

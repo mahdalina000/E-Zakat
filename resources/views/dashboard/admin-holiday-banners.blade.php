@@ -31,7 +31,33 @@
         </div>
         <div>
             <label class="text-xs font-semibold text-oliveDark">{{ __('Ikon') }} <span class="text-olive/40 font-normal">{{ __('· opsional') }}</span></label>
-            <input name="icon" placeholder="{{ __('fa-solid fa-mosque (contoh)') }}" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
+            <div class="mt-1 flex items-center gap-2">
+                <span id="bannerIconPreview" class="w-9 h-9 shrink-0 rounded-lg bg-olive/10 text-olive flex items-center justify-center text-sm"><i id="bannerIconPreviewI" class="fa-solid fa-mosque"></i></span>
+                <input name="icon" id="bannerIconInput" list="bannerIconList" value="{{ old('icon', 'fa-solid fa-mosque') }}" oninput="previewBannerIcon(this.value)" placeholder="{{ __('fa-solid fa-mosque (contoh)') }}" class="flex-1 border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2">
+                <datalist id="bannerIconList">
+                    @foreach([
+                        'fa-solid fa-mosque' => 'Masjid',
+                        'fa-solid fa-kaaba' => 'Ka\'bah',
+                        'fa-solid fa-star-and-crescent' => 'Bulan Bintang',
+                        'fa-solid fa-quran' => 'Al-Qur\'an',
+                        'fa-solid fa-book-open' => 'Kitab',
+                        'fa-solid fa-moon' => 'Bulan',
+                        'fa-solid fa-sun' => 'Matahari',
+                        'fa-solid fa-gift' => 'Hadiah',
+                        'fa-solid fa-cow' => 'Hewan Kurban',
+                        'fa-solid fa-wheat-awn' => 'Gandum',
+                        'fa-solid fa-utensils' => 'Makanan',
+                        'fa-solid fa-hand-holding-heart' => 'Sedekah',
+                        'fa-solid fa-people-group' => 'Jamaah',
+                        'fa-solid fa-calendar-days' => 'Kalender',
+                        'fa-solid fa-dove' => 'Burung',
+                        'fa-solid fa-ribbon' => 'Pita',
+                    ] as $iconVal => $iconLbl)
+                        <option value="{{ $iconVal }}">{{ $iconLbl }}</option>
+                    @endforeach
+                </datalist>
+            </div>
+            <p class="text-[10px] text-olive/50 mt-1">{{ __('Tulis nama ikon saja juga boleh (mis. star) — otomatis ditambah "fa-solid fa-".') }}</p>
         </div>
         <div>
             <label class="text-xs font-semibold text-oliveDark">{{ __('Warna') }} <span class="text-olive/40 font-normal">{{ __('· opsional') }}</span></label>
@@ -61,7 +87,7 @@
         <table class="w-full text-sm">
             <thead><tr class="text-left text-xs text-olive/50 bg-cream">
                 <th class="px-4 py-3">{{ __('Nama / Tanggal') }}</th>
-                <th class="px-4 py-3">{{ __('Kehadir') }}</th>
+                <th class="px-4 py-3">{{ __('Isi Ucapan') }}</th>
                 <th class="px-4 py-3">{{ __('Warna') }}</th>
                 <th class="px-4 py-3">{{ __('Status') }}</th>
                 <th class="px-4 py-3 text-right">{{ __('Aksi') }}</th>
@@ -74,7 +100,7 @@
                         <div class="text-[11px] text-olive/50">{{ $b->event_date->translatedFormat('d M Y') }} · H-{{ $b->before_days }} s/d H+{{ $b->after_days }}</div>
                     </td>
                     <td class="px-4 py-3 text-xs">{{ \Illuminate\Support\Str::limit($b->text, 40) }}</td>
-                    <td class="px-4 py-3"><span class="text-[11px] px-2 py-1 rounded-full text-white" style="background: {{ match($b->color){'teal'=>'#0f766e','blue'=>'#1d4ed8','emerald'=>'#047857','rose'=>'#be123c','gold'=>'#926c1a',default=>'#3f5f43'} }}">{{ ucfirst($b->color) }}</span></td>
+                    <td class="px-4 py-3"><span class="text-[11px] px-2 py-1 rounded-full text-white inline-flex items-center gap-1.5" style="background: {{ match($b->color){'teal'=>'#0f766e','blue'=>'#1d4ed8','emerald'=>'#047857','rose'=>'#be123c','gold'=>'#926c1a',default=>'#3f5f43'} }}"><i class="{{ $b->iconClass() }}"></i>{{ ucfirst($b->color) }}</span></td>
                     <td class="px-4 py-3">
                         <span class="text-[11px] px-2 py-1 rounded-full {{ $b->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">{{ $b->is_active ? __('Aktif') : __('Nonaktif') }}</span>
                     </td>
@@ -91,5 +117,31 @@
     </div>
     <div class="p-4 border-t border-cream2">{{ $banners->links() }}</div>
 </div>
+
+<script>
+// Pratinjau ikon langsung saat admin mengetik/memilih nama ikon.
+function previewBannerIcon(raw) {
+    var el = document.getElementById('bannerIconPreviewI');
+    if (!el) return;
+    var s = (raw || '').trim();
+    if (!s) s = 'fa-solid fa-mosque';
+    var tokens = s.split(/\s+/);
+    var style = null, name = null;
+    tokens.forEach(function (t) {
+        var low = t.toLowerCase();
+        if (['fa-solid','fa-regular','fa-brands','fa-light','fa-thin'].indexOf(low) !== -1) { style = style || low; return; }
+        if (low === 'fas') { style = style || 'fa-solid'; return; }
+        if (low === 'far') { style = style || 'fa-regular'; return; }
+        if (low === 'fab') { style = style || 'fa-brands'; return; }
+        if (low === 'fa') return;
+        if (!name) name = low.indexOf('fa-') === 0 ? low.slice(3) : low;
+    });
+    el.className = (style || 'fa-solid') + ' fa-' + (name || 'mosque');
+}
+document.addEventListener('DOMContentLoaded', function () {
+    var inp = document.getElementById('bannerIconInput');
+    if (inp) previewBannerIcon(inp.value);
+});
+</script>
 
 @endsection

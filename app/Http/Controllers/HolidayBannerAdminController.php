@@ -74,7 +74,7 @@ class HolidayBannerAdminController extends Controller
         $data['key'] = $data['key'] ?? \Illuminate\Support\Str::slug($data['name']);
         $data['before_days'] = $data['before_days'] ?? 15;
         $data['after_days'] = $data['after_days'] ?? 3;
-        $data['icon'] = $data['icon'] ?? 'fa-solid fa-mosque';
+        $data['icon'] = HolidayBanner::normalizeIcon($data['icon'] ?? null);
         $data['color'] = $data['color'] ?? 'olive';
         $data['is_active'] = $request->boolean('is_active', true);
 

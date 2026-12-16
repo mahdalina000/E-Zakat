@@ -296,7 +296,7 @@ class AdminBaznasController extends Controller
     public function storeRecord(Request $request, User $user)
     {
         $data = $request->validate([
-            'zakat_type' => ['required', 'in:zakat_fitrah,zakat_maal,fidyah,infak_sedekah,wariq'],
+            'zakat_type' => ['required', 'in:zakat_fitrah,zakat_maal,zakat_penghasilan,zakat_pertanian,zakat_perdagangan,fidyah,infak_sedekah,wariq'],
             'total_amount' => ['nullable', 'numeric', 'min:0'],
             'beras_kg' => ['nullable', 'numeric', 'min:0'],
             'gold_gram' => ['nullable', 'numeric', 'min:0'],

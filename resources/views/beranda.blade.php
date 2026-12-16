@@ -586,12 +586,12 @@ const HOLIDAYS = (@json($hb_localized)).map(h => ({
 }));
 
 const paletteAll = {
-    olive:   { bg: '#246c42', border: '#1d5b37', soft: 'rgba(36,108,66,0.20)' },
-    teal:   { bg: '#246c42', border: '#1d5b37', soft: 'rgba(36,108,66,0.20)' },
-    blue:   { bg: '#246c42', border: '#1d5b37', soft: 'rgba(36,108,66,0.20)' },
-    emerald: { bg: '#246c42', border: '#1d5b37', soft: 'rgba(36,108,66,0.20)' },
-    rose:   { bg: '#246c42', border: '#1d5b37', soft: 'rgba(36,108,66,0.20)' },
-    gold:   { bg: '#246c42', border: '#1d5b37', soft: 'rgba(36,108,66,0.20)' },
+    olive:   { bg: 'linear-gradient(135deg, #2f6b46 0%, #1c4530 100%)', border: 'rgba(251,191,36,0.35)',  title: '#e2b356' },
+    teal:    { bg: 'linear-gradient(135deg, #0f766e 0%, #08433f 100%)', border: 'rgba(94,234,212,0.40)',  title: '#e2b356' },
+    blue:    { bg: 'linear-gradient(135deg, #1d4ed8 0%, #102a74 100%)', border: 'rgba(147,197,253,0.45)', title: '#e2b356' },
+    emerald: { bg: 'linear-gradient(135deg, #047857 0%, #045238 100%)', border: 'rgba(110,231,183,0.45)', title: '#e2b356' },
+    rose:    { bg: 'linear-gradient(135deg, #be123c 0%, #7c0d27 100%)', border: 'rgba(253,164,175,0.45)', title: '#e2b356' },
+    gold:    { bg: 'linear-gradient(135deg, #926c1a 0%, #573f0c 100%)', border: 'rgba(253,230,138,0.50)', title: '#fdf3d0' },
 };
 
 // Tampilkan banner + perbarui countdown untuk satu hari raya (dipakai klik chip & auto)
@@ -605,14 +605,15 @@ function applyFestival(h) {
     if(!banner || !inner || !h) return;
 
     const p = paletteAll[h.color] || paletteAll.olive;
-    // Hapus override background inline — biarkan bg-emerald-900/90 dari CSS (menyatu tema)
-    inner.style.background = '';
-    inner.style.borderColor = 'rgba(251,191,36,0.30)';
+    // Warna banner mengikuti pilihan admin (olive/teal/blue/emerald/rose/gold)
+    inner.style.background = p.bg;
+    inner.style.borderColor = p.border;
     inner.style.color = '#ffffff';
     inner.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.45)';
+    if (titleEl) titleEl.style.setProperty('color', p.title, 'important');
     iconEl.style.background = 'rgba(255,255,255,0.22)';
     iconEl.style.color = '#ffffff';
-    iconEl.className = 'text-2xl shrink-0 mt-0.5 rounded-xl flex items-center justify-center w-11 h-11';
+    iconEl.className = 'text-2xl shrink-0 relative mt-0.5 rounded-xl flex items-center justify-center w-11 h-11';
     iconEl.innerHTML = '<i class="' + h.icon + '"></i>';
 
     const now = new Date();
