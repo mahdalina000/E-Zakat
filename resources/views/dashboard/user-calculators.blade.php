@@ -21,6 +21,24 @@ body:not(.dark-mode) .calc-panel input[name="pewarisJk"]:checked + div {
     color: #ffffff !important;
     font-weight: 700 !important;
 }
+
+/* Pilihan Hukum Pembagian Waris (Faraid / KUHPerdata) — Light Mode.
+   Utilitas peer-checked:* Tailwind tidak ter-generate pada build ini,
+   jadi state terpilih diatur manual di sini. */
+body:not(.dark-mode) .calc-panel input[name="hukumWaris"] + div {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+}
+body:not(.dark-mode) .calc-panel input[name="hukumWaris"]:checked + div {
+    background-color: #5A6B33 !important;
+    border-color: #5A6B33 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+body:not(.dark-mode) .calc-panel input[name="hukumWaris"]:checked + div > div {
+    color: #ffffff !important;
+}
     
     /* Container/Card Form Kiri */
     body.dark-mode .calc-panel .bg-white\/90,
@@ -120,6 +138,22 @@ body.dark-mode .calc-panel input[name="pewarisJk"]:checked + div {
     border-color: rgba(230,179,86,0.85) !important; /* Border emas */
     color: #ffffff !important;
     font-weight: 800 !important;
+}
+
+/* Pilihan Hukum Pembagian Waris (Faraid / KUHPerdata) — Dark Mode */
+body.dark-mode .calc-panel input[name="hukumWaris"] + div {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #f1f5f9 !important;
+}
+body.dark-mode .calc-panel input[name="hukumWaris"]:checked + div {
+    background-color: #1d5b37 !important;
+    border-color: rgba(230,179,86,0.85) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+body.dark-mode .calc-panel input[name="hukumWaris"]:checked + div > div {
+    color: #ffffff !important;
 }
 /* ============================================================ */
 /* PERAPIHAN KOTAK AHLI WARIS (DARK MODE)                       */
@@ -717,6 +751,17 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
             <span class="text-[10px] text-olive/60 shrink-0">/gram</span>
         </div>
 
+        {{-- ===== ACUAN KALENDER HIJRIAH: HAUL ===== --}}
+        <div class="mt-4 rounded-2xl border border-gold/40 bg-gold/10 p-3.5">
+            <label class="block text-xs font-extrabold text-oliveDark">
+                <i class="fa-solid fa-calendar-days mr-1 text-amber-500"></i>
+                {{ __('Tanggal Mulai Kepemilikan Harta (Haul)') }}
+            </label>
+            <input id="maalHaulStart" type="date" onclick="this.showPicker && this.showPicker()"
+                   class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
+            <div id="maalHaulInfo" class="mt-2 text-[11px] leading-relaxed text-oliveDark"></div>
+        </div>
+
         <label class="block mt-4 text-xs font-bold text-oliveDark">{{ __('Sudah haul 1 tahun?') }}</label>
         <div class="mt-2 flex gap-2">
             <label class="flex-1 cursor-pointer"><input type="radio" name="haul" value="ya" checked class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white bg-cream2 border border-cream3 rounded-full py-2 text-center text-xs font-bold">{{ __('Ya') }}</div></label>
@@ -953,6 +998,16 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
         <label class="block mt-3 text-xs font-bold text-oliveDark">{{ __('Harga Emas / gr (Rp)') }}</label>
         <input id="dagEmas" type="text" data-money value="{{ $hargaEmas ?? 1300000 }}" class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 font-bold">
 
+        <div class="mt-4 rounded-2xl border border-gold/40 bg-gold/10 p-3.5">
+            <label class="block text-xs font-extrabold text-oliveDark">
+                <i class="fa-solid fa-calendar-days mr-1 text-amber-500"></i>
+                {{ __('Tanggal Mulai Kepemilikan Harta (Haul)') }}
+            </label>
+            <input id="dagHaulStart" type="date" onclick="this.showPicker && this.showPicker()"
+                   class="mt-1.5 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
+            <div id="dagHaulInfo" class="mt-2 text-[11px] leading-relaxed text-oliveDark"></div>
+        </div>
+
         <label class="flex items-center gap-2 text-xs font-semibold mt-3"><input type="checkbox" id="dagHaul" checked class="accent-olive"> {{ __('Sudah genap haul 1 tahun') }}</label>
 
         <div class="mt-4 bg-cream2/70 border border-cream3 rounded-2xl p-4 text-xs text-oliveDark leading-relaxed">
@@ -999,7 +1054,31 @@ body.dark-mode .calc-panel div.bg-olive .rounded-xl.bg-white {
 <div class="space-y-5">
     <div class="bg-white/90 backdrop-blur-md rounded-[24px] border border-cream3 p-5 lg:p-6 shadow-xl">
         <h2 class="font-extrabold text-oliveDark flex items-center gap-2 text-base"><i class="fa-solid fa-scale-balanced text-olive"></i> {{ __('Waris (Faraidh)') }}</h2>
-        <p class="text-xs text-olive/70 mt-1">{{ __('Pembagian harta warisan berdasarkan hukum Islam.') }}</p>
+        <p class="text-xs text-olive/70 mt-1">{{ __('Pembagian harta warisan berdasarkan hukum Islam (Faraid) atau Hukum Perdata (KUHPerdata).') }}</p>
+
+        {{-- ===== PILIHAN HUKUM WARIS ===== --}}
+        <div class="mt-4 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+            <label class="block text-xs font-extrabold text-oliveDark mb-2">
+                <i class="fa-solid fa-gavel mr-1 text-amber-500"></i> {{ __('Pilih Hukum Pembagian') }}
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                    <input type="radio" name="hukumWaris" value="islam" checked class="peer sr-only">
+                    <div class="peer-checked:bg-olive peer-checked:text-white bg-white border border-cream3 rounded-2xl p-3 text-center transition shadow-sm">
+                        <div class="text-xs font-extrabold">{{ __('Hukum Islam (Faraid)') }}</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">{{ __('Laki-laki 2× perempuan (2:1)') }}</div>
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="hukumWaris" value="perdata" class="peer sr-only">
+                    <div class="peer-checked:bg-olive peer-checked:text-white bg-white border border-cream3 rounded-2xl p-3 text-center transition shadow-sm">
+                        <div class="text-xs font-extrabold">{{ __('Hukum Perdata (KUHPerdata)') }}</div>
+                        <div class="text-[10px] opacity-80 mt-0.5">{{ __('Sama rata, tanpa beda kelamin') }}</div>
+                    </div>
+                </label>
+            </div>
+            <p id="hukumWarisInfo" class="text-[10px] text-olive/70 mt-2 leading-relaxed">{{ __('Faraid: bagian laki-laki 2× perempuan, menggunakan furud & ashabah (Qur\'an & hadits).') }}</p>
+        </div>
 
         <div class="mt-4 space-y-4">
 
@@ -1392,11 +1471,13 @@ if (window.MutationObserver) {
 
 async function calcWariq() {
     const jk = document.querySelector('input[name=pewarisJk]:checked').value;
+    const hukumWarisEl = document.querySelector('input[name=hukumWaris]:checked');
     const params = {
         total_harta: parseRupiah($('wariqHarta').value),
         hutang: parseRupiah($('wariqHutang').value),
         biaya_pemakaman: parseRupiah($('wariqPemakaman').value),
         wasiat: 0,
+        hukum: hukumWarisEl ? hukumWarisEl.value : 'islam',
         pewaris_jk: jk,
         jumlah_anak_l: parseInt($('wariqAnakL').value||0),
         jumlah_anak_p: parseInt($('wariqAnakP').value||0),
@@ -1472,6 +1553,17 @@ async function calcWariq() {
         $('wariqResult').innerHTML = '<div class="text-center text-red-400 py-4">Gagal: ' + e.message + '</div>';
     }
 }
+// ====== Pilihan hukum waris: perbarui keterangan ======
+document.querySelectorAll('input[name=hukumWaris]').forEach(function (r) {
+    r.addEventListener('change', function () {
+        var info = document.getElementById('hukumWarisInfo');
+        if (!info) return;
+        info.textContent = (r.value === 'perdata')
+            ? 'KUHPerdata: anak & pasangan mewaris sama rata tanpa membedakan laki-laki/perempuan (Pasal 852 & 852a).'
+            : "Faraid: bagian laki-laki 2× perempuan, menggunakan furud & ashabah (Qur'an & hadits).";
+    });
+});
+
 $('wariqHitung').addEventListener('click', calcWariq);
 
 // ---- EVENT KALKULATOR BARU ----
@@ -1522,6 +1614,110 @@ function calcMaal() {
     $('maalZakat').textContent = fmt(zakat);
     $('maalZakatGram').textContent = emas>0 ? 'Setara ' + (zakat/emas).toLocaleString('id-ID',{minimumFractionDigits:1, maximumFractionDigits:1}) + ' gram emas' : '';
 }
+// ===================== ACUAN KALENDER HIJRIAH (HAUL) =====================
+// Konversi Masehi → Hijriah memakai kalender Umm al-Qura (Intl), fallback tabular.
+const HIJRI_MONTHS = ['Muharram','Safar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab','Sya\'ban','Ramadhan','Syawal','Dzulqa\'dah','Dzulhijjah'];
+
+function toHijriParts(date) {
+    try {
+        const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+        const parts = fmt.formatToParts(date);
+        const y = parseInt(parts.find(p => p.type === 'year').value, 10);
+        const m = parseInt(parts.find(p => p.type === 'month').value, 10);
+        const d = parseInt(parts.find(p => p.type === 'day').value, 10);
+        if (y && m && d) return { y, m, d };
+    } catch (e) { /* fallback di bawah */ }
+    // Fallback: algoritma tabular Hijriah
+    let gy = date.getUTCFullYear(), gm = date.getUTCMonth() + 1, gd = date.getUTCDate();
+    let jd = Math.floor((1461 * (gy + 4800 + Math.floor((gm - 14) / 12))) / 4)
+           + Math.floor((367 * (gm - 2 - 12 * Math.floor((gm - 14) / 12))) / 12)
+           - Math.floor((3 * Math.floor((gy + 4900 + Math.floor((gm - 14) / 12)) / 100)) / 4)
+           + gd - 32075;
+    let l = jd - 1948440 + 10632;
+    let n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    let j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+    const hm = Math.floor((24 * l) / 709);
+    const hd = l - Math.floor((709 * hm) / 24);
+    const hy = 30 * n + j - 30;
+    return { y: hy, m: hm, d: hd };
+}
+
+function hijriLabel(p) {
+    return p.d + ' ' + (HIJRI_MONTHS[p.m - 1] || '') + ' ' + p.y + ' H';
+}
+
+const hariIni = (() => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); })();
+
+// Tanggal genap haul = hari & bulan Hijriah yang sama di tahun Hijriah berikutnya.
+function cariTanggalHaul(startUtc) {
+    const h0 = toHijriParts(startUtc);
+    const target = { y: h0.y + 1, m: h0.m, d: h0.d };
+    // Perkiraan awal: +354 hari, lalu geser maksimal 20 hari untuk mencari yang cocok
+    let base = new Date(startUtc.getTime() + 354 * 86400000);
+    for (let i = -20; i <= 20; i++) {
+        const t = new Date(base.getTime() + i * 86400000);
+        const h = toHijriParts(t);
+        if (h.y === target.y && h.m === target.m && h.d === target.d) {
+            return { date: t, hijri: h };
+        }
+    }
+    return { date: base, hijri: toHijriParts(base) };
+}
+
+function fmtTanggalMasehi(d) {
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+function updateHaulInfo(startId, infoId, mode) {
+    const startEl = $(startId), infoEl = $(infoId);
+    if (!startEl || !infoEl) return;
+
+    if (!startEl.value) {
+        infoEl.textContent = 'Isi tanggal mulai kepemilikan harta agar haul dihitung dengan kalender Hijriah.';
+        return;
+    }
+    const parts = startEl.value.split('-').map(Number);
+    const startUtc = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    if (isNaN(startUtc.getTime())) { infoEl.textContent = ''; return; }
+
+    const h0 = toHijriParts(startUtc);
+    const haul = cariTanggalHaul(startUtc);
+    const sisaHari = Math.round((haul.date.getTime() - hariIni.getTime()) / 86400000);
+    const sudah = sisaHari <= 0;
+
+    const baris1 = 'Mulai: ' + fmtTanggalMasehi(startUtc) + ' = <b>' + hijriLabel(h0) + '</b>';
+    const baris2 = 'Haul genap 1 tahun Hijriah: <b>' + hijriLabel(haul.hijri) + '</b> (' + fmtTanggalMasehi(haul.date) + ')';
+    const baris3 = sudah
+        ? '<span class="text-emerald-600 font-bold">Haul sudah genap</span> — boleh ditunaikan.'
+        : 'Sisa <b>' + sisaHari + ' hari</b> lagi — belum wajib zakat.';
+
+    infoEl.innerHTML = '<div>' + baris1 + '</div><div>' + baris2 + '</div><div class="mt-1">' + baris3 + '</div>';
+
+    // Sinkronkan pilihan haul (otomatis)
+    if (mode === 'maal') {
+        document.querySelectorAll('input[name=haul]').forEach(r => { r.checked = (r.value === (sudah ? 'ya' : 'belum')); });
+        calcMaal();
+    } else if (mode === 'dagang') {
+        const cb = $('dagHaul');
+        if (cb) { cb.checked = sudah; calcPerdagangan(); }
+    }
+}
+
+['maalHaulStart', 'dagHaulStart'].forEach(id => {
+    const el = $(id);
+    if (el) {
+        el.addEventListener('change', () => updateHaulInfo(
+            id,
+            id === 'maalHaulStart' ? 'maalHaulInfo' : 'dagHaulInfo',
+            id === 'maalHaulStart' ? 'maal' : 'dagang'
+        ));
+    }
+});
+$('maalHaulStart') && updateHaulInfo('maalHaulStart', 'maalHaulInfo', 'maal');
+$('dagHaulStart') && updateHaulInfo('dagHaulStart', 'dagHaulInfo', 'dagang');
+
 // ---- KONVERSI OTOMATIS gram emas → rupiah (tanpa tombol) ----
 function calcGramEmasOtomatis() {
     const gram = parseFloat($('gramEmasInput').value || 0);

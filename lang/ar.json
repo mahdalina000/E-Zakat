@@ -1274,5 +1274,12 @@
   "Perubahan Data Lokasi": "تغييرات بيانات الموقع",
   "Terima notifikasi saat ada perubahan data lokasi atau titik peta lembaga": "تلقي إشعار عند حدوث تغييرات في بيانات الموقع أو نقاط خريطة المؤسسات",
   "Aktivitas Login Keamanan": "نشاط تسجيل الدخول الأمني",
-  "Terima notifikasi saat terdeteksi aktivitas login yang mencurigakan": "تلقي إشعار عند اكتشاف نشاط تسجيل دخول مشبوه"
+  "Terima notifikasi saat terdeteksi aktivitas login yang mencurigakan": "تلقي إشعار عند اكتشاف نشاط تسجيل دخول مشبوه",
+  "Utama": "الرئيسية",
+  "Layanan": "الخدمات",
+  "Pengaturan & Info": "الإعدادات والمعلومات",
+  "Manajemen": "الإدارة",
+  "Pemantauan": "المتابعة",
+  "Operasional": "العمليات",
+  "Laporan & Masukan": "التقارير والملاحظات"
 }

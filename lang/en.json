@@ -1308,5 +1308,12 @@
   "Tingkat": "Level",
   "soal": "question",
   "Questions": "Questions",
-  "Jawaban yang benar adalah": "The correct answer is"
+  "Jawaban yang benar adalah": "The correct answer is",
+  "Utama": "Main",
+  "Layanan": "Services",
+  "Pengaturan & Info": "Settings & Info",
+  "Manajemen": "Management",
+  "Pemantauan": "Monitoring",
+  "Operasional": "Operations",
+  "Laporan & Masukan": "Reports & Feedback"
 }

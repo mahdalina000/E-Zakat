@@ -46,6 +46,7 @@ class ZakatRequestController extends Controller
             'wasiat' => ['nullable', 'numeric', 'min:0'],
             'harta_sengketa' => ['nullable', 'numeric', 'min:0'],
             'sengketa_reason' => ['nullable', 'string', 'max:2000'],
+            'hukum' => ['nullable', 'in:islam,perdata'],
             'pewaris_jk' => ['required', 'in:L,P'],
             'jumlah_anak_l' => ['nullable', 'integer', 'min:0', 'max:100'],
             'jumlah_anak_p' => ['nullable', 'integer', 'min:0', 'max:100'],
@@ -68,6 +69,7 @@ class ZakatRequestController extends Controller
 
         $waris = [
             'pewaris_jk' => $data['pewaris_jk'],
+            'hukum' => $data['hukum'] ?? 'islam',
             'total_harta' => (float) $data['total_harta'],
             'hutang' => (float) ($data['hutang'] ?? 0),
             'biaya_pemakaman' => (float) ($data['biaya_pemakaman'] ?? 0),
@@ -169,6 +171,7 @@ class ZakatRequestController extends Controller
         $data = $request->validate([
             'admin_note' => ['nullable', 'string', 'max:2000'],
             // Override opsional dari kalkulator inline (jika admin mengubah data)
+            'hukum' => ['sometimes', 'nullable', 'in:islam,perdata'],
             'total_harta' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'hutang' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'biaya_pemakaman' => ['sometimes', 'nullable', 'numeric', 'min:0'],
@@ -198,6 +201,7 @@ class ZakatRequestController extends Controller
         if ($request->has('total_harta')) {
             $w = [
                 'pewaris_jk' => $request->input('pewaris_jk', $w['pewaris_jk'] ?? 'L'),
+                'hukum' => $request->input('hukum', $w['hukum'] ?? 'islam'),
                 'total_harta' => (float) ($request->input('total_harta') ?: 0),
                 'hutang' => (float) ($request->input('hutang') ?: 0),
                 'biaya_pemakaman' => (float) ($request->input('biaya_pemakaman') ?: 0),
@@ -230,7 +234,10 @@ class ZakatRequestController extends Controller
         $hartaSengketa = max(0, (float) ($w['harta_sengketa'] ?? 0));
         $totalHartaEfektif = max(0, (float) $w['total_harta'] - $hartaSengketa);
 
-        $calc = new WarisCalculator();
+        $hukumWaris = in_array(($w['hukum'] ?? 'islam'), ['islam', 'perdata'], true) ? ($w['hukum'] ?? 'islam') : 'islam';
+        $calc = $hukumWaris === 'perdata'
+            ? new \App\Services\Waris\WarisPerdataCalculator()
+            : new WarisCalculator();
         $result = $calc->hitung(
             totalHarta: $totalHartaEfektif,
             pewarisJk: $w['pewaris_jk'] ?? 'L',
@@ -292,6 +299,7 @@ class ZakatRequestController extends Controller
                 'wasiat' => ['nullable', 'numeric', 'min:0'],
                 'harta_sengketa' => ['nullable', 'numeric', 'min:0'],
                 'sengketa_reason' => ['nullable', 'string', 'max:2000'],
+                'hukum' => ['nullable', 'in:islam,perdata'],
                 'pewaris_jk' => ['required', 'in:L,P'],
                 'jumlah_anak_l' => ['nullable', 'integer', 'min:0', 'max:100'],
                 'jumlah_anak_p' => ['nullable', 'integer', 'min:0', 'max:100'],
@@ -313,6 +321,7 @@ class ZakatRequestController extends Controller
             $waris = [
                 'pewaris_jk' => $data['pewaris_jk'],
                 'total_harta' => (float) $data['total_harta'],
+                'hukum' => $data['hukum'] ?? 'islam',
                 'hutang' => (float) ($data['hutang'] ?? 0),
                 'biaya_pemakaman' => (float) ($data['biaya_pemakaman'] ?? 0),
                 'wasiat' => (float) ($data['wasiat'] ?? 0),
@@ -338,7 +347,9 @@ class ZakatRequestController extends Controller
             $hartaSengketa = max(0, (float) $waris['harta_sengketa']);
             $totalHartaEfektif = max(0, (float) $waris['total_harta'] - $hartaSengketa);
 
-            $calc = new WarisCalculator();
+            $calc = ($waris['hukum'] ?? 'islam') === 'perdata'
+                ? new \App\Services\Waris\WarisPerdataCalculator()
+                : new WarisCalculator();
             $result = $calc->hitung(
                 totalHarta: $totalHartaEfektif,
                 pewarisJk: $waris['pewaris_jk'],

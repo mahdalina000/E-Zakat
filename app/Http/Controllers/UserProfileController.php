@@ -24,7 +24,7 @@ class UserProfileController extends Controller
         $records = $u->zakatRecords()->latest()->get();
         $histories = $u->calculationHistories()->latest()->get();
 
-        return view('dashboard.user-profile', compact('profile', 'records', 'histories'));
+        return view('dashboard.user-profile', compact('profile', 'records', 'histories'))->with('berasPrice', \App\Models\BerasPrice::currentPrice());
     }
 
     /**
@@ -92,6 +92,7 @@ class UserProfileController extends Controller
             'zakat_type' => ['required', 'in:zakat_fitrah,zakat_maal,zakat_penghasilan,zakat_pertanian,zakat_perdagangan,fidyah,infak_sedekah,wariq'],
             'total_amount' => ['nullable', 'numeric', 'min:0'],
             'beras_kg' => ['nullable', 'numeric', 'min:0'],
+            'beras_price' => ['nullable', 'numeric', 'min:0'],
             'gold_gram' => ['nullable', 'numeric', 'min:0'],
             'jiwa_count' => ['nullable', 'integer', 'min:1', 'max:100'],
             'due_date' => ['nullable', 'date'],
@@ -102,6 +103,21 @@ class UserProfileController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
             'location_id' => ['nullable', 'exists:locations,id'],
         ]);
+
+        // Khusus Zakat Fitrah: Total Dibayar = Beras (kg) × Harga beras per kg.
+        // Untuk zakat lain, field beras/jiwa diabaikan (hanya total uang).
+        if (($data['zakat_type'] ?? null) === 'zakat_fitrah') {
+            $kg = (float) ($data['beras_kg'] ?? 0);
+            $harga = (float) ($data['beras_price'] ?? 0);
+            if ($kg > 0 && $harga > 0) {
+                $data['total_amount'] = round($kg * $harga, 2);
+            }
+        } else {
+            $data['beras_kg'] = null;
+            $data['beras_price'] = null;
+            // Zakat selain Fitrah = hanya uang. jiwa_count NOT NULL (default 1) → biarkan default DB.
+            unset($data['jiwa_count']);
+        }
 
         // Wajib minimal satu isi nyata (jumlah jiwa / beras / total nilai) > 0
         $isEmpty = ($data['jiwa_count'] ?? 0) <= 0
@@ -148,6 +164,7 @@ class UserProfileController extends Controller
             'zakat_type' => ['required', 'in:zakat_fitrah,zakat_maal,zakat_penghasilan,zakat_pertanian,zakat_perdagangan,fidyah,infak_sedekah,wariq'],
             'total_amount' => ['nullable', 'numeric', 'min:0'],
             'beras_kg' => ['nullable', 'numeric', 'min:0'],
+            'beras_price' => ['nullable', 'numeric', 'min:0'],
             'gold_gram' => ['nullable', 'numeric', 'min:0'],
             'jiwa_count' => ['nullable', 'integer', 'min:1', 'max:100'],
             'due_date' => ['nullable', 'date'],
@@ -157,6 +174,20 @@ class UserProfileController extends Controller
             'tujuan' => ['nullable', 'string', 'in:warga,sendiri,upz,baznas,distribusi'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
+
+        // Khusus Zakat Fitrah: Total Dibayar = Beras (kg) × Harga beras per kg.
+        if (($data['zakat_type'] ?? null) === 'zakat_fitrah') {
+            $kg = (float) ($data['beras_kg'] ?? 0);
+            $harga = (float) ($data['beras_price'] ?? 0);
+            if ($kg > 0 && $harga > 0) {
+                $data['total_amount'] = round($kg * $harga, 2);
+            }
+        } else {
+            $data['beras_kg'] = null;
+            $data['beras_price'] = null;
+            // Zakat selain Fitrah = hanya uang. jiwa_count NOT NULL (default 1) → biarkan default DB.
+            unset($data['jiwa_count']);
+        }
 
         $isEmpty = ($data['jiwa_count'] ?? 0) <= 0
             && empty($data['beras_kg'])
@@ -293,6 +324,7 @@ class UserProfileController extends Controller
                 'hutang' => ['nullable', 'numeric', 'min:0'],
                 'wasiat' => ['nullable', 'numeric', 'min:0'],
                 'biaya_pemakaman' => ['nullable', 'numeric', 'min:0'],
+                'hukum' => ['nullable', 'in:islam,perdata'],
                 'pewaris_jk' => ['required', 'in:L,P'],
                 'jumlah_anak_l' => ['nullable', 'integer', 'min:0', 'max:100'],
                 'jumlah_anak_p' => ['nullable', 'integer', 'min:0', 'max:100'],
@@ -311,7 +343,10 @@ class UserProfileController extends Controller
                 'ada_suami' => ['nullable', 'boolean'],
             ]);
 
-            $wariqCalc = new WarisCalculator();
+            $hukum = $input['hukum'] ?? 'islam';
+            $wariqCalc = $hukum === 'perdata'
+                ? new \App\Services\Waris\WarisPerdataCalculator()
+                : new WarisCalculator();
             $result = $wariqCalc->hitung(
                 totalHarta: (float) $input['total_harta'],
                 pewarisJk: $input['pewaris_jk'],
@@ -335,8 +370,11 @@ class UserProfileController extends Controller
                 biayaPemakaman: (float) ($input['biaya_pemakaman'] ?? 0),
             );
 
+            $result['hukum'] = $hukum;
+
             // Simpan otomatis jika diminta (pembeda kalkulator login vs publik)
             if ($save) {
+                $input['hukum'] = $hukum;
                 \App\Models\CalculationHistory::create([
                     'user_id' => $u->id,
                     'calc_type' => 'wariq',

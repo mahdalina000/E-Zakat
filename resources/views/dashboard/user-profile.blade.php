@@ -157,7 +157,7 @@ body.dark-mode .kz-box {
             </tr></thead>
             <tbody id="recordsTableBody">
             @forelse($records as $r)
-                <tr class="border-b border-cream2 hover:bg-cream2/50" data-id="{{ $r->id }}" data-type="{{ $r->zakat_type }}" data-proof="{{ $r->payment_proof }}" data-search="{{ strtolower($r->zakatTypeLabel().' '.$r->paymentMethodLabel().' '.($r->tujuanLabel() ?? '').' '.($r->notes ?? '').' '.($r->payment_date?->format('d M Y') ?? '')) }}">
+                <tr class="border-b border-cream2 hover:bg-cream2/50" data-id="{{ $r->id }}" data-type="{{ $r->zakat_type }}" data-proof="{{ $r->payment_proof }}" data-beras-price="{{ $r->beras_price }}" data-search="{{ strtolower($r->zakatTypeLabel().' '.$r->paymentMethodLabel().' '.($r->tujuanLabel() ?? '').' '.($r->notes ?? '').' '.($r->payment_date?->format('d M Y') ?? '')) }}">
                     <td class="py-2.5 pr-3"><span class="text-[11px] px-2 py-0.5 rounded-full bg-olive/10 text-olive font-semibold whitespace-nowrap">{{ $r->zakatTypeLabel() }}</span></td>
                     <td class="py-2.5 pr-3 text-xs whitespace-nowrap">{{ $r->jiwa_count }} {{ __('jiwa') }} @if($r->beras_kg) • {{ $r->beras_kg }} {{ __('kg beras') }} @endif</td>
                     <td class="py-2.5 pr-3 font-bold text-oliveDark whitespace-nowrap">Rp {{ number_format($r->total_amount ?? 0, 0, ',', '.') }}</td>
@@ -215,14 +215,25 @@ body.dark-mode .kz-box {
                     <option value="infak_sedekah">{{ __('Infak & Sedekah') }}</option>
                 </select>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="text-xs font-semibold text-oliveDark">{{ __('Jumlah Jiwa') }}</label>
-                    <input name="jiwa_count" id="f_jiwa_count" type="number" min="1" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
+            <div id="fitrahFieldsWrap" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-oliveDark">{{ __('Jumlah Jiwa') }}</label>
+                        <input name="jiwa_count" id="f_jiwa_count" type="number" min="1" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-oliveDark">{{ __('Beras (kg)') }}</label>
+                        <input name="beras_kg" id="f_beras_kg" type="number" step="0.01" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
+                    </div>
                 </div>
                 <div>
-                    <label class="text-xs font-semibold text-oliveDark">{{ __('Beras (kg)') }}</label>
-                    <input name="beras_kg" id="f_beras_kg" type="number" step="0.01" class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none">
+                    <label class="text-xs font-semibold text-oliveDark">{{ __('Harga Beras per Kg (Rp)') }}</label>
+                    <input type="text" id="f_beras_price" placeholder="0" inputmode="numeric"
+                           value="{{ number_format($berasPrice ?? 16000, 0, ',', '.') }}"
+                           class="mt-1 w-full border border-cream3 rounded-full px-4 py-2 text-xs bg-cream2 outline-none font-bold"
+                           oninput="recalcFitrahTotal(this)">
+                    <input type="hidden" name="beras_price" id="f_beras_price_hidden" value="{{ $berasPrice ?? 16000 }}">
+                    <p class="text-[10px] text-olive/60 mt-1" id="fitrahCalcNote">{{ __('Total dibayar = Beras (kg) × Harga beras per kg') }}</p>
                 </div>
             </div>
 
@@ -342,9 +353,66 @@ function showProofPreview(input) {
                 var b = j * 2.5;
                 beras.value = (Number.isInteger(b) ? b : b.toFixed(2)).toString().replace('.00', '');
             }
+            recalcFitrahTotal();
         });
+        beras.addEventListener('input', recalcFitrahTotal);
     }
 })();
+
+// ====== Zakat Fitrah: Harga beras manual × kg = Total Dibayar (real-time) ======
+function recalcFitrahTotal(el) {
+    var priceEl = document.getElementById('f_beras_price');
+    var kgEl = document.getElementById('f_beras_kg');
+    var hidden = document.getElementById('f_beras_price_hidden');
+    var totalEl = document.getElementById('total_amount_formatted');
+    var totalHidden = document.getElementById('total_amount');
+    var note = document.getElementById('fitrahCalcNote');
+    if (!priceEl || !kgEl) return;
+
+    var digits = (priceEl.value || '').replace(/[^0-9]/g, '');
+    if (el === priceEl) {
+        priceEl.value = digits ? new Intl.NumberFormat('id-ID').format(parseInt(digits, 10)) : '';
+    }
+    if (hidden) hidden.value = digits ? digits : '';
+
+    var harga = parseInt(digits || '0', 10);
+    var kg = parseFloat(kgEl.value || '0');
+    if (!isNaN(kg) && kg > 0 && harga > 0) {
+        var total = Math.round(kg * harga);
+        if (totalEl) totalEl.value = new Intl.NumberFormat('id-ID').format(total);
+        if (totalHidden) totalHidden.value = total;
+        if (note) note.textContent = kg.toLocaleString('id-ID') + ' kg × Rp ' + harga.toLocaleString('id-ID') + ' = Rp ' + total.toLocaleString('id-ID');
+    } else if (note) {
+        note.textContent = 'Total dibayar = Beras (kg) × Harga beras per kg';
+    }
+}
+
+// ====== Tampilkan/sembunyikan field beras sesuai jenis zakat ======
+function applyRecordTypeFields() {
+    var typeEl = document.getElementById('f_zakat_type');
+    var wrap = document.getElementById('fitrahFieldsWrap');
+    if (!typeEl || !wrap) return;
+    var isFitrah = typeEl.value === 'zakat_fitrah';
+    wrap.classList.toggle('hidden', !isFitrah);
+    ['f_jiwa_count', 'f_beras_kg', 'f_beras_price'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (isFitrah) {
+            el.removeAttribute('disabled');
+        } else {
+            el.setAttribute('disabled', 'disabled');
+            // bersihkan agar tidak ikut terkirim
+            if (id === 'f_beras_price') { el.value = ''; var h = document.getElementById('f_beras_price_hidden'); if (h) h.value = ''; }
+            else el.value = '';
+        }
+    });
+    if (!isFitrah) {
+        var tEl = document.getElementById('total_amount_formatted');
+        if (tEl) tEl.classList.remove('hidden');
+    }
+}
+document.getElementById('f_zakat_type')?.addEventListener('change', applyRecordTypeFields);
+
 function openRecordModal() {
     document.getElementById('recordForm').reset();
     document.getElementById('recordMethod').value = 'POST';
@@ -353,6 +421,11 @@ function openRecordModal() {
     document.getElementById('recordSubmitBtn').textContent = 'Simpan Catatan';
     document.getElementById('total_amount').value = '';
     document.getElementById('total_amount_formatted').value = '';
+    var priceDefault = document.getElementById('f_beras_price');
+    if (priceDefault) priceDefault.value = '{{ number_format($berasPrice ?? 16000, 0, ',', '.') }}';
+    var priceHiddenDefault = document.getElementById('f_beras_price_hidden');
+    if (priceHiddenDefault) priceHiddenDefault.value = '{{ $berasPrice ?? 16000 }}';
+    applyRecordTypeFields();
     const pfReset = document.getElementById('f_payment_proof');
     if (pfReset) pfReset.value = '';
     const pvReset = document.getElementById('f_payment_proof_preview');
@@ -387,6 +460,23 @@ function openEditModal(id) {
         const beras = (jumlahText.match(/([\d.]+)\s*kg/) || [])[1] || '';
         document.getElementById('f_jiwa_count').value = jiwa;
         document.getElementById('f_beras_kg').value = beras;
+        applyRecordTypeFields();
+        if (typeVal === 'zakat_fitrah') {
+            var priceEdit = document.getElementById('f_beras_price');
+            var priceFromRow = parseFloat(row.dataset.berasPrice || '0');
+            if (priceEdit) {
+                if (priceFromRow > 0) {
+                    priceEdit.value = new Intl.NumberFormat('id-ID').format(priceFromRow);
+                    var ph = document.getElementById('f_beras_price_hidden');
+                    if (ph) ph.value = priceFromRow;
+                } else if (!priceEdit.value) {
+                    priceEdit.value = '{{ number_format($berasPrice ?? 16000, 0, ',', '.') }}';
+                    var ph2 = document.getElementById('f_beras_price_hidden');
+                    if (ph2) ph2.value = '{{ $berasPrice ?? 16000 }}';
+                }
+            }
+            recalcFitrahTotal();
+        }
         document.getElementById('total_amount_formatted').value = cells[2].textContent.trim().replace('Rp ','');
         document.getElementById('total_amount').value = cells[2].textContent.replace(/[^0-9]/g,'');
         const tgl = cells[3].textContent.trim();

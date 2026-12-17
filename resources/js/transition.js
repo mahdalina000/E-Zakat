@@ -437,6 +437,13 @@
                     el.classList.contains('anim-dashboard') ||
                     el.hasAttribute('data-page-transition')) return;
 
+                // Lewati isi modal/overlay yang tersembunyi saat init.
+                // Elemen di dalam modal tidak pernah "intersecting", jadi
+                // kelas zy-reveal (opacity:0) akan menempel selamanya dan
+                // membuat field tidak terlihat ketika modal dibuka.
+                if (el.closest('[role="dialog"], [aria-modal="true"], .fixed, [id*="Modal"], [id*="modal"], [class*="modal"]')) return;
+                if (el.offsetParent === null) return;
+
                 // Elemen yang SUDAH terlihat di viewport: langsung reveal,
                 // tanpa jeda — biar tidak ada "lambat muncul"
                 const rect = el.getBoundingClientRect();

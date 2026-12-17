@@ -83,6 +83,14 @@ body.dark-mode .zr-result {
                 </div>
             </div>
 
+            <div>
+                <label class="text-xs font-semibold text-oliveDark">{{ __('Hukum Pembagian') }}</label>
+                <div class="mt-1 grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer"><input type="radio" name="hukum" value="islam" {{ old('hukum','islam') === 'islam' ? 'checked' : '' }} class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white text-oliveDark border border-olive/40 hover:border-olive hover:bg-cream2 rounded-full py-2 text-center text-xs font-bold transition">{{ __('Hukum Islam (Faraid)') }}</div></label>
+                    <label class="cursor-pointer"><input type="radio" name="hukum" value="perdata" {{ old('hukum') === 'perdata' ? 'checked' : '' }} class="peer sr-only"><div class="peer-checked:bg-olive peer-checked:text-white text-oliveDark border border-olive/40 hover:border-olive hover:bg-cream2 rounded-full py-2 text-center text-xs font-bold transition">{{ __('Hukum Perdata (KUHPerdata)') }}</div></label>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="text-xs font-semibold text-oliveDark">{{ __('Total Harta Warisan (Rp) *') }}</label>

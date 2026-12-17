@@ -11,7 +11,7 @@ class ZakatRecord extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'location_id', 'zakat_type', 'total_amount', 'beras_kg',
+        'user_id', 'location_id', 'zakat_type', 'total_amount', 'beras_kg', 'beras_price',
         'gold_gram', 'jiwa_count', 'due_date', 'payment_date',
         'payment_method', 'payment_proof', 'tujuan', 'notes',
         'is_confirmed', 'confirmed_by', 'confirmed_at',
@@ -20,6 +20,7 @@ class ZakatRecord extends Model
     protected $casts = [
         'total_amount' => 'decimal:2',
         'beras_kg' => 'decimal:2',
+        'beras_price' => 'decimal:2',
         'gold_gram' => 'decimal:2',
         'jiwa_count' => 'integer',
         'due_date' => 'date',
